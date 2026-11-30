@@ -180,11 +180,11 @@ export function ClaudeUsagePopover({
                           ? "xsi-alarm-symbolic"
                           : "xsi-x-office-calendar-symbolic"
 
-                        let color = "rgb(34, 197, 94)" // green
+                        let color = "rgb(34, 197, 94)"
                         if (Math.round(row.pct_used) >= 80) {
-                          color = "rgb(239, 68, 68)" // red
+                          color = "rgb(239, 68, 68)"
                         } else if (Math.round(row.pct_used) >= 50) {
-                          color = "rgb(250, 204, 21)" // yellow
+                          color = "rgb(250, 204, 21)"
                         }
 
                         return (
