@@ -85,6 +85,16 @@ beforeAll(() => {
     ],
     { stdio: "inherit" },
   )
+  execFileSync(
+    "timeout",
+    [
+      "10",
+      "bash",
+      "-c",
+      `until ags request -i ${INSTANCE} snapshot >>${LOG} 2>&1; do sleep 0.1; done`,
+    ],
+    { stdio: "inherit" },
+  )
   started = true
 }, 15_000)
 
