@@ -472,6 +472,9 @@ export function ControlCenterWindow() {
         visible={claudeUsagePopoverVisible}
         onVisibleChange={setClaudeUsagePopoverVisible}
         claudeUsageData={control.claudeUsageData}
+        loading={control.usageLoading}
+        refreshStartedAt={control.usageRefreshStartedAt}
+        refreshError={control.usageRefreshError}
         onRefresh={control.refreshUsage}
       />
       <window
