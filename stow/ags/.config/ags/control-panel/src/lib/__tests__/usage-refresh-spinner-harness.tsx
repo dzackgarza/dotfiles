@@ -116,6 +116,12 @@ app.start({
     if (command === "show" && window) window.visible = true
     if (command === "show-popover" && window) {
       const providerButton = widgetsByClass(window, "provider-icon-btn")[0]
+      console.log(
+        `[DEBUG-popover] windows ${app
+          .get_windows()
+          .map((item) => item.name)
+          .join(",")}`,
+      )
       console.log(`[DEBUG-popover] button ${providerButton?.constructor.name}`)
       if (providerButton instanceof Gtk.Button) providerButton.emit("clicked")
       console.log(`[DEBUG-popover] emitted; visible ${popover?.visible}`)
