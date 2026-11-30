@@ -1154,9 +1154,6 @@ function setupAuxPolls(
 
 function createControlCenterService(): ControlCenterService {
   const logger = createLogger(["ags", "control-center"])
-  const totalPolls = 14
-  const [pendingPolls, setPendingPolls] = createState(totalPolls)
-  const ready = pendingPolls((count) => count === 0)
   const [lastUpdated, setLastUpdated] = createState(
     "Last updated: waiting for first poll",
   )
