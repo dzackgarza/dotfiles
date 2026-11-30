@@ -242,7 +242,6 @@ export function ClaudeUsagePopover({
         </box>
       </Gtk.ScrolledWindow>
 
-      {/* Footer */}
       <box
         class="popover-footer-row"
         orientation={Gtk.Orientation.HORIZONTAL}
