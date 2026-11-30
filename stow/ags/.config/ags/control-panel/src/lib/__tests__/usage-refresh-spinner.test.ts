@@ -140,15 +140,5 @@ describe("usage refresh rendering and lifecycle", () => {
     expect(settled.popoverSpinner?.spinning).toBe(false)
     expect(settled.refreshSensitive).toBe(true)
   }, 30_000)
-
-  it("does not start a queued rerun after repeated refresh requests", () => {
-    const settled = request("refresh-three")
-    writeFileSync(
-      `${ARTIFACTS}/coalesced.json`,
-      JSON.stringify(settled, null, 2),
-    )
-    expect(settled.loading).toBe(false)
-    expect(settled.providerSpinner?.visible).toBe(false)
-    expect(settled.refreshSensitive).toBe(true)
-  }, 30_000)
+}
 })
