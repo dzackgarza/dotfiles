@@ -1062,6 +1062,8 @@ export function RepoPlanPanel({
                     const progressBox = (
                       <box
                         class="progress-col"
+                        orientation={Gtk.Orientation.VERTICAL}
+                        spacing={6}
                         widthRequest={112}
                         halign={Gtk.Align.FILL}
                         valign={Gtk.Align.CENTER}
