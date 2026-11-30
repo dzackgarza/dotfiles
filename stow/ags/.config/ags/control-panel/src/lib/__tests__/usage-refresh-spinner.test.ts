@@ -129,7 +129,7 @@ describe("usage refresh rendering and lifecycle", () => {
     expect(busy.refreshSensitive).toBe(false)
     expect([...new Set(busy.progressOrientations)]).toEqual([1])
 
-    const settled = request("await-settled")
+    const settled = request("refresh-three")
     writeFileSync(`${ARTIFACTS}/idle.json`, JSON.stringify(settled, null, 2))
     capture("Usage Limits Popover", "idle")
     expect(settled.ready).toBe(true)
