@@ -10,7 +10,7 @@ beforeAll(() => {
   const output = openSync(LOG, "w")
   spawn(
     "ags",
-    ["run", `${import.meta.dirname}/usage-command-runner-harness.ts`],
+    ["run", `${import.meta.dirname}/usage-command-runner-harness.tsx`],
     {
       stdio: ["ignore", output, output],
       detached: true,
