@@ -90,7 +90,7 @@ beforeAll(() => {
       "20",
       "bash",
       "-c",
-      `until ags request -i ${INSTANCE} snapshot | jq -e 'any(.providerChildren[]?; .type == "provider")' >/dev/null 2>&1; do sleep 0.1; done`,
+      `until ags request -i ${INSTANCE} snapshot | jq -e '.providerCount > 0' >/dev/null 2>&1; do sleep 0.1; done`,
     ],
     { stdio: "inherit" },
   )
