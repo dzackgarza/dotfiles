@@ -14,3 +14,7 @@ AGENTS.local.md
 # Local agent/runtime files
 .hermes
 .agents
+
+.specify/workflows/runs/
+
+.specify/workflows/.owner-sdd.lock
