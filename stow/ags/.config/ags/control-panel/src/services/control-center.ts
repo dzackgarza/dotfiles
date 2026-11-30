@@ -1274,26 +1274,10 @@ function createControlCenterService(): ControlCenterService {
 
   const initializeService = async () => {
     const logger = createLogger(["ags", "control-center"])
-    logger.info`Initializing 14 system polls [SERVICE] (initializeService)`
+    logger.info`Initializing ${initializationPolls.length} system polls [SERVICE] (initializeService)`
     try {
-      await Promise.all([
-        bluetoothPoll.initialize(),
-        wifiPoll.initialize(),
-        powerProfilePoll.initialize(),
-        appearancePoll.initialize(),
-        silentPoll.initialize(),
-        micPoll.initialize(),
-        updatesPoll.initialize(),
-        notificationsPoll.initialize(),
-        cpuPoll.initialize(),
-        memoryPoll.initialize(),
-        diskPoll.initialize(),
-        claudeUsageDataPoll.initialize(),
-        volumePoll.initialize(),
-        brightnessPoll.initialize(),
-        batteryPoll.initialize(),
-      ])
-      logger.info`All 14 system polls initialized successfully [SERVICE] (initializeService)`
+      await Promise.all(initializationPolls.map((poll) => poll.initialize()))
+      logger.info`All ${initializationPolls.length} system polls initialized successfully [SERVICE] (initializeService)`
     } catch (error) {
       const message = error instanceof Error ? error.message : String(error)
       logger.error`Initialization error: ${message} [SERVICE] (initializeService)`
