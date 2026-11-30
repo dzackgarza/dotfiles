@@ -288,6 +288,7 @@ export function ClaudeUsagePopover({
       name="claude-usage-popover"
       title="Usage Limits Popover"
       class="ClaudeUsagePopover"
+      application={app}
       visible={visible}
       $={(self: Gtk.Window) => {
         const monitor = Gdk.Display.get_default()
