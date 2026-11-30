@@ -1477,6 +1477,8 @@ function createControlCenterService(): ControlCenterService {
     disk: diskPoll.state,
     claudeUsageData: claudeUsageDataPoll.state,
     usageLoading: claudeUsageDataPoll.loading,
+    usageRefreshStartedAt: claudeUsageDataPoll.refreshStartedAt,
+    usageRefreshError: claudeUsageDataPoll.refreshError,
     volume: volumePoll.state,
     brightness: brightnessPoll.state,
     battery: batteryPoll.state,
