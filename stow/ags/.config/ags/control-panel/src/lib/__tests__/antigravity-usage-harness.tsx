@@ -1,9 +1,13 @@
 import app from "ags/gtk4/app"
+import GLib from "gi://GLib?version=2.0"
 import { interval } from "ags/time"
 import { getControlCenterService } from "../../services/control-center"
 
+const instanceName = GLib.getenv("USAGE_TEST_INSTANCE")
+if (instanceName === null) throw new Error("USAGE_TEST_INSTANCE is required")
+
 app.start({
-  instanceName: "antigravity-usage-window-regression",
+  instanceName,
   main() {
     const control = getControlCenterService()
     control.refreshUsage()

@@ -28,7 +28,18 @@ This is the AGS (Aylur's GTK Shell) configuration directory for the user's Wayla
 - Cleanly handle error snapshot statuses gracefully by displaying user-facing visual alerts rather than silently crashing the bar/widget.
 
 ### 4. GUI Regression Tests
-- Run AGS apps sequentially. Every `ags run` writes the same `$XDG_RUNTIME_DIR/ags.js`, so concurrent default and test instances can load each other's bundle.
+- Use `just test-file FILE [CASE]` for one small file or exact full test name; it
+  preserves native output and enforces a 60-second process bound. Prepare locked
+  dependencies explicitly with `just test-prepare`.
+- Prepare `usage-limits` in its own project with `just setup` after dependency
+  changes. The panel uses its prepared environment with `uv run --no-sync`.
+- Each Vitest file owns a private `XDG_RUNTIME_DIR` through `test/runtime.ts`, so
+  AGS writes its bundle outside the running desktop's directory. The real Wayland,
+  PulseAudio and PipeWire connections use explicit socket paths; the session bus
+  stays intact. Cleanup occurs after the file's application teardown. Keep test
+  children in the runner's process group so a timeout terminates only that owned
+  group. The full smoke test owns its runtime directory and `AGS_INSTANCE_NAME`;
+  it never quits the user's default instance.
 - Give each test instance a unique name and collect rendered snapshots and screenshots through the real widget path.
 - Production stdout and stderr append to `~/.local/state/ags/control-panel.log` and `~/.local/state/ags/window-ram.log`.
 

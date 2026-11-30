@@ -7,6 +7,7 @@ export const USAGE_REFRESH_TIMEOUT_MS = 15_000
 export const USAGE_LIMITS_JSON_COMMAND = [
   "uv",
   "run",
+  "--no-sync",
   "--project",
   USAGE_LIMITS_PROJECT,
   "usage-limits",

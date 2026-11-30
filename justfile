@@ -1,10 +1,24 @@
-# dotfiles repository tasks
-#
-# `test` is invoked by the global pre-commit / pre-push hook
-# (core.hooksPath -> ~/.config/git/hooks -> ai-review-ci/global-hooks),
-# which runs `just test` for every repo. It must exit 0 for a healthy repo.
+[doc("List the available development and acceptance commands.")]
+default:
+    @just --list
 
-# Validate repository integrity: all declared submodules must be initialized.
+[doc("Check staged source syntax using the installed shared checker.")]
+test-commit:
+    @ai-review-ci local-check --scope staged
+
+[doc("Check outgoing source syntax using the installed shared checker.")]
+test-push:
+    @ai-review-ci local-check --scope push
+
+[doc("Prepare locked AGS dependencies explicitly.")]
+test-prepare:
+    just -f stow/ags/.config/ags/control-panel/Justfile test-prepare
+
+[doc("Run one control-panel test file or exact full case name, relative to that package.")]
+test-file file case="":
+    just -f stow/ags/.config/ags/control-panel/Justfile test-file {{quote(file)}} {{quote(case)}}
+
+[doc("Run repository integrity and Python acceptance checks.")]
 test:
     #!/usr/bin/env bash
     set -euo pipefail
@@ -16,3 +30,7 @@ test:
     fi
     echo "dotfiles: submodules OK"
     python3 -m unittest discover -s tests -v
+
+[doc("Run repository acceptance and all AGS native tests and CI diagnostics.")]
+test-ci: test
+    just -f stow/ags/.config/ags/justfile test-ci

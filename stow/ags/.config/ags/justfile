@@ -3,42 +3,43 @@ set shell := ["bash", "-euo", "pipefail", "-c"]
 default:
     @just --list
 
-qc_python := env_var("HOME") / "ai/quality-control/justfile"
-qc_bun := env_var("HOME") / "ai/quality-control/justfile-bun"
+qc_bun := env_var("HOME") / "ai-review-ci/justfiles/bun.just"
 
-# Install all workspace dependencies
+[doc("Prepare all workspace dependencies from the lockfile.")]
 install:
-    bun install
+    bun install --frozen-lockfile
 
-# Run the full local QC gate for all AGS projects
+[doc("Run both native test suites and the isolated control-panel smoke test.")]
 test:
     just --justfile {{justfile()}} _test-shared
     just --justfile {{justfile()}} _test-control-panel
 
-# Run the full CI QC gate for all AGS projects
+[doc("Run full native acceptance and the shared CI diagnostics for both AGS projects.")]
 test-ci:
+    just --justfile control-panel/Justfile --working-directory control-panel smoke-test
     just --justfile {{justfile()}} _test-ci-shared
     just --justfile {{justfile()}} _test-ci-control-panel
 
-# Type-check all workspace packages
+[doc("Type-check all workspace packages.")]
 typecheck:
-    just --justfile {{justfile()}} test
+    bun run --no-install --cwd shared typecheck
+    bun run --no-install --cwd control-panel typecheck
 
-# Run all tests across workspace
+[doc("Run all tests across the workspace.")]
 check:
     just --justfile {{justfile()}} test
 
-# Type-check shared package only
+[doc("Type-check the shared package.")]
 typecheck-shared:
-    just --justfile {{justfile()}} _test-shared
+    bun run --no-install --cwd shared typecheck
 
-# Start control-panel
+[doc("Start the control panel.")]
 run-control-panel:
     just --justfile control-panel/Justfile run
 
 [private]
 _test-shared:
-    just --justfile {{qc_bun}} --working-directory shared test
+    bun run --no-install --cwd shared test
 
 [private]
 _test-ci-shared:
@@ -47,10 +48,8 @@ _test-ci-shared:
 [private]
 _test-control-panel:
     just --justfile control-panel/Justfile --working-directory control-panel smoke-test
-    just --justfile {{qc_bun}} --working-directory control-panel test
-    just --justfile {{qc_python}} --working-directory control-panel test
+    bun run --no-install --cwd control-panel test
 
 [private]
 _test-ci-control-panel:
     just --justfile {{qc_bun}} --working-directory control-panel test-ci
-    just --justfile {{qc_python}} --working-directory control-panel test-ci

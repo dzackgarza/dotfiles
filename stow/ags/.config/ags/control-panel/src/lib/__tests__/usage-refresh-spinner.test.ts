@@ -3,9 +3,10 @@ import { closeSync, mkdirSync, openSync, writeFileSync } from "node:fs"
 import { afterAll, beforeAll, describe, expect, it } from "vitest"
 
 const INSTANCE = `control-spinner-visual-${process.pid}`
-const LOG = `/tmp/opencode/ags-refresh-spinner-${process.pid}.log`
-const ARTIFACTS = `/tmp/opencode/ags-refresh-artifacts-${process.pid}`
+const LOG = `${process.env.AI_REVIEW_CI_ARTIFACTS_DIR ?? "/tmp/opencode"}/ags-refresh-spinner-${process.pid}.log`
+const ARTIFACTS = `${process.env.AI_REVIEW_CI_ARTIFACTS_DIR ?? "/tmp/opencode"}/ags-refresh-artifacts-${process.pid}`
 let started = false
+let application: ReturnType<typeof spawn> | undefined
 let initialSnapshot: PanelSnapshot | null = null
 
 type ChildSnapshot = {
@@ -53,15 +54,15 @@ function capture(title: string, state: string): void {
 beforeAll(() => {
   mkdirSync(ARTIFACTS, { recursive: true })
   const output = openSync(LOG, "w")
-  spawn(
+  application = spawn(
     "ags",
     ["run", `${import.meta.dirname}/usage-refresh-spinner-harness.tsx`],
     {
       stdio: ["ignore", output, output],
-      detached: true,
       env: { ...process.env, USAGE_TEST_INSTANCE: INSTANCE },
     },
-  ).unref()
+  )
+  application.unref()
   closeSync(output)
   execFileSync(
     "timeout",
@@ -98,7 +99,11 @@ beforeAll(() => {
 }, 35_000)
 
 afterAll(() => {
-  if (started) execFileSync("ags", ["quit", "-i", INSTANCE])
+  try {
+    if (started) execFileSync("ags", ["quit", "-i", INSTANCE], { timeout: 5_000 })
+  } finally {
+    application?.kill("SIGTERM")
+  }
 })
 
 describe("usage refresh rendering and lifecycle", () => {

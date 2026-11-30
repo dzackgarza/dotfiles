@@ -1,11 +1,18 @@
 set shell := ["bash", "-euo", "pipefail", "-c"]
 
+[doc("List the available control-panel commands.")]
 default:
     @just --list
 
+[doc("Prepare locked workspace dependencies explicitly.")]
+test-prepare:
+    cd .. && bun install --frozen-lockfile
+
+[doc("Run one test file or exact full case name with bounded retained evidence.")]
+test-file file case="":
+    @ai-test-focus --runner vitest --file {{quote(file)}} {{if case == "" { "" } else { "--case " + quote(case) }}}
+
 test:
-    ags quit 2>/dev/null || true
-    sleep 1
     just --justfile ../justfile --working-directory .. _test-control-panel
 
 test-ci:
@@ -18,32 +25,47 @@ run:
 [private]
 smoke-test:
     #!/usr/bin/env python3
-    import subprocess, sys, tempfile, time
+    import os, signal, subprocess, sys, tempfile
+    from pathlib import Path
 
-    subprocess.run(["ags", "quit"], capture_output=True, timeout=5)
-    time.sleep(1)
-
-    out = tempfile.NamedTemporaryFile(mode="w+", delete=False, suffix=".log")
-    out_path = out.name
-    proc = subprocess.Popen(
-        ["ags", "run", "."],
-        stdout=out,
-        stderr=subprocess.STDOUT,
-        text=True,
-    )
-    try:
-        proc.wait(timeout=30)
-        exited_early = True
-    except subprocess.TimeoutExpired:
-        proc.terminate()
+    evidence = Path(subprocess.check_output(
+        ["git", "rev-parse", "--git-path", "ai-review-ci/ags-smoke"], text=True,
+    ).strip()).resolve()
+    evidence.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(prefix="ags-smoke-") as runtime:
+        env = dict(os.environ, XDG_RUNTIME_DIR=runtime, AGS_INSTANCE_NAME=f"ags-smoke-{os.getpid()}")
+        display = env.get("WAYLAND_DISPLAY")
+        if display and not os.path.isabs(display):
+            env["WAYLAND_DISPLAY"] = os.path.join(os.environ["XDG_RUNTIME_DIR"], display)
+        env.setdefault("PULSE_SERVER", f"unix:{os.environ['XDG_RUNTIME_DIR']}/pulse/native")
+        env.setdefault("PIPEWIRE_RUNTIME_DIR", os.environ["XDG_RUNTIME_DIR"])
+        out = tempfile.NamedTemporaryFile(mode="w+", delete=False, suffix=".log", dir=evidence)
+        out_path = out.name
+        print(f"Full smoke log: {out_path}", flush=True)
+        proc = subprocess.Popen(
+            ["ags", "run", "."],
+            stdout=out,
+            stderr=subprocess.STDOUT,
+            text=True,
+            env=env,
+            start_new_session=True,
+        )
         try:
-            proc.wait(timeout=5)
+            proc.wait(timeout=30)
+            exited_early = True
         except subprocess.TimeoutExpired:
-            proc.kill()
+            exited_early = False
+        finally:
+            try:
+                os.killpg(proc.pid, signal.SIGTERM)
+            except ProcessLookupError:
+                pass
+            try:
+                proc.wait(timeout=5)
+            except subprocess.TimeoutExpired:
+                os.killpg(proc.pid, signal.SIGKILL)
             proc.wait()
-        exited_early = False
-
-    out.close()
+            out.close()
     with open(out_path) as f:
         logs = f.read()
 
@@ -66,5 +88,5 @@ smoke-test:
         print(logs)
         sys.exit(1)
 
-    print("PASS: app stayed up and emitted no error logs in 30s window")
+    print("PASS: app stayed up and emitted no error logs in its private 30s smoke window")
     sys.exit(0)

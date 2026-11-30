@@ -1,4 +1,5 @@
 import app from "ags/gtk4/app";
+import GLib from "gi://GLib?version=2.0";
 import { createLogger, initializeLogger } from "./src/lib/logger";
 import { ControlCenterWindow } from "./src/windows/control-center";
 import {
@@ -11,6 +12,7 @@ initializeLogger();
 const logger = createLogger(["ags", "app"]);
 
 app.start({
+  instanceName: GLib.getenv("AGS_INSTANCE_NAME") ?? "ags",
   css: style,
   icons: `${SRC}/icons`,
   requestHandler(argv, response) {
