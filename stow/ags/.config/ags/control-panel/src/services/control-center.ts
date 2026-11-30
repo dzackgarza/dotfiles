@@ -1,5 +1,3 @@
-
-
 import GLib from "gi://GLib?version=2.0"
 import { type Accessor, createState } from "ags"
 import { readFile } from "ags/file"
@@ -35,9 +33,7 @@ const POWER_SCRIPT = `${HYPR_SCRIPTS}/power.sh`
 
 export type PowerProfile = "power-saver" | "balanced" | "performance"
 
-
 export type ClaudeUsageData = Awaited<ReturnType<typeof fetchClaudeUsage>>
-
 
 type BaseTileState = {
   detail: string
@@ -84,6 +80,8 @@ export type BatteryState = {
 type PolledState<T> = {
   state: Accessor<T>
   loading: Accessor<boolean>
+  refreshStartedAt: Accessor<number | null>
+  refreshError: Accessor<string>
   refresh: () => Promise<boolean>
   setError: (error: unknown) => void
   suppressUpdates: Accessor<boolean>
@@ -134,7 +132,6 @@ function createPolledState<T>(options: PollOptions<T>): PolledStateWithInit<T> {
   const refresh = async (): Promise<boolean> => {
     if (suppressUpdates.peek()) return false
     if (running) {
-      
       rerunRequested = true
       return false
     }
@@ -149,7 +146,6 @@ function createPolledState<T>(options: PollOptions<T>): PolledStateWithInit<T> {
       setState(next)
       options.onSuccess?.()
     } catch (error) {
-      
       logger.debug`${pollName} refresh FAILED`
       setState(options.onError(error))
     } finally {
@@ -200,14 +196,12 @@ function createPolledState<T>(options: PollOptions<T>): PolledStateWithInit<T> {
   }
 }
 
-
 const MAX_ERROR_LENGTH = 30
 
 export function truncateError(message: string): string {
   if (message.length <= MAX_ERROR_LENGTH) return message
   return message.slice(0, MAX_ERROR_LENGTH) + "…"
 }
-
 
 function createErrorState<T>(baseState: T, error: unknown): T & BaseTileState {
   const message = error instanceof Error ? error.message : String(error)
@@ -218,7 +212,6 @@ function createErrorState<T>(baseState: T, error: unknown): T & BaseTileState {
     error: message,
   } satisfies T & BaseTileState
 }
-
 
 export function toggleError(name: string, error: unknown): ToggleTileState {
   const errorMsg = error instanceof Error ? error.message : String(error)
@@ -491,7 +484,6 @@ async function readMicState(): Promise<ToggleTileState> {
 
 const cpuSample: { current?: { total: number; idle: number } } = {}
 
-
 function readCpuState(): UsageTileState {
   const statLine = firstLine(readFile("/proc/stat")).trim()
   const fields = splitWords(statLine)
@@ -664,7 +656,6 @@ async function readUpdatesState(): Promise<InfoTileState> {
   try {
     parsed = JSON.parse(readFile(UPDATE_STATE_PATH))
   } catch (error) {
-    
     const msg = error instanceof Error ? error.message : String(error)
     logger.warn`Update snapshot unavailable: ${msg}`
     return {
@@ -722,7 +713,7 @@ async function readUpdatesState(): Promise<InfoTileState> {
   }
 
   throw new Error(`Unexpected update response: ${text}`)
-  
+
   return {} as InfoTileState
 }
 
@@ -785,8 +776,7 @@ async function readVolumeState(): Promise<SliderState> {
 async function readBrightnessState(): Promise<SliderState> {
   await requireCommand("brightnessctl")
   const output = (await execAsync(["brightnessctl", "-m"])).trim()
-  
-  
+
   const percentStr = output.split(",")[3] ?? "0%"
   const percent = clamp(parsePercentText(percentStr), 0, 100)
 
@@ -887,7 +877,6 @@ export type ControlCenterService = {
   poweroff: () => Promise<boolean>
 }
 
-
 function createStandardPoll<T>(
   options: PollOptions<T>,
   onSuccess: () => boolean,
@@ -899,7 +888,6 @@ function createStandardPoll<T>(
     onFirstComplete,
   })
 }
-
 
 function setupStandardPolls(
   markUpdated: () => boolean,
@@ -1073,7 +1061,6 @@ function setupStandardPolls(
   }
 }
 
-
 function setupAuxPolls(
   markUpdated: () => boolean,
   markFirstPollComplete: () => boolean,
@@ -1105,8 +1092,6 @@ function setupAuxPolls(
     onFirstComplete: markFirstPollComplete,
   })
 
-  
-  
   const refreshUsage = () => {
     void claudeUsageDataPoll.refresh()
     return true
@@ -1261,9 +1246,7 @@ function createControlCenterService(): ControlCenterService {
     return true
   }
 
-  
   const initializeService = async () => {
-    
     const logger = createLogger(["ags", "control-center"])
     logger.info`Initializing 14 system polls [SERVICE] (initializeService)`
     try {
@@ -1292,7 +1275,6 @@ function createControlCenterService(): ControlCenterService {
     return true
   }
 
-  
   const startPollingService = () => {
     const logger = createLogger(["ags", "control-center"])
     logger.info`Starting continuous polling of 13 live system states [SERVICE] (startPollingService)`
@@ -1306,7 +1288,7 @@ function createControlCenterService(): ControlCenterService {
     cpuPoll.startPolling()
     memoryPoll.startPolling()
     diskPoll.startPolling()
-    
+
     volumePoll.startPolling()
     brightnessPoll.startPolling()
     batteryPoll.startPolling()
@@ -1318,7 +1300,6 @@ function createControlCenterService(): ControlCenterService {
     if (suppress) {
       volumePoll.setSuppressUpdates(true)
     } else {
-      
       if (!actionInFlight) {
         volumePoll.setSuppressUpdates(false)
         return true
@@ -1332,7 +1313,6 @@ function createControlCenterService(): ControlCenterService {
     if (suppress) {
       brightnessPoll.setSuppressUpdates(true)
     } else {
-      
       if (!actionInFlight) {
         brightnessPoll.setSuppressUpdates(false)
         return true
