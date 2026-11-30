@@ -517,6 +517,8 @@ function RepoPlanRow({
         const progressBox = (
           <box
             class="progress-col"
+            orientation={Gtk.Orientation.VERTICAL}
+            spacing={6}
             widthRequest={hideProgress ? 1 : 112}
             halign={Gtk.Align.FILL}
             valign={Gtk.Align.CENTER}
