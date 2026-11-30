@@ -133,7 +133,10 @@ export function ClaudeUsagePopover({
         hexpand
       >
         <box orientation={Gtk.Orientation.VERTICAL} spacing={0}>
-          <box class="popover-provider-list" orientation={Gtk.Orientation.VERTICAL}>
+          <box
+            class="popover-provider-list"
+            orientation={Gtk.Orientation.VERTICAL}
+          >
             <For each={claudeUsageData((data) => data.providers)}>
               {(provider: ProviderSnapshot) => (
                 <box orientation={Gtk.Orientation.VERTICAL} spacing={0}>
@@ -225,7 +228,7 @@ export function ClaudeUsagePopover({
                 </box>
               )}
             </For>
-          </>
+          </box>
           <label
             class="popover-title"
             xalign={0}
