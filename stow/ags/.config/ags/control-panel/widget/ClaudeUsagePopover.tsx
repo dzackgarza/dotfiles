@@ -133,8 +133,7 @@ export function ClaudeUsagePopover({
         hexpand
       >
         <box orientation={Gtk.Orientation.VERTICAL} spacing={0}>
-          < ForPlaceholderRemove ={true} />
-          {true && (
+          <>
             <For each={claudeUsageData((data) => data.providers)}>
               {(provider: ProviderSnapshot) => (
                 <box orientation={Gtk.Orientation.VERTICAL} spacing={0}>
