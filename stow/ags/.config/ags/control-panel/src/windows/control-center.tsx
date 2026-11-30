@@ -478,101 +478,100 @@ export function ControlCenterWindow() {
 
   return (
     <window
-        name="claude-usage"
-        title="Usage Limits"
-        class="NotificationCenter"
-        application={app}
-        visible={false}
-        $={(self: Gtk.Window) => {
-          controlCenterWindow = self
-          const bindEscapeToggle = (widget: Gtk.Widget) => {
-            const key = Gtk.EventControllerKey.new()
-            key.set_propagation_phase(Gtk.PropagationPhase.CAPTURE)
-            key.connect(
-              "key-pressed",
-              (_: Gtk.EventControllerKey, keyval: number) => {
-                if (keyval !== Gdk.KEY_Escape) return false
-                if (self.visible) self.visible = false
-                return true
-              },
-            )
-            widget.add_controller(key)
+      name="claude-usage"
+      title="Usage Limits"
+      class="NotificationCenter"
+      application={app}
+      visible={false}
+      $={(self: Gtk.Window) => {
+        controlCenterWindow = self
+        const bindEscapeToggle = (widget: Gtk.Widget) => {
+          const key = Gtk.EventControllerKey.new()
+          key.set_propagation_phase(Gtk.PropagationPhase.CAPTURE)
+          key.connect(
+            "key-pressed",
+            (_: Gtk.EventControllerKey, keyval: number) => {
+              if (keyval !== Gdk.KEY_Escape) return false
+              if (self.visible) self.visible = false
+              return true
+            },
+          )
+          widget.add_controller(key)
+        }
+
+        bindEscapeToggle(self)
+
+        const backdrop = (
+          <box
+            class="nc-backdrop"
+            hexpand
+            vexpand
+            canTarget
+            halign={Gtk.Align.FILL}
+            valign={Gtk.Align.FILL}
+          />
+        ) as Gtk.Box
+
+        const click = Gtk.GestureClick.new()
+        click.set_button(0)
+        click.set_propagation_phase(Gtk.PropagationPhase.CAPTURE)
+        click.connect("pressed", () => {
+          if (self.visible && !keepControlCenterOpen.peek())
+            self.visible = false
+        })
+        backdrop.add_controller(click)
+
+        const catcher = new Astal.Window({
+          name: "claude-usage-catcher",
+          application: app,
+          visible: false,
+          anchor: TOP | RIGHT | LEFT | BOTTOM,
+          layer: Astal.Layer.TOP,
+          keymode: Astal.Keymode.ON_DEMAND,
+          exclusivity: Astal.Exclusivity.IGNORE,
+          child: backdrop,
+        })
+        controlCenterCatcher = catcher
+
+        bindEscapeToggle(catcher)
+        catcher.add_css_class("NotificationCenter")
+
+        self.connect("notify::visible", () => {
+          if (self.visible && !control.ready.peek()) {
+            self.visible = false
+            return
           }
-
-          bindEscapeToggle(self)
-
-          const backdrop = (
-            <box
-              class="nc-backdrop"
-              hexpand
-              vexpand
-              canTarget
-              halign={Gtk.Align.FILL}
-              valign={Gtk.Align.FILL}
-            />
-          ) as Gtk.Box
-
-          const click = Gtk.GestureClick.new()
-          click.set_button(0)
-          click.set_propagation_phase(Gtk.PropagationPhase.CAPTURE)
-          click.connect("pressed", () => {
-            if (self.visible && !keepControlCenterOpen.peek())
-              self.visible = false
-          })
-          backdrop.add_controller(click)
-
-          const catcher = new Astal.Window({
-            name: "claude-usage-catcher",
-            application: app,
-            visible: false,
-            anchor: TOP | RIGHT | LEFT | BOTTOM,
-            layer: Astal.Layer.TOP,
-            keymode: Astal.Keymode.ON_DEMAND,
-            exclusivity: Astal.Exclusivity.IGNORE,
-            child: backdrop,
-          })
-          controlCenterCatcher = catcher
-
-          bindEscapeToggle(catcher)
-          catcher.add_css_class("NotificationCenter")
-
-          self.connect("notify::visible", () => {
-            if (self.visible && !control.ready.peek()) {
-              self.visible = false
-              return
-            }
-            if (self.visible) {
-              control.refreshUpdates()
-              control.refreshUsage()
-            }
-            catcher.visible = self.visible && !keepControlCenterOpen.peek()
-          })
-          self.connect("destroy", () => {
-            if (controlCenterCatcher === catcher) controlCenterCatcher = null
-            if (controlCenterWindow === self) controlCenterWindow = null
-            usagePopover.destroy()
-            catcher.destroy()
-          })
-        }}
-        anchor={TOP | RIGHT}
-        marginTop={20}
-        marginRight={20}
-        layer={Astal.Layer.OVERLAY}
-        keymode={Astal.Keymode.ON_DEMAND}
-        exclusivity={Astal.Exclusivity.IGNORE}
+          if (self.visible) {
+            control.refreshUpdates()
+            control.refreshUsage()
+          }
+          catcher.visible = self.visible && !keepControlCenterOpen.peek()
+        })
+        self.connect("destroy", () => {
+          if (controlCenterCatcher === catcher) controlCenterCatcher = null
+          if (controlCenterWindow === self) controlCenterWindow = null
+          usagePopover.destroy()
+          catcher.destroy()
+        })
+      }}
+      anchor={TOP | RIGHT}
+      marginTop={20}
+      marginRight={20}
+      layer={Astal.Layer.OVERLAY}
+      keymode={Astal.Keymode.ON_DEMAND}
+      exclusivity={Astal.Exclusivity.IGNORE}
+    >
+      <Gtk.ScrolledWindow
+        class="nc-scroller"
+        hscrollbarPolicy={Gtk.PolicyType.NEVER}
+        vscrollbarPolicy={Gtk.PolicyType.AUTOMATIC}
+        hexpand
+        vexpand={false}
+        maxContentHeight={getControlCenterMaxHeight()}
+        propagateNaturalHeight={true}
       >
-        <Gtk.ScrolledWindow
-          class="nc-scroller"
-          hscrollbarPolicy={Gtk.PolicyType.NEVER}
-          vscrollbarPolicy={Gtk.PolicyType.AUTOMATIC}
-          hexpand
-          vexpand={false}
-          maxContentHeight={getControlCenterMaxHeight()}
-          propagateNaturalHeight={true}
-        >
-          {panel}
-        </Gtk.ScrolledWindow>
-      </window>
-    </>
+        {panel}
+      </Gtk.ScrolledWindow>
+    </window>
   )
 }
