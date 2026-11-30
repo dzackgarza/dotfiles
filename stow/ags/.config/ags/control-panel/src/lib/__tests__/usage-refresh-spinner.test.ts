@@ -140,5 +140,4 @@ describe("usage refresh rendering and lifecycle", () => {
     expect(settled.popoverSpinner?.spinning).toBe(false)
     expect(settled.refreshSensitive).toBe(true)
   }, 30_000)
-}
 })
