@@ -299,7 +299,7 @@ export function ClaudeUsagePopover({
           key.connect(
             "key-pressed",
             (_: Gtk.EventControllerKey, keyval: number) => {
-              if (keyval !== 65307) return false // Escape key code
+              if (keyval !== 65307) return false
               if (self.visible) onVisibleChange(false)
               return true
             },
