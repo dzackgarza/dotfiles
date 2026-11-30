@@ -95,6 +95,9 @@ app.start({
         windowVisible: window?.visible ?? false,
         popoverVisible: popover?.visible ?? false,
         providerChildren: rowChildren(providerRow),
+        providerCount: providerRow
+          ? widgetsByClass(providerRow, "provider-icon-btn").length
+          : 0,
         providerSpinner: spinnerSnapshot(providerSpinner),
         popoverSpinner: spinnerSnapshot(popoverSpinner),
         refreshSensitive: refreshButton?.sensitive ?? null,
