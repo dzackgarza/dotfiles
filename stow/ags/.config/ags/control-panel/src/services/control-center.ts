@@ -861,12 +861,14 @@ export type ControlCenterService = {
   battery: Accessor<BatteryState>
   claudeUsageData: Accessor<UsageCollection>
   usageLoading: Accessor<boolean>
+  usageRefreshStartedAt: Accessor<number | null>
+  usageRefreshError: Accessor<string>
   lastUpdated: Accessor<string>
   actionError: Accessor<string>
   initializeService: () => Promise<boolean>
   startPollingService: () => void
   refreshUpdates: () => boolean
-  refreshUsage: () => void
+  refreshUsage: () => Promise<boolean>
   suppressVolumeDrag: (suppress: boolean) => void
   suppressBrightnessDrag: (suppress: boolean) => void
   toggleBluetooth: () => Promise<boolean>
