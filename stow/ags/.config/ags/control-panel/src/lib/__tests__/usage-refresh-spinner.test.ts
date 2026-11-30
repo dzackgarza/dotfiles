@@ -117,6 +117,7 @@ describe("usage refresh rendering and lifecycle", () => {
     writeFileSync(`${ARTIFACTS}/busy.json`, JSON.stringify(busy, null, 2))
     capture("Usage Limits Popover", "busy")
     expect(busy.loading).toBe(true)
+    expect(busy.popoverVisible).toBe(true)
     expect(busy.providerChildren.at(-1)?.type).toBe("spinner")
     expect(busy.providerSpinner?.visible).toBe(true)
     expect(busy.providerSpinner?.spinning).toBe(true)
