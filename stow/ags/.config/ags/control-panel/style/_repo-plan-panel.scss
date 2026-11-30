@@ -69,18 +69,18 @@
 
 
 .repo-plan-list {
-  
+
 }
 
 .repo-plan-list-grid {
-  
+
 }
 
 .repo-plan-row-bg {
   background: #{"alpha(@card_bg_color, 0.52)"};
   border: 1px solid #{"alpha(@theme_fg_color, 0.06)"};
   border-radius: 10px;
-  
+
 }
 
 
@@ -340,7 +340,7 @@
 }
 
 .issue-badge-muted {
-  
+
   background: #{"alpha(@theme_fg_color, 0.065)"};
   color: #{"alpha(@theme_fg_color, 0.62)"};
 }
@@ -348,7 +348,7 @@
 
 .gh-overlay,
 .gh-overlay-small {
-   
+
 }
 .gh-badge,
 .gh-badge-small {
@@ -438,15 +438,15 @@
 
 
 .repo-plan-progress-green progress {
-  background: rgb(88, 166, 112); 
+  background: rgb(88, 166, 112);
 }
 
 .repo-plan-progress-yellow progress {
-  background: rgb(194, 164, 78); 
+  background: rgb(194, 164, 78);
 }
 
 .repo-plan-progress-red progress {
-  background: rgb(196, 96, 96); 
+  background: rgb(196, 96, 96);
 }
 
 
