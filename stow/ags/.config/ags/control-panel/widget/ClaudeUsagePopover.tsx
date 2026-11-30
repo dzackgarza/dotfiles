@@ -79,9 +79,24 @@ export function ClaudeUsagePopover({
   visible,
   onVisibleChange,
   claudeUsageData,
+  loading,
+  refreshStartedAt,
+  refreshError,
   onRefresh,
 }: ClaudeUsagePopoverProps) {
   const { TOP, RIGHT, LEFT, BOTTOM } = Astal.WindowAnchor
+  const [now, setNow] = createState(Date.now())
+  interval(1000, () => {
+    if (loading.peek()) setNow(Date.now())
+    return true
+  })
+  const refreshStatus = loading((active) => {
+    if (!active) return ""
+    const startedAt = refreshStartedAt.peek()
+    if (startedAt === null) return "Refreshing…"
+    const elapsed = Math.max(0, Math.floor((now() - startedAt) / 1000))
+    return `Refreshing… ${elapsed}s`
+  })
 
   const backdrop = (
     <box
