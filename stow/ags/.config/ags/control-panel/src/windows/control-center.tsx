@@ -466,18 +466,18 @@ export function ControlCenterWindow() {
     </box>
   )
 
+  const usagePopover = ClaudeUsagePopover({
+    visible: claudeUsagePopoverVisible,
+    onVisibleChange: setClaudeUsagePopoverVisible,
+    claudeUsageData: control.claudeUsageData,
+    loading: control.usageLoading,
+    refreshStartedAt: control.usageRefreshStartedAt,
+    refreshError: control.usageRefreshError,
+    onRefresh: control.refreshUsage,
+  })
+
   return (
-    <>
-      <ClaudeUsagePopover
-        visible={claudeUsagePopoverVisible}
-        onVisibleChange={setClaudeUsagePopoverVisible}
-        claudeUsageData={control.claudeUsageData}
-        loading={control.usageLoading}
-        refreshStartedAt={control.usageRefreshStartedAt}
-        refreshError={control.usageRefreshError}
-        onRefresh={control.refreshUsage}
-      />
-      <window
+    <window
         name="claude-usage"
         title="Usage Limits"
         class="NotificationCenter"
