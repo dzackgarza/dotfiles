@@ -251,16 +251,28 @@ export function ClaudeUsagePopover({
         <label
           class="popover-updated-text"
           xalign={0}
-          label={
-            claudeUsageData
-              ? claudeUsageData((data) =>
-                  formatUpdatedAgo(data.captured_at, new Date()),
-                )
-              : "Not yet updated"
-          }
+          label={claudeUsageData((data) =>
+            formatUpdatedAgo(data.captured_at, new Date()),
+          )}
           hexpand
         />
-        <button class="popover-refresh-btn" onClicked={onRefresh}>
+        <label
+          class="popover-refresh-status"
+          xalign={0}
+          visible={loading}
+          label={refreshStatus}
+        />
+        <Gtk.Spinner
+          class="usage-refresh-spinner"
+          spinning={loading}
+          visible={loading}
+          valign={Gtk.Align.CENTER}
+        />
+        <button
+          class="popover-refresh-btn"
+          sensitive={loading((active) => !active)}
+          onClicked={onRefresh}
+        >
           <image iconName="view-refresh-symbolic" pixelSize={14} />
         </button>
       </box>
