@@ -28,6 +28,7 @@ type PanelSnapshot = {
   windowVisible: boolean
   popoverVisible: boolean
   providerChildren: ChildSnapshot[]
+  providerCount: number
   providerSpinner: SpinnerSnapshot
   popoverSpinner: SpinnerSnapshot
   refreshSensitive: boolean | null
