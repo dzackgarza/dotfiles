@@ -316,6 +316,7 @@ export function ClaudeUsagePopover({
 
         const catcher = new Astal.Window({
           name: "claude-usage-popover-catcher",
+          application: app,
           visible: false,
           anchor: TOP | RIGHT | LEFT | BOTTOM,
           layer: Astal.Layer.TOP,
