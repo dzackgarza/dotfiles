@@ -6,6 +6,7 @@ const INSTANCE = `control-spinner-visual-${process.pid}`
 const LOG = `/tmp/opencode/ags-refresh-spinner-${process.pid}.log`
 const ARTIFACTS = `/tmp/opencode/ags-refresh-artifacts-${process.pid}`
 let started = false
+let initialSnapshot: PanelSnapshot | null = null
 
 type ChildSnapshot = {
   type: "container" | "provider" | "spinner"
