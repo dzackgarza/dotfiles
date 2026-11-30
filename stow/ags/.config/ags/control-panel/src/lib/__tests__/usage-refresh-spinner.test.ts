@@ -32,7 +32,7 @@ type PanelSnapshot = {
   refreshSensitive: boolean | null
 }
 
-}function request(command: string): PanelSnapshot {
+function request(command: string): PanelSnapshot {
   return JSON.parse(
     execFileSync("ags", ["request", "-i", INSTANCE, command], {
       encoding: "utf-8",
