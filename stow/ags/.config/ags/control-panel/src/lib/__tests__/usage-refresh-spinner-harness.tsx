@@ -87,7 +87,6 @@ app.start({
       const refreshButton = popover
         ? (widgetsByClass(popover, "popover-refresh-btn")[0] ?? null)
         : null
-      console.log("[DEBUG-refresh] snapshot ready")
       return JSON.stringify({
         command,
         ready: control.ready.peek(),
