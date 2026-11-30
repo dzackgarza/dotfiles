@@ -1,5 +1,6 @@
 import { type Accessor, createState, For } from "ags"
 import { Astal, Gdk, Gtk } from "ags/gtk4"
+import app from "ags/gtk4/app"
 import { interval } from "ags/time"
 import {
   type ProviderSnapshot,
