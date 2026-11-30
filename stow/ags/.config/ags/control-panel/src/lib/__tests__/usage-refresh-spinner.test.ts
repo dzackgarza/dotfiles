@@ -82,7 +82,18 @@ beforeAll(() => {
     { stdio: "inherit" },
   )
   started = true
-}, 15_000)
+  initialSnapshot = request("snapshot")
+  execFileSync(
+    "timeout",
+    [
+      "20",
+      "bash",
+      "-c",
+      `until ags request -i ${INSTANCE} snapshot | jq -e 'any(.providerChildren[]?; .type == "provider")' >/dev/null 2>&1; do sleep 0.1; done`,
+    ],
+    { stdio: "inherit" },
+  )
+}, 35_000)
 
 afterAll(() => {
   if (started) execFileSync("ags", ["quit", "-i", INSTANCE])
