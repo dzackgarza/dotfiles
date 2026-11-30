@@ -1,4 +1,4 @@
-import { subprocess } from "ags/process"
+import { type Process, subprocess } from "ags/process"
 import { timeout } from "ags/time"
 
 export const USAGE_LIMITS_PROJECT = "/home/dzack/gitclones/usage-limits"
