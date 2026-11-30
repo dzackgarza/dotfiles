@@ -22,7 +22,6 @@ import { UsageTile } from "../components/UsageTile"
 import { createLogger } from "../lib/logger"
 import { getControlCenterService } from "../services/control-center"
 
-
 const ICON_SIZE = {
   status: 12,
   tile: 22,
@@ -147,7 +146,6 @@ function ProviderIcon({
   const avail = getProviderAvail(provider)
   const eta = providerEta(provider)
 
-  
   let dotClass = "provider-dot-unknown"
   let subLabel: string | null = null
   let subLabelClass = "provider-reset-time"
@@ -216,18 +214,22 @@ function AiProviderIcons({
       spacing={4}
       halign={Gtk.Align.CENTER}
     >
-      <For each={claudeUsageData((d) => d.providers)}>
-        {(provider: ProviderSnapshot) => (
-          <ProviderIcon provider={provider} onClicked={onClicked} />
-        )}
-      </For>
+      <box
+        class="provider-icons-list"
+        orientation={Gtk.Orientation.HORIZONTAL}
+        spacing={4}
+      >
+        <For each={claudeUsageData((d) => d.providers)}>
+          {(provider: ProviderSnapshot) => (
+            <ProviderIcon provider={provider} onClicked={onClicked} />
+          )}
+        </For>
+      </box>
       <Gtk.Spinner
         class="provider-icons-spinner"
         spinning={loading}
         visible={loading}
         valign={Gtk.Align.CENTER}
-        widthRequest={16}
-        heightRequest={16}
       />
     </box>
   )
@@ -252,7 +254,6 @@ export function ControlCenterWindow() {
     }
   }
 
-  
   logger.info`Initializing service [SERVICE]`
   void control
     .initializeService()
@@ -266,7 +267,6 @@ export function ControlCenterWindow() {
       return true
     })
 
-  
   setTimeout(() => {
     logger.info`Starting polling service [POLLING]`
     control.startPollingService()
