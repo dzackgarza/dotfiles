@@ -32,6 +32,7 @@ type PanelSnapshot = {
   providerSpinner: SpinnerSnapshot
   popoverSpinner: SpinnerSnapshot
   refreshSensitive: boolean | null
+  progressOrientations: number[]
 }
 
 function request(command: string): PanelSnapshot {
