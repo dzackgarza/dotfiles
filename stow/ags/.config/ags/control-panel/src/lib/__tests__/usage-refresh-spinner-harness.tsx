@@ -102,9 +102,12 @@ app.start({
         popoverSpinner: spinnerSnapshot(popoverSpinner),
         refreshSensitive: refreshButton?.sensitive ?? null,
         progressOrientations: window
-          ? widgetsByClass(window, "progress-col").map(
-              (widget) => (widget as Gtk.Box).orientation,
-            )
+          ? widgetsByClass(window, "progress-col").map((widget) => {
+              console.log(
+                `[DEBUG-orientation] ${widget.constructor.name} ${(widget as Gtk.Box).orientation}`,
+              )
+              return (widget as Gtk.Box).orientation
+            })
           : [],
       })
     }
