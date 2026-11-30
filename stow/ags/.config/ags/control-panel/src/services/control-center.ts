@@ -1086,15 +1086,17 @@ function setupAuxPolls(
       captured_at: "",
       providers: [],
     } satisfies ClaudeUsageData,
-    intervalMs: 0, // no background polling — refreshed on window open via refreshUsage()
+    intervalMs: 0,
     load: fetchClaudeUsageData,
     onError: (error) => {
       const message = error instanceof Error ? error.message : String(error)
       logger.error`Failed to fetch Claude usage: ${message}`
+      setActionFailure("Usage refresh", error)
       return usageFetchFailure(error, new Date())
     },
     onSuccess: () => {
       markUpdated()
+      clearActionError()
       return true
     },
     onFirstComplete: markFirstPollComplete,
