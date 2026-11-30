@@ -1,11 +1,30 @@
-// https://gitlab.gnome.org/GNOME/gtk/-/blob/gtk-3-24/gtk/theme/Adwaita/_colors-public.scss
 $fg-color: #{"@theme_fg_color"};
 $bg-color: #{"@theme_bg_color"};
 
-// Design tokens
 @use "style/_tokens" as *;
 @use "style/_claude-usage-popover" as *;
 @use "style/_repo-plan-panel" as *;
+
+@keyframes usage-refresh-spin {
+  to {
+    transform: rotate(1turn);
+  }
+}
+
+.provider-icons-spinner,
+.usage-refresh-spinner {
+  min-width: 16px;
+  min-height: 16px;
+  color: $fg-color;
+  background: none;
+  opacity: 0;
+  -gtk-icon-source: -gtk-icontheme("process-working-symbolic");
+
+  &:checked {
+    opacity: 1;
+    animation: usage-refresh-spin 1s linear infinite;
+  }
+}
 
 window.Bar {
   background: transparent;
