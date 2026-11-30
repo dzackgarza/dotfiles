@@ -348,6 +348,8 @@ function RepoPlanRow({
         const launchersBox = (
           <box
             class="repo-launchers"
+            orientation={Gtk.Orientation.HORIZONTAL}
+            spacing={4}
             widthRequest={84}
             halign={Gtk.Align.START}
             valign={Gtk.Align.CENTER}
@@ -545,9 +547,11 @@ function RepoPlanRow({
             />
           </box>
         ) as unknown as Gtk.Widget
-        const activePlanPaths = entry.activePlans?.map((plan) => plan.path).filter(Boolean)
-          ?? (entry.activePlanPath ? [entry.activePlanPath] : [])
-        const hasActivePath = activePlanPaths.length > 0 && entry.activePlan !== "No plan active"
+        const activePlanPaths =
+          entry.activePlans?.map((plan) => plan.path).filter(Boolean) ??
+          (entry.activePlanPath ? [entry.activePlanPath] : [])
+        const hasActivePath =
+          activePlanPaths.length > 0 && entry.activePlan !== "No plan active"
         const activeLabelInner = (
           <label
             class={
@@ -564,7 +568,11 @@ function RepoPlanRow({
         ) as unknown as Gtk.Widget
         const activeBtn = (
           <button
-            class={hasActivePath ? "repo-plan-active-btn" : "repo-plan-active-btn repo-plan-active-btn-missing"}
+            class={
+              hasActivePath
+                ? "repo-plan-active-btn"
+                : "repo-plan-active-btn repo-plan-active-btn-missing"
+            }
             hexpand
             halign={Gtk.Align.FILL}
             valign={Gtk.Align.CENTER}
@@ -574,24 +582,50 @@ function RepoPlanRow({
                 ? activePlanPaths.length > 1
                   ? `Render ${activePlanPaths.length} current plans to HTML`
                   : `Render ${activePlanPaths[0]} to HTML`
-                : entry.activePlan ?? "No plan active"
+                : (entry.activePlan ?? "No plan active")
             }
             onClicked={() => {
               if (activePlanPaths.length === 0) return
               closeControlCenter()
               const safeRepo = entry.repo.replaceAll("/", "-")
-              const base = activePlanPaths.length > 1
-                ? "current-plans"
-                : (activePlanPaths[0].split("/").pop()?.replace(/\.md$/, "") ?? "plan")
+              const base =
+                activePlanPaths.length > 1
+                  ? "current-plans"
+                  : (activePlanPaths[0]
+                      .split("/")
+                      .pop()
+                      ?.replace(/\.md$/, "") ?? "plan")
               const out = `/tmp/${safeRepo}-${base}.html`
-              const helper = "/home/dzack/.config/ags/control-panel/scripts/render-plan.py"
-              const template = "/home/dzack/.config/ags/control-panel/templates/elegant-plan.html"
-              const args = activePlanPaths.length > 1
-                ? ["python3", helper, "--plans-json", JSON.stringify(activePlanPaths), entry.repo, template, out]
-                : ["python3", helper, activePlanPaths[0], entry.repo, template, out]
+              const helper =
+                "/home/dzack/.config/ags/control-panel/scripts/render-plan.py"
+              const template =
+                "/home/dzack/.config/ags/control-panel/templates/elegant-plan.html"
+              const args =
+                activePlanPaths.length > 1
+                  ? [
+                      "python3",
+                      helper,
+                      "--plans-json",
+                      JSON.stringify(activePlanPaths),
+                      entry.repo,
+                      template,
+                      out,
+                    ]
+                  : [
+                      "python3",
+                      helper,
+                      activePlanPaths[0],
+                      entry.repo,
+                      template,
+                      out,
+                    ]
               void execAsync(args)
                 .then(() => execAsync(["xdg-open", out]))
-                .catch((e) => console.error(`render-plan failed for ${activePlanPaths.join(", ")}: ${String(e)}`))
+                .catch((e) =>
+                  console.error(
+                    `render-plan failed for ${activePlanPaths.join(", ")}: ${String(e)}`,
+                  ),
+                )
             }}
           >
             {activeLabelInner}
@@ -605,21 +639,33 @@ function RepoPlanRow({
             tooltipText={`Open plan DAG for ${entry.repo}`}
             onClicked={() => {
               closeControlCenter()
-              const helper = "/home/dzack/.config/ags/control-panel/scripts/render-dag.py"
-              const dagTemplate = "/home/dzack/.config/ags/control-panel/templates/dag.html"
+              const helper =
+                "/home/dzack/.config/ags/control-panel/scripts/render-dag.py"
+              const dagTemplate =
+                "/home/dzack/.config/ags/control-panel/templates/dag.html"
               void execAsync(["python3", helper, entry.repo, dagTemplate])
                 .then((out) => {
                   const htmlPath = out.trim().split("\n").pop()?.trim()
                   if (htmlPath) void execAsync(["xdg-open", htmlPath])
                 })
-                .catch((e) => console.error(`render-dag failed for ${entry.repo}: ${String(e)}`))
+                .catch((e) =>
+                  console.error(
+                    `render-dag failed for ${entry.repo}: ${String(e)}`,
+                  ),
+                )
             }}
           >
             <image iconName="view-grid-symbolic" pixelSize={12} />
           </button>
         ) as unknown as Gtk.Widget
         const bottomBox = (
-          <box orientation={Gtk.Orientation.HORIZONTAL} spacing={4} hexpand halign={Gtk.Align.FILL} valign={Gtk.Align.CENTER}>
+          <box
+            orientation={Gtk.Orientation.HORIZONTAL}
+            spacing={4}
+            hexpand
+            halign={Gtk.Align.FILL}
+            valign={Gtk.Align.CENTER}
+          >
             {activeBtn}
             {dagBtn}
           </box>
@@ -740,7 +786,9 @@ export function RepoPlanPanel({
             tooltipText="Keep this popup open while interacting with other windows"
             onClicked={() => onKeepOpenChange(!keepOpen.peek())}
           >
-            <label label={keepOpen((value) => (value ? "Pinned" : "Keep open"))} />
+            <label
+              label={keepOpen((value) => (value ? "Pinned" : "Keep open"))}
+            />
           </button>
         )}
       </box>
@@ -1039,13 +1087,19 @@ export function RepoPlanPanel({
                         />
                       </box>
                     ) as unknown as Gtk.Widget
-                    const activePlanPathsLive = entry.activePlans?.map((plan) => plan.path).filter(Boolean)
-                      ?? (entry.activePlanPath ? [entry.activePlanPath] : [])
-                    const hasActivePathLive = activePlanPathsLive.length > 0 && entry.activePlan !== "No plan active"
+                    const activePlanPathsLive =
+                      entry.activePlans
+                        ?.map((plan) => plan.path)
+                        .filter(Boolean) ??
+                      (entry.activePlanPath ? [entry.activePlanPath] : [])
+                    const hasActivePathLive =
+                      activePlanPathsLive.length > 0 &&
+                      entry.activePlan !== "No plan active"
                     const activeLabelLiveInner = (
                       <label
                         class={
-                          entry.activePlan && entry.activePlan !== "No plan active"
+                          entry.activePlan &&
+                          entry.activePlan !== "No plan active"
                             ? "repo-plan-active"
                             : "repo-plan-active repo-plan-active-missing"
                         }
@@ -1058,7 +1112,11 @@ export function RepoPlanPanel({
                     ) as unknown as Gtk.Widget
                     const activeBtnLive = (
                       <button
-                        class={hasActivePathLive ? "repo-plan-active-btn" : "repo-plan-active-btn repo-plan-active-btn-missing"}
+                        class={
+                          hasActivePathLive
+                            ? "repo-plan-active-btn"
+                            : "repo-plan-active-btn repo-plan-active-btn-missing"
+                        }
                         hexpand
                         halign={Gtk.Align.FILL}
                         valign={Gtk.Align.CENTER}
@@ -1074,18 +1132,44 @@ export function RepoPlanPanel({
                           if (activePlanPathsLive.length === 0) return
                           closeControlCenter()
                           const safeRepo = entry.repo.replaceAll("/", "-")
-                          const base = activePlanPathsLive.length > 1
-                            ? "current-plans"
-                            : (activePlanPathsLive[0].split("/").pop()?.replace(/\.md$/, "") ?? "plan")
+                          const base =
+                            activePlanPathsLive.length > 1
+                              ? "current-plans"
+                              : (activePlanPathsLive[0]
+                                  .split("/")
+                                  .pop()
+                                  ?.replace(/\.md$/, "") ?? "plan")
                           const out = `/tmp/${safeRepo}-${base}.html`
-                          const helper = "/home/dzack/.config/ags/control-panel/scripts/render-plan.py"
-                          const template = "/home/dzack/.config/ags/control-panel/templates/elegant-plan.html"
-                          const args = activePlanPathsLive.length > 1
-                            ? ["python3", helper, "--plans-json", JSON.stringify(activePlanPathsLive), entry.repo, template, out]
-                            : ["python3", helper, activePlanPathsLive[0], entry.repo, template, out]
+                          const helper =
+                            "/home/dzack/.config/ags/control-panel/scripts/render-plan.py"
+                          const template =
+                            "/home/dzack/.config/ags/control-panel/templates/elegant-plan.html"
+                          const args =
+                            activePlanPathsLive.length > 1
+                              ? [
+                                  "python3",
+                                  helper,
+                                  "--plans-json",
+                                  JSON.stringify(activePlanPathsLive),
+                                  entry.repo,
+                                  template,
+                                  out,
+                                ]
+                              : [
+                                  "python3",
+                                  helper,
+                                  activePlanPathsLive[0],
+                                  entry.repo,
+                                  template,
+                                  out,
+                                ]
                           void execAsync(args)
                             .then(() => execAsync(["xdg-open", out]))
-                            .catch((e) => console.error(`render-plan failed for ${activePlanPathsLive.join(", ")}: ${String(e)}`))
+                            .catch((e) =>
+                              console.error(
+                                `render-plan failed for ${activePlanPathsLive.join(", ")}: ${String(e)}`,
+                              ),
+                            )
                         }}
                       >
                         {activeLabelLiveInner}
@@ -1099,21 +1183,43 @@ export function RepoPlanPanel({
                         tooltipText={`Open plan DAG for ${entry.repo}`}
                         onClicked={() => {
                           closeControlCenter()
-                          const helper = "/home/dzack/.config/ags/control-panel/scripts/render-dag.py"
-                          const dagTemplate = "/home/dzack/.config/ags/control-panel/templates/dag.html"
-                          void execAsync(["python3", helper, entry.repo, dagTemplate])
+                          const helper =
+                            "/home/dzack/.config/ags/control-panel/scripts/render-dag.py"
+                          const dagTemplate =
+                            "/home/dzack/.config/ags/control-panel/templates/dag.html"
+                          void execAsync([
+                            "python3",
+                            helper,
+                            entry.repo,
+                            dagTemplate,
+                          ])
                             .then((out) => {
-                              const htmlPath = out.trim().split("\n").pop()?.trim()
-                              if (htmlPath) void execAsync(["xdg-open", htmlPath])
+                              const htmlPath = out
+                                .trim()
+                                .split("\n")
+                                .pop()
+                                ?.trim()
+                              if (htmlPath)
+                                void execAsync(["xdg-open", htmlPath])
                             })
-                            .catch((e) => console.error(`render-dag failed for ${entry.repo}: ${String(e)}`))
+                            .catch((e) =>
+                              console.error(
+                                `render-dag failed for ${entry.repo}: ${String(e)}`,
+                              ),
+                            )
                         }}
                       >
                         <image iconName="view-grid-symbolic" pixelSize={12} />
                       </button>
                     ) as unknown as Gtk.Widget
                     const bottomBoxLive = (
-                      <box orientation={Gtk.Orientation.HORIZONTAL} spacing={4} hexpand halign={Gtk.Align.FILL} valign={Gtk.Align.CENTER}>
+                      <box
+                        orientation={Gtk.Orientation.HORIZONTAL}
+                        spacing={4}
+                        hexpand
+                        halign={Gtk.Align.FILL}
+                        valign={Gtk.Align.CENTER}
+                      >
                         {activeBtnLive}
                         {dagBtnLive}
                       </box>
