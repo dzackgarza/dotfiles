@@ -117,7 +117,6 @@ app.start({
     if (command === "show-popover" && window) {
       const providerButton = widgetsByClass(window, "provider-icon-btn")[0]
       if (providerButton instanceof Gtk.Button) providerButton.activate()
-      console.log(`[DEBUG-popover] visible-after-activate ${popover?.visible}`)
     }
     if (command === "refresh") control.refreshUsage()
     if (command === "await-settled") {
