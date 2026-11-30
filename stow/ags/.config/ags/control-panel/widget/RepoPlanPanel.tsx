@@ -884,6 +884,8 @@ export function RepoPlanPanel({
                     const launchersBox = (
                       <box
                         class="repo-launchers"
+                        orientation={Gtk.Orientation.HORIZONTAL}
+                        spacing={4}
                         widthRequest={84}
                         halign={Gtk.Align.START}
                         valign={Gtk.Align.CENTER}
