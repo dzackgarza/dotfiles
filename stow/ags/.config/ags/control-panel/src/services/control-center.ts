@@ -1102,10 +1102,7 @@ function setupAuxPolls(
     onFirstComplete: markFirstPollComplete,
   })
 
-  const refreshUsage = () => {
-    void claudeUsageDataPoll.refresh()
-    return true
-  }
+  const refreshUsage = () => claudeUsageDataPoll.refresh()
 
   const volumePoll = create({
     name: "volume",
