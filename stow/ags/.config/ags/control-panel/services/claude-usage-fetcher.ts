@@ -47,6 +47,20 @@ export interface UsageCollection {
 }
 
 export async function fetchClaudeUsage(): Promise<UsageCollection> {
-  const output = await execAsync([...USAGE_LIMITS_JSON_COMMAND])
-  return JSON.parse(output) as UsageCollection
+  const result = await runCommandWithTimeout(
+    USAGE_LIMITS_JSON_COMMAND,
+    USAGE_REFRESH_TIMEOUT_MS,
+  )
+  if (result.timedOut) {
+    throw new Error(
+      `usage-limits exceeded ${USAGE_REFRESH_TIMEOUT_MS / 1000} seconds`,
+    )
+  }
+  if (result.signaled || result.exitCode !== 0) {
+    throw new Error(
+      result.stderr.trim() ||
+        `usage-limits exited with status ${result.exitCode}`,
+    )
+  }
+  return JSON.parse(result.stdout) as UsageCollection
 }
