@@ -32,13 +32,7 @@ type PanelSnapshot = {
   refreshSensitive: boolean | null
 }
 
-type HyprClient = {
-  title: string
-  at: [number, number]
-  size: [number, number]
-}
-
-function request(command: string): PanelSnapshot {
+}function request(command: string): PanelSnapshot {
   return JSON.parse(
     execFileSync("ags", ["request", "-i", INSTANCE, command], {
       encoding: "utf-8",
