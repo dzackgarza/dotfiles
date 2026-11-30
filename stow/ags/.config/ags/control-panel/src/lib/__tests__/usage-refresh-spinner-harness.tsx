@@ -72,7 +72,9 @@ app.start({
     const window = app.get_window("claude-usage")
     const popover = app.get_window("claude-usage-popover")
     const [command] = argv
+    console.log(`[DEBUG-refresh] request ${command}`)
     const snapshot = () => {
+      console.log("[DEBUG-refresh] snapshot start")
       const providerRow = window
         ? (widgetsByClass(window, "provider-icons-row")[0] ?? null)
         : null
