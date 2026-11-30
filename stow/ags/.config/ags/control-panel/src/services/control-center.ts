@@ -123,48 +123,52 @@ async function requireCommand(command: string): Promise<boolean> {
 function createPolledState<T>(options: PollOptions<T>): PolledStateWithInit<T> {
   const [state, setState] = createState(options.initial)
   const [loading, setLoading] = createState(false)
+  const [refreshStartedAt, setRefreshStartedAt] = createState<number | null>(
+    null,
+  )
+  const [refreshError, setRefreshError] = createState("")
   const [suppressUpdates, setSuppressUpdates] = createState(false)
-  let running = false
-  let rerunRequested = false
+  let inFlight: Promise<boolean> | null = null
   let firstComplete = false
   let pollingStarted = false
 
-  const refresh = async (): Promise<boolean> => {
-    if (suppressUpdates.peek()) return false
-    if (running) {
-      rerunRequested = true
-      return false
-    }
+  const refresh = (): Promise<boolean> => {
+    if (suppressUpdates.peek()) return Promise.resolve(false)
+    if (inFlight !== null) return inFlight
 
-    running = true
     setLoading(true)
+    setRefreshStartedAt(Date.now())
+    setRefreshError("")
     const pollName = options.name
     logger.debug`${pollName} refresh starting`
-    try {
-      const next = await options.load()
-      logger.debug`${pollName} refresh OK: ${JSON.stringify(next)}`
-      setState(next)
-      options.onSuccess?.()
-    } catch (error) {
-      logger.debug`${pollName} refresh FAILED`
-      setState(options.onError(error))
-    } finally {
-      running = false
-      setLoading(false)
-      if (!firstComplete) {
-        firstComplete = true
-        logger.debug`${pollName} first poll complete`
-        options.onFirstComplete?.()
+    inFlight = (async () => {
+      try {
+        const next = await options.load()
+        logger.debug`${pollName} refresh OK: ${JSON.stringify(next)}`
+        setState(next)
+        options.onSuccess?.()
+      } catch (error) {
+        const message = error instanceof Error ? error.message : String(error)
+        setRefreshError(message)
+        logger.debug`${pollName} refresh FAILED: ${message}`
+        setState(options.onError(error))
+      } finally {
+        inFlight = null
+        setLoading(false)
+        setRefreshStartedAt(null)
+        if (!firstComplete) {
+          firstComplete = true
+          logger.debug`${pollName} first poll complete`
+          options.onFirstComplete?.()
+        }
       }
-    }
-    if (rerunRequested) {
-      rerunRequested = false
-      void refresh()
-    }
-    return true
+      return true
+    })()
+    return inFlight
   }
 
   const setError = (error: unknown) => {
+    setRefreshError(error instanceof Error ? error.message : String(error))
     setState(options.onError(error))
     return true
   }
@@ -187,6 +191,8 @@ function createPolledState<T>(options: PollOptions<T>): PolledStateWithInit<T> {
   return {
     state,
     loading,
+    refreshStartedAt,
+    refreshError,
     refresh,
     setError,
     suppressUpdates,
