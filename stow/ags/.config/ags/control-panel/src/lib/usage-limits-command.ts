@@ -42,9 +42,12 @@ export function runCommandWithTimeout(
       timedOut = true
       child.kill()
     })
-    child.connect("exit", (_process, exitCode, signaled) => {
-      deadline.cancel()
-      resolve({ stdout, stderr, exitCode, signaled, timedOut })
-    })
+    child.connect(
+      "exit",
+      (_process: Process, exitCode: number, signaled: boolean) => {
+        deadline.cancel()
+        resolve({ stdout, stderr, exitCode, signaled, timedOut })
+      },
+    )
   })
 }
