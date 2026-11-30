@@ -101,6 +101,11 @@ app.start({
         providerSpinner: spinnerSnapshot(providerSpinner),
         popoverSpinner: spinnerSnapshot(popoverSpinner),
         refreshSensitive: refreshButton?.sensitive ?? null,
+        progressOrientations: window
+          ? widgetsByClass(window, "progress-col").map(
+              (widget) => (widget as Gtk.Box).orientation,
+            )
+          : [],
       })
     }
     const respond = () => {
