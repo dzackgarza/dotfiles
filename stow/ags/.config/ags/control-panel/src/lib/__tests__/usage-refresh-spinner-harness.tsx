@@ -116,7 +116,7 @@ app.start({
     if (command === "show" && window) window.visible = true
     if (command === "show-popover" && window) {
       const providerButton = widgetsByClass(window, "provider-icon-btn")[0]
-      if (providerButton instanceof Gtk.Button) providerButton.activate()
+      if (providerButton instanceof Gtk.Button) providerButton.emit("clicked")
     }
     if (command === "refresh") control.refreshUsage()
     if (command === "await-settled") {
