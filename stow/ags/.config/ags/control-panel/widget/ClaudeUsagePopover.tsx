@@ -225,9 +225,20 @@ export function ClaudeUsagePopover({
                 </box>
               )}
             </For>
-          ) : (
-            <label class="popover-title" xalign={0} label="Loading..." />
-          )}
+          </>
+          <label
+            class="popover-title"
+            xalign={0}
+            visible={claudeUsageData((data) => data.providers.length === 0)}
+            label={loading((active) => (active ? "Loading…" : "No usage data"))}
+          />
+          <label
+            class="popover-refresh-error"
+            xalign={0}
+            visible={refreshError((message) => message.length > 0)}
+            label={refreshError}
+            wrap
+          />
         </box>
       </Gtk.ScrolledWindow>
 
