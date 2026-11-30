@@ -172,6 +172,8 @@ Other sources: `dotfiles/bin/`.
   agent, AGS `control-panel`, then AGS `window-ram` after the `control-panel` instance
   registers (`ags run` writes every app to the same `$XDG_RUNTIME_DIR/ags.js`),
   zotero (workspace 10), hyprscratch.
+- AGS stdout and stderr append to `~/.local/state/ags/control-panel.log` and
+  `~/.local/state/ags/window-ram.log`.
 
 ## Scripts (dotfiles/bin/)
 
