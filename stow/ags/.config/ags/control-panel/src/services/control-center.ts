@@ -994,7 +994,7 @@ function setupStandardPolls(
       detail: "Waiting for first poll",
       error: "",
     },
-    intervalMs: 0, // no background polling — refreshed from the snapshot on panel open
+    intervalMs: 0,
     load: readUpdatesState,
     onError: (error) => infoError("Updates", error),
   })
