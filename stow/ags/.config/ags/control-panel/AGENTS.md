@@ -27,6 +27,11 @@ This is the AGS (Aylur's GTK Shell) configuration directory for the user's Wayla
 - Utilize AGS accessors, bindings, and polling services for active, responsive states.
 - Cleanly handle error snapshot statuses gracefully by displaying user-facing visual alerts rather than silently crashing the bar/widget.
 
+### 4. GUI Regression Tests
+- Run AGS apps sequentially. Every `ags run` writes the same `$XDG_RUNTIME_DIR/ags.js`, so concurrent default and test instances can load each other's bundle.
+- Give each test instance a unique name and collect rendered snapshots and screenshots through the real widget path.
+- Production stdout and stderr append to `~/.local/state/ags/control-panel.log` and `~/.local/state/ags/window-ram.log`.
+
 ## Key Files
 
 - `app.tsx`: Application entry point.
