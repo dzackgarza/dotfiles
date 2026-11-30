@@ -101,10 +101,12 @@ afterAll(() => {
 
 describe("usage refresh rendering and lifecycle", () => {
   it("keeps readiness closed until the initial usage request completes", () => {
-    const initial = request("snapshot")
-    writeFileSync(`${ARTIFACTS}/initial.json`, JSON.stringify(initial, null, 2))
-    expect(initial.loading).toBe(true)
-    expect(initial.ready).toBe(false)
+    writeFileSync(
+      `${ARTIFACTS}/initial.json`,
+      JSON.stringify(initialSnapshot, null, 2),
+    )
+    expect(initialSnapshot?.loading).toBe(true)
+    expect(initialSnapshot?.ready).toBe(false)
   })
 
   it("shares busy state, preserves spinner placement, and settles idle", () => {
