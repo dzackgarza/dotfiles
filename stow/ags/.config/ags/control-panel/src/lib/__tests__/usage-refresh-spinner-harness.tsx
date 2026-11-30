@@ -81,7 +81,6 @@ app.start({
             (child) => child instanceof Gtk.Spinner,
           ) ?? null)
         : null
-      console.log("[DEBUG-refresh] provider row collected")
       const popoverSpinner = popover
         ? (widgetsByClass(popover, "usage-refresh-spinner")[0] ?? null)
         : null
