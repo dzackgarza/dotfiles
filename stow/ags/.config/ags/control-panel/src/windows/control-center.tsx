@@ -550,6 +550,7 @@ export function ControlCenterWindow() {
           self.connect("destroy", () => {
             if (controlCenterCatcher === catcher) controlCenterCatcher = null
             if (controlCenterWindow === self) controlCenterWindow = null
+            usagePopover.destroy()
             catcher.destroy()
           })
         }}
