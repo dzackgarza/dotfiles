@@ -1,4 +1,5 @@
 import app from "ags/gtk4/app"
+import GLib from "gi://GLib?version=2.0"
 import { Gtk } from "ags/gtk4"
 import { ControlCenterWindow } from "../../windows/control-center"
 import { getControlCenterService } from "../../services/control-center"
@@ -7,50 +8,123 @@ import style from "../../../style.scss"
 
 initializeLogger()
 
-function spinners(root: Gtk.Widget): Array<Record<string, boolean | number>> {
-  const found: Array<Record<string, boolean | number>> = []
+const instanceName = GLib.getenv("USAGE_TEST_INSTANCE")
+if (instanceName === null) throw new Error("USAGE_TEST_INSTANCE is required")
+
+type ChildSnapshot = {
+  type: "container" | "provider" | "spinner"
+  visible: boolean
+}
+
+type SpinnerSnapshot = {
+  visible: boolean
+  spinning: boolean
+  width: number
+  height: number
+}
+
+function children(root: Gtk.Widget): Gtk.Widget[] {
+  const result: Gtk.Widget[] = []
   let child = root.get_first_child()
   while (child !== null) {
-    if (child instanceof Gtk.Spinner) {
-      found.push({
-        visible: child.visible,
-        spinning: child.spinning,
-        width: child.get_width(),
-        height: child.get_height(),
-      })
-    }
-    found.push(...spinners(child))
+    result.push(child)
     child = child.get_next_sibling()
   }
-  return found
+  return result
+}
+
+function widgetsByClass(root: Gtk.Widget, name: string): Gtk.Widget[] {
+  return children(root).flatMap((child) => [
+    ...(child.get_css_classes().includes(name) ? [child] : []),
+    ...widgetsByClass(child, name),
+  ])
+}
+
+function spinnerSnapshot(widget: Gtk.Widget | null): SpinnerSnapshot | null {
+  if (!(widget instanceof Gtk.Spinner)) return null
+  return {
+    visible: widget.visible,
+    spinning: widget.spinning,
+    width: widget.get_width(),
+    height: widget.get_height(),
+  }
+}
+
+function rowChildren(row: Gtk.Widget | null): ChildSnapshot[] {
+  if (row === null) return []
+  return children(row).map((child) => ({
+    type:
+      child instanceof Gtk.Spinner
+        ? "spinner"
+        : child instanceof Gtk.Button
+          ? "provider"
+          : "container",
+    visible: child.visible,
+  }))
 }
 
 app.start({
-  instanceName: "control-spinner-visual",
+  instanceName,
   css: style,
   icons: "/home/dzack/dotfiles/stow/ags/.config/ags/control-panel/icons",
   requestHandler(argv, response) {
     const control = getControlCenterService()
     const window = app.get_window("claude-usage")
+    const popover = app.get_window("claude-usage-popover")
     const [command] = argv
-    const snapshot = () =>
-      JSON.stringify({
+    const snapshot = () => {
+      const providerRow = window
+        ? (widgetsByClass(window, "provider-icons-row")[0] ?? null)
+        : null
+      const providerSpinner = providerRow
+        ? (children(providerRow).find(
+            (child) => child instanceof Gtk.Spinner,
+          ) ?? null)
+        : null
+      const popoverSpinner = popover
+        ? (widgetsByClass(popover, "usage-refresh-spinner")[0] ?? null)
+        : null
+      const refreshButton = popover
+        ? (widgetsByClass(popover, "popover-refresh-btn")[0] ?? null)
+        : null
+      return JSON.stringify({
         command,
         ready: control.ready.peek(),
         loading: control.usageLoading.peek(),
-        windowVisible: window?.visible,
-        spinners: window ? spinners(window) : [],
+        actionError: control.actionError.peek(),
+        windowVisible: window?.visible ?? false,
+        popoverVisible: popover?.visible ?? false,
+        providerChildren: rowChildren(providerRow),
+        providerSpinner: spinnerSnapshot(providerSpinner),
+        popoverSpinner: spinnerSnapshot(popoverSpinner),
+        refreshSensitive: refreshButton?.sensitive ?? null,
       })
+    }
+    const respond = () => {
+      if (window) {
+        window.add_tick_callback(() => {
+          response(snapshot())
+          return false
+        })
+        return
+      }
+      response(snapshot())
+    }
     if (command === "show" && window) window.visible = true
+    if (command === "show-popover" && popover) popover.visible = true
     if (command === "refresh") control.refreshUsage()
-    if (window) {
-      window.add_tick_callback(() => {
-        response(snapshot())
-        return false
-      })
+    if (command === "await-settled") {
+      void Promise.resolve(control.refreshUsage()).then(respond)
       return
     }
-    response(snapshot())
+    if (command === "refresh-three") {
+      const pending = control.refreshUsage()
+      control.refreshUsage()
+      control.refreshUsage()
+      void Promise.resolve(pending).then(respond)
+      return
+    }
+    respond()
   },
   main() {
     return <ControlCenterWindow />
