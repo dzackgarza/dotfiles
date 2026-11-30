@@ -1,9 +1,9 @@
 @use "tokens" as *;
 
-// ── Panel chrome ──
-// Editorial/luxury principle: whitespace is luxury. Panel itself is a
-// quiet section inside .nc-root — no second card, no shadow. Only a
-// hairline divider and generous macro whitespace define it.
+
+
+
+
 .repo-plan-window-root {
   background: transparent;
   padding: 0;
@@ -67,26 +67,26 @@
   margin: 0 0 $spacing-lg 0;
 }
 
-// ── List ──
+
 .repo-plan-list {
-  // legacy Box list — now replaced by single Gtk.Grid for uniform columns
+  
 }
 
 .repo-plan-list-grid {
-  // single Grid that holds all rows — columns shared across every entry
+  
 }
 
 .repo-plan-row-bg {
   background: #{"alpha(@card_bg_color, 0.52)"};
   border: 1px solid #{"alpha(@theme_fg_color, 0.06)"};
   border-radius: 10px;
-  // padding is handled by inner Grid cells, not this bg
+  
 }
 
-// ── Row: uniform grid via Gtk.Grid — 8px base, aligned columns ──
-// Columns: [28 folder] [84 launchers] [1fr repo] [112 progress]
-// Row1: launchers + repo | progress (row-spans 2)
-// Row2: GH meta spans launchers+repo
+
+
+
+
 .repo-plan-row {
   background: #{"alpha(@card_bg_color, 0.52)"};
   border: 1px solid #{"alpha(@theme_fg_color, 0.06)"};
@@ -141,7 +141,7 @@
   opacity: 0.22;
 }
 
-// Repo name: primary hierarchy — 13px / 500, slight tracking
+
 .repo-plan-repo {
   font-size: 13px;
   font-weight: 500;
@@ -166,8 +166,8 @@
   }
 }
 
-// Launchers: secondary affordance — de-emphasized by default,
-// reveal on row hover. Smaller icon, larger hit area, muted.
+
+
 .repo-launcher-btn {
   background: transparent;
   border: none;
@@ -191,7 +191,7 @@
   opacity: 1;
 }
 
-// ── Subtitle row: GH link + badge + plan ──
+
 .gh-plan-btn {
   background: transparent;
   border: none;
@@ -313,12 +313,12 @@
   opacity: 0.62;
 }
 
-// ── Issue badge: next to GH icon — Raycast/editorial treatment ──
-// Principles: Badges are static indicators, not CTAs. Single neutral
-// state (no rainbow), 6px radius workhorse, 500 weight + positive
-// tracking for dark surfaces, compact padding, whitespace as luxury.
-// Was saturated red pill at 7px/16px — loud, unreadable, hierarchy
-// inversion (badge > plan). Now: airy neutral pill, 9px, tabular.
+
+
+
+
+
+
 .issue-badge {
   background: #{"alpha(@theme_fg_color, 0.065)"};
   color: #{"alpha(@theme_fg_color, 0.62)"};
@@ -340,15 +340,15 @@
 }
 
 .issue-badge-muted {
-  // deprecated alias — identical to neutral .issue-badge
+  
   background: #{"alpha(@theme_fg_color, 0.065)"};
   color: #{"alpha(@theme_fg_color, 0.62)"};
 }
 
-// Legacy overlay badges — keep but make invisible (no longer used)
+
 .gh-overlay,
 .gh-overlay-small {
-  /* deprecated — badge now inline */
+   
 }
 .gh-badge,
 .gh-badge-small {
@@ -398,8 +398,8 @@
   font-weight: 400;
 }
 
-// ── Progress: thin, desaturated, quiet ──
-// Was 6px pure rgb — very loud. Now 3px track, muted semantic colors.
+
+
 .repo-plan-progress-label {
   font-size: 9px;
   font-weight: 600;
@@ -436,20 +436,20 @@
   min-height: 3px;
 }
 
-// Desaturated editorial palette — lower chroma than pure Tailwind
+
 .repo-plan-progress-green progress {
-  background: rgb(88, 166, 112); // muted sage, not #22c55e
+  background: rgb(88, 166, 112); 
 }
 
 .repo-plan-progress-yellow progress {
-  background: rgb(194, 164, 78); // muted wheat, not #facc15
+  background: rgb(194, 164, 78); 
 }
 
 .repo-plan-progress-red progress {
-  background: rgb(196, 96, 96); // muted clay, not #ef4444
+  background: rgb(196, 96, 96); 
 }
 
-// Mock window wrapper
+
 window.RepoPlanPanelMock {
   background: transparent;
   color: #{"@theme_fg_color"};
