@@ -1216,6 +1216,28 @@ function createControlCenterService(): ControlCenterService {
     refreshUsage,
   } = auxPolls
 
+  const initializationPolls = [
+    bluetoothPoll,
+    wifiPoll,
+    powerProfilePoll,
+    appearancePoll,
+    silentPoll,
+    micPoll,
+    updatesPoll,
+    notificationsPoll,
+    cpuPoll,
+    memoryPoll,
+    diskPoll,
+    claudeUsageDataPoll,
+    volumePoll,
+    brightnessPoll,
+    batteryPoll,
+  ]
+  const [pendingPolls, setPendingPolls] = createState(
+    initializationPolls.length,
+  )
+  const ready = pendingPolls((count) => count === 0)
+
   let actionInFlight = false
 
   const runPolledAction = async <T>(
