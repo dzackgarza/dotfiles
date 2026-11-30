@@ -42,17 +42,8 @@ function request(command: string): PanelSnapshot {
 }
 
 function capture(title: string, state: string): void {
-  const clients = JSON.parse(
-    execFileSync("hyprctl", ["clients", "-j"], { encoding: "utf-8" }),
-  ) as HyprClient[]
-  const client = clients.find((candidate) => candidate.title === title)
-  if (!client) throw new Error(`Cannot capture missing window: ${title}`)
-  const [x, y] = client.at
-  const [width, height] = client.size
   execFileSync("grim", [
-    "-g",
-    `${x},${y} ${width}x${height}`,
-    `${ARTIFACTS}/${state}.png`,
+    `${ARTIFACTS}/${state}-${title.replaceAll(" ", "-")}.png`,
   ])
 }
 
