@@ -13,7 +13,10 @@ const ICON_SIZE = 16
 interface ClaudeUsagePopoverProps {
   visible: Accessor<boolean>
   onVisibleChange: (visible: boolean) => void
-  claudeUsageData?: Accessor<UsageCollection>
+  claudeUsageData: Accessor<UsageCollection>
+  loading: Accessor<boolean>
+  refreshStartedAt: Accessor<number | null>
+  refreshError: Accessor<string>
   onRefresh: () => void
 }
 
