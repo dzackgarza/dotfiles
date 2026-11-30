@@ -101,7 +101,7 @@ app.start({
       })
     }
     const respond = () => {
-      if (window) {
+      if (window?.visible) {
         window.add_tick_callback(() => {
           response(snapshot())
           return false
