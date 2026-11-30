@@ -127,6 +127,7 @@ describe("usage refresh rendering and lifecycle", () => {
     expect(busy.popoverSpinner?.visible).toBe(true)
     expect(busy.popoverSpinner?.spinning).toBe(true)
     expect(busy.refreshSensitive).toBe(false)
+    expect(busy.progressOrientations).toEqual([1])
 
     const settled = request("await-settled")
     writeFileSync(`${ARTIFACTS}/idle.json`, JSON.stringify(settled, null, 2))
