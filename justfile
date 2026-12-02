@@ -1,4 +1,5 @@
 [doc("List the available development and acceptance commands.")]
+[private]
 default:
     @just --list
 
@@ -13,6 +14,7 @@ test-push:
     @ai-review-ci local-check --scope push
 
 [doc("Prepare locked AGS dependencies explicitly.")]
+[private]
 test-prepare:
     just -f stow/ags/.config/ags/control-panel/Justfile test-prepare
 

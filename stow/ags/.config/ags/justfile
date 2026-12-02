@@ -1,11 +1,13 @@
 set shell := ["bash", "-euo", "pipefail", "-c"]
 
+[private]
 default:
     @just --list
 
 qc_bun := env_var("HOME") / "ai-review-ci/justfiles/bun.just"
 
 [doc("Prepare all workspace dependencies from the lockfile.")]
+[private]
 install:
     bun install --frozen-lockfile
 
@@ -39,6 +41,7 @@ typecheck-shared:
     bun run --no-install --cwd shared typecheck
 
 [doc("Start the control panel.")]
+[private]
 run-control-panel:
     just --justfile control-panel/Justfile run
 

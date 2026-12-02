@@ -1,10 +1,12 @@
 set shell := ["bash", "-euo", "pipefail", "-c"]
 
 [doc("List the available control-panel commands.")]
+[private]
 default:
     @just --list
 
 [doc("Prepare locked workspace dependencies explicitly.")]
+[private]
 test-prepare:
     cd .. && bun install --frozen-lockfile
 
@@ -20,6 +22,7 @@ test:
 test-ci:
     just --justfile ../justfile --working-directory .. _test-ci-control-panel
 
+[private]
 run:
     ags quit || true
     ags run .
