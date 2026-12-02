@@ -12,9 +12,11 @@ test-prepare:
 test-file file case="":
     @ai-test-focus --runner vitest --file {{quote(file)}} {{if case == "" { "" } else { "--case " + quote(case) }}}
 
+[private]
 test:
     just --justfile ../justfile --working-directory .. _test-control-panel
 
+[private]
 test-ci:
     just --justfile ../justfile --working-directory .. _test-ci-control-panel
 

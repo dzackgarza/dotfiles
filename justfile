@@ -3,10 +3,12 @@ default:
     @just --list
 
 [doc("Check staged source syntax using the installed shared checker.")]
+[private]
 test-commit:
     @ai-review-ci local-check --scope staged
 
 [doc("Check outgoing source syntax using the installed shared checker.")]
+[private]
 test-push:
     @ai-review-ci local-check --scope push
 
@@ -19,6 +21,7 @@ test-file file case="":
     just -f stow/ags/.config/ags/control-panel/Justfile test-file {{quote(file)}} {{quote(case)}}
 
 [doc("Run repository integrity and Python acceptance checks.")]
+[private]
 test:
     #!/usr/bin/env bash
     set -euo pipefail
@@ -32,5 +35,6 @@ test:
     python3 -m unittest discover -s tests -v
 
 [doc("Run repository acceptance and all AGS native tests and CI diagnostics.")]
+[private]
 test-ci: test
     just -f stow/ags/.config/ags/justfile test-ci

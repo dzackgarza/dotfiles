@@ -10,26 +10,31 @@ install:
     bun install --frozen-lockfile
 
 [doc("Run both native test suites and the isolated control-panel smoke test.")]
+[private]
 test:
     just --justfile {{justfile()}} _test-shared
     just --justfile {{justfile()}} _test-control-panel
 
 [doc("Run full native acceptance and the shared CI diagnostics for both AGS projects.")]
+[private]
 test-ci:
     just --justfile control-panel/Justfile --working-directory control-panel smoke-test
     just --justfile {{justfile()}} _test-ci-shared
     just --justfile {{justfile()}} _test-ci-control-panel
 
 [doc("Type-check all workspace packages.")]
+[private]
 typecheck:
     bun run --no-install --cwd shared typecheck
     bun run --no-install --cwd control-panel typecheck
 
 [doc("Run all tests across the workspace.")]
+[private]
 check:
     just --justfile {{justfile()}} test
 
 [doc("Type-check the shared package.")]
+[private]
 typecheck-shared:
     bun run --no-install --cwd shared typecheck
 
