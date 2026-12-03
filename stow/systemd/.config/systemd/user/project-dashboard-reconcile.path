@@ -7,13 +7,12 @@ PathChanged=/home/dzack/gitclones/project-management/scripts/reconcile_dashboard
 PathChanged=/home/dzack/gitclones/project-management/justfile
 PathChanged=/home/dzack/gitclones/github-dashboard/.envrc
 PathChanged=/home/dzack/gitclones/github-dashboard/package.json
-PathChanged=/home/dzack/gitclones/github-dashboard/bun.lock
+PathChanged=/home/dzack/gitclones/github-dashboard/package-lock.json
 PathChanged=/home/dzack/gitclones/github-dashboard/vite.config.ts
 PathChanged=/home/dzack/gitclones/zotero-gui/.envrc
 PathChanged=/home/dzack/gitclones/zotero-gui/package.json
 PathChanged=/home/dzack/gitclones/zotero-gui/bun.lock
 PathChanged=/home/dzack/gitclones/zotero-gui/vite.config.ts
-PathChanged=/home/dzack/gitclones/project-management/workstreams-dashboard
 
 [Install]
 WantedBy=default.target
