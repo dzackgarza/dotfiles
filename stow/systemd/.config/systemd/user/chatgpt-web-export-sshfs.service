@@ -4,7 +4,7 @@ Wants=network-online.target
 After=network-online.target
 
 [Service]
-ExecStart=/usr/bin/sshfs -f -o reconnect,BatchMode=yes,ClearAllForwardings=yes,ServerAliveInterval=15,ServerAliveCountMax=3 rack:/home/dzack/gitclones/chatgpt-web-export %h/gitclones/chatgpt-web-export
+ExecStart=/usr/bin/sshfs -f -o "ssh_command=/usr/bin/ssh -o ClearAllForwardings=yes" -o reconnect,BatchMode=yes,ServerAliveInterval=15,ServerAliveCountMax=3 rack:/home/dzack/gitclones/chatgpt-web-export %h/gitclones/chatgpt-web-export
 ExecStop=/usr/bin/fusermount3 -u %h/gitclones/chatgpt-web-export
 Restart=on-failure
 RestartSec=5
