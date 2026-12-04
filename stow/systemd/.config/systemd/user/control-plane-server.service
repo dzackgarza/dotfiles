@@ -3,7 +3,7 @@ Description=Control Plane shared application service
 After=network.target
 
 [Service]
-Type=simple
+Type=exec
 Environment=CONTROL_PLANE_PORT=17865
 Environment=PATH=%h/.local/bin:%h/.opencode/bin:%h/.nvm/current/bin:/usr/local/bin:/usr/bin
 EnvironmentFile=-%h/.config/control-plane/server.env
