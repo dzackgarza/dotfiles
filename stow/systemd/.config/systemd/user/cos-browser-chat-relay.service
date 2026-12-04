@@ -1,0 +1,13 @@
+[Unit]
+Description=Loopback port 8780 for the private Chat On Steroids browser chat
+Requires=cos-browser-chat.service
+After=cos-browser-chat.service
+
+[Service]
+Type=simple
+ExecStart=/bin/socat TCP-LISTEN:8780,bind=127.0.0.1,fork,reuseaddr UNIX-CONNECT:%t/cos-browser-chat/http.sock
+Restart=on-failure
+RestartSec=3
+
+[Install]
+WantedBy=default.target
