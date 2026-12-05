@@ -1,10 +1,12 @@
 set shell := ["bash", "-euo", "pipefail", "-c"]
 
 [doc("List the available control-panel commands.")]
+[private]
 default:
     @just --list
 
 [doc("Prepare locked workspace dependencies explicitly.")]
+[private]
 test-prepare:
     cd .. && bun install --frozen-lockfile
 
@@ -12,12 +14,15 @@ test-prepare:
 test-file file case="":
     @ai-test-focus --runner vitest --file {{quote(file)}} {{if case == "" { "" } else { "--case " + quote(case) }}}
 
+[private]
 test:
     just --justfile ../justfile --working-directory .. _test-control-panel
 
+[private]
 test-ci:
     just --justfile ../justfile --working-directory .. _test-ci-control-panel
 
+[private]
 run:
     ags quit || true
     ags run .

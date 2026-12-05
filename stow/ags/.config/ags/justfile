@@ -1,39 +1,47 @@
 set shell := ["bash", "-euo", "pipefail", "-c"]
 
+[private]
 default:
     @just --list
 
 qc_bun := env_var("HOME") / "ai-review-ci/justfiles/bun.just"
 
 [doc("Prepare all workspace dependencies from the lockfile.")]
+[private]
 install:
     bun install --frozen-lockfile
 
 [doc("Run both native test suites and the isolated control-panel smoke test.")]
+[private]
 test:
     just --justfile {{justfile()}} _test-shared
     just --justfile {{justfile()}} _test-control-panel
 
 [doc("Run full native acceptance and the shared CI diagnostics for both AGS projects.")]
+[private]
 test-ci:
     just --justfile control-panel/Justfile --working-directory control-panel smoke-test
     just --justfile {{justfile()}} _test-ci-shared
     just --justfile {{justfile()}} _test-ci-control-panel
 
 [doc("Type-check all workspace packages.")]
+[private]
 typecheck:
     bun run --no-install --cwd shared typecheck
     bun run --no-install --cwd control-panel typecheck
 
 [doc("Run all tests across the workspace.")]
+[private]
 check:
     just --justfile {{justfile()}} test
 
 [doc("Type-check the shared package.")]
+[private]
 typecheck-shared:
     bun run --no-install --cwd shared typecheck
 
 [doc("Start the control panel.")]
+[private]
 run-control-panel:
     just --justfile control-panel/Justfile run
 
