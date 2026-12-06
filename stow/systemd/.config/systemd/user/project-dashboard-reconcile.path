@@ -2,9 +2,9 @@
 Description=Watch dashboard runtime manifest
 
 [Path]
-PathChanged=/home/dzack/gitclones/.scratch/project-management-120-mxagfstc/dashboards.toml
-PathChanged=/home/dzack/gitclones/.scratch/project-management-120-mxagfstc/scripts/reconcile_dashboards.py
-PathChanged=/home/dzack/gitclones/.scratch/project-management-120-mxagfstc/justfile
+PathChanged=/home/dzack/gitclones/project-management/dashboards.toml
+PathChanged=/home/dzack/gitclones/project-management/scripts/reconcile_dashboards.py
+PathChanged=/home/dzack/gitclones/project-management/justfile
 PathChanged=/home/dzack/gitclones/github-dashboard/.envrc
 PathChanged=/home/dzack/gitclones/github-dashboard/package.json
 PathChanged=/home/dzack/gitclones/github-dashboard/package-lock.json
