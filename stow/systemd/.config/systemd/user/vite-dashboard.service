@@ -4,7 +4,7 @@ After=default.target
 
 [Service]
 Type=simple
-WorkingDirectory=/home/dzack/gitclones/.scratch/project-management-120-mxagfstc/portal
+WorkingDirectory=/home/dzack/gitclones/.scratch/project-management-129-mxe5br1c/portal
 ExecStart=/home/dzack/.nvm/versions/node/v25.8.2/bin/npm run build:watch
 Restart=on-failure
 RestartSec=5

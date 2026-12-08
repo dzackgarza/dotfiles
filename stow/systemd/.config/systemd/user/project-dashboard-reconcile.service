@@ -3,5 +3,5 @@ Description=Reconcile project-management dashboard runtime surfaces
 
 [Service]
 Type=oneshot
-WorkingDirectory=/home/dzack/gitclones/.scratch/project-management-120-mxagfstc
-ExecStart=/bin/just --justfile /home/dzack/gitclones/.scratch/project-management-120-mxagfstc/justfile reconcile-dashboards
+WorkingDirectory=/home/dzack/gitclones/.scratch/project-management-129-mxe5br1c
+ExecStart=/bin/just --justfile /home/dzack/gitclones/.scratch/project-management-129-mxe5br1c/justfile reconcile-dashboards
