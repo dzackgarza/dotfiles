@@ -123,7 +123,14 @@ function getSmallestWindowResetTime(provider: ProviderSnapshot): string | null {
   return time.startsWith("in ") ? time.slice(3) : time
 }
 
-function getProviderSubLabel(provider: ProviderSnapshot): string | null {
+function formatDollars(value: number): string {
+  return value < 0 ? `-$${(-value).toFixed(2)}` : `$${value.toFixed(2)}`
+}
+
+function getProviderBalance(provider: ProviderSnapshot): string | null {
+  if (provider.provider === "claude-console") {
+    return formatDollars(provider.metadata.balance as number)
+  }
   if (
     provider.provider === "deepseek" &&
     provider.metadata &&
@@ -131,11 +138,14 @@ function getProviderSubLabel(provider: ProviderSnapshot): string | null {
   ) {
     const val = parseFloat(provider.metadata.total_balance)
     if (!isNaN(val)) {
-      return `$${val.toFixed(2)}`
+      return formatDollars(val)
     }
   }
+  return null
+}
 
-  return getSmallestWindowResetTime(provider)
+function getProviderSubLabel(provider: ProviderSnapshot): string | null {
+  return getProviderBalance(provider) ?? getSmallestWindowResetTime(provider)
 }
 
 export function ProviderIcon({
@@ -161,7 +171,7 @@ export function ProviderIcon({
     dotClass = "provider-dot-unknown"
   } else {
     dotClass = "provider-dot-error"
-    subLabel = eta ?? "?"
+    subLabel = eta ?? getProviderBalance(provider) ?? "?"
     subLabelClass = "provider-reset-time-red"
   }
 

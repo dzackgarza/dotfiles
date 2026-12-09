@@ -1,7 +1,7 @@
-/** Maps provider keys to icon file names (without .svg extension). */
 export const PROVIDER_ICONS: Record<string, string> = {
   antigravity: "antigravity-symbolic",
   claude: "claude-ai-symbolic",
+  "claude-console": "anthropic-symbolic",
   codex: "codex-symbolic",
   copilot: "copilot-symbolic",
   cursor: "cursor-symbolic",
