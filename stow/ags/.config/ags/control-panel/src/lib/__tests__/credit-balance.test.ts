@@ -11,10 +11,7 @@ type Item = {
 type Case = {
   icon: {
     credits: {
-      index: number
-      siblings: number
-      orientation: number
-      image: { iconName: string; pixelSize: number } | null
+      iconName: string | null
       label: string | null
       classes: string[]
     } | null
@@ -64,12 +61,9 @@ describe("AI credit balance in the control panel", () => {
     expect(result.hasIcon).toBe(true)
   })
 
-  it("shows the glyph and the amount as the last item under the icon", () => {
+  it("shows the glyph and the amount under the icon", () => {
     expect(result.zero.icon.credits).toEqual({
-      index: result.zero.icon.credits!.siblings - 1,
-      siblings: 3,
-      orientation: 0,
-      image: { iconName: "ai-credits-symbolic", pixelSize: 8 },
+      iconName: "ai-credits-symbolic",
       label: "0",
       classes: ["provider-reset-time"],
     })

@@ -15,9 +15,9 @@ const instanceName = GLib.getenv("USAGE_TEST_INSTANCE")
 if (instanceName === null) throw new Error("USAGE_TEST_INSTANCE is required")
 
 const CASES: Record<string, CreditBalance | null> = {
-  zero: { label: "AI credits", amount: 0, minimum_for_use: 50 },
-  minimum: { label: "AI credits", amount: 50, minimum_for_use: 50 },
-  thousand: { label: "AI credits", amount: 1000, minimum_for_use: 50 },
+  zero: { amount: 0, minimum_for_use: 50 },
+  minimum: { amount: 50, minimum_for_use: 50 },
+  thousand: { amount: 1000, minimum_for_use: 50 },
   absent: null,
 }
 
@@ -84,21 +84,14 @@ function rgba(widget: Gtk.Widget): string {
 function iconState(button: Gtk.Widget) {
   const outer = children(button)[0]
   const inner = children(outer)[1]
-  const innerChildren = children(inner)
-  const box = innerChildren.find((child) =>
+  const box = children(inner).find((child) =>
     child.get_css_classes().includes("provider-credits"),
   )
   if (box === undefined) return { credits: null }
   const [image, label] = children(box)
   return {
     credits: {
-      index: innerChildren.indexOf(box),
-      siblings: innerChildren.length,
-      orientation: (box as Gtk.Box).orientation,
-      image:
-        image instanceof Gtk.Image
-          ? { iconName: image.iconName, pixelSize: image.pixelSize }
-          : null,
+      iconName: image instanceof Gtk.Image ? image.iconName : null,
       label: labelText(label),
       classes: label.get_css_classes(),
     },

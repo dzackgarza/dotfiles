@@ -25,7 +25,6 @@ export interface SavedResets {
 }
 
 export interface CreditBalance {
-  label: string
   amount: number
   minimum_for_use: number
 }
@@ -48,7 +47,7 @@ export function savedResetsText(resets: SavedResets): string {
 }
 
 export function creditBalanceText(balance: CreditBalance): string {
-  return `${balance.label}: ${balance.amount} left (${balance.minimum_for_use} needed to use)`
+  return `AI credits: ${balance.amount} left (${balance.minimum_for_use} needed to use)`
 }
 
 export function creditBalanceLow(balance: CreditBalance): boolean {
