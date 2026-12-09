@@ -149,6 +149,16 @@ window.ClaudeUsagePopover {
     color: #{"@theme_fg_color"};
   }
 
+  .popover-credits-low {
+    color: rgb(239, 68, 68);
+    opacity: 1;
+  }
+
+  .popover-credits-ok {
+    color: rgb(34, 197, 94);
+    opacity: 1;
+  }
+
   .popover-today-header {
     padding: $spacing-sm 0;
   }
