@@ -8,10 +8,7 @@ import type {
   UsageCollection,
 } from "../../../services/claude-usage-fetcher"
 import { ClaudeUsagePopover } from "../../../widget/ClaudeUsagePopover"
-import {
-  getProviderTooltipText,
-  ProviderIcon,
-} from "../../windows/control-center"
+import { ProviderIcon } from "../../windows/control-center"
 import style from "../../../style.scss"
 
 const instanceName = GLib.getenv("USAGE_TEST_INSTANCE")
@@ -161,7 +158,6 @@ app.start({
       result[name] = {
         icon: iconState(button),
         tooltip: button.tooltipText,
-        tooltipText: getProviderTooltipText(provider),
         popover: popoverState(popover),
       }
     }
