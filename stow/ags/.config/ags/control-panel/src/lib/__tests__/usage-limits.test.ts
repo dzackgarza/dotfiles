@@ -1,7 +1,7 @@
 import { execFileSync } from "node:child_process"
 import { beforeAll, describe, expect, it } from "vitest"
 import { PROVIDER_ICONS } from "../provider-icons"
-import { USAGE_LIMITS_JSON_COMMAND } from "../usage-limits-command"
+import { USAGE_LIMITS_JSON_COMMAND } from "../usage-limits-json-command"
 
 interface UsageRow {
   identifier: string

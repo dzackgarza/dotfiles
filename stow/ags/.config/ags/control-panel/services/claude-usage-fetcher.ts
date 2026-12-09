@@ -1,8 +1,8 @@
 import {
   runCommandWithTimeout,
-  USAGE_LIMITS_JSON_COMMAND,
   USAGE_REFRESH_TIMEOUT_MS,
 } from "../src/lib/usage-limits-command"
+import { USAGE_LIMITS_JSON_COMMAND } from "../src/lib/usage-limits-json-command"
 
 export interface UsageRow {
   identifier: string

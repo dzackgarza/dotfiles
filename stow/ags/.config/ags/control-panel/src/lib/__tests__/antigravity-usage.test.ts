@@ -1,7 +1,7 @@
 import { execFileSync } from "node:child_process"
 import { describe, expect, it } from "vitest"
 import type { UsageCollection } from "../../../services/claude-usage-fetcher"
-import { USAGE_LIMITS_JSON_COMMAND } from "../usage-limits-command"
+import { USAGE_LIMITS_JSON_COMMAND } from "../usage-limits-json-command"
 
 function upstreamRows(data: UsageCollection) {
   return data.providers
