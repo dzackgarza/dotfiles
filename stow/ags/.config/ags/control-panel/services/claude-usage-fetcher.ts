@@ -24,6 +24,12 @@ export interface SavedResets {
   usage_url: string
 }
 
+export interface CreditBalance {
+  label: string
+  amount: number
+  minimum_for_use: number
+}
+
 export interface ProviderSnapshot {
   provider: string
   display_name: string
@@ -34,10 +40,19 @@ export interface ProviderSnapshot {
   errors: Array<{ type: string; message: string }>
   account: string | null
   saved_resets: SavedResets | null
+  credit_balance: CreditBalance | null
 }
 
 export function savedResetsText(resets: SavedResets): string {
   return `Saved resets: ${resets.available_count}`
+}
+
+export function creditBalanceText(balance: CreditBalance): string {
+  return `${balance.label}: ${balance.amount} left (${balance.minimum_for_use} needed to use)`
+}
+
+export function creditBalanceLow(balance: CreditBalance): boolean {
+  return balance.amount < balance.minimum_for_use
 }
 
 export interface UsageCollection {

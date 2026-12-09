@@ -1,10 +1,5 @@
 import type { UsageCollection } from "../../services/claude-usage-fetcher"
 
-/**
- * A whole-fetch failure (CLI missing, invalid JSON, non-zero exit) is shown as
- * one error provider, so the tile row and popover report it like any other
- * provider failure instead of rendering an empty list.
- */
 export function usageFetchFailure(error: unknown, now: Date): UsageCollection {
   const message = error instanceof Error ? error.message : String(error)
   return {
@@ -21,12 +16,12 @@ export function usageFetchFailure(error: unknown, now: Date): UsageCollection {
         errors: [{ type: "fetch", message }],
         account: null,
         saved_resets: null,
+        credit_balance: null,
       },
     ],
   }
 }
 
-/** Footer text computed from the snapshot's own capture time. */
 export function formatUpdatedAgo(capturedAt: string, now: Date): string {
   const captured = new Date(capturedAt)
   if (capturedAt === "" || Number.isNaN(captured.getTime())) {
