@@ -134,7 +134,7 @@ function getProviderSubLabel(provider: ProviderSnapshot): string | null {
   return getSmallestWindowResetTime(provider)
 }
 
-function ProviderIcon({
+export function ProviderIcon({
   provider,
   onClicked,
 }: {
