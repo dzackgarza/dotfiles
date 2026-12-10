@@ -110,7 +110,7 @@ def _snapshot_payload(slug: str, snap: dict) -> tuple[str, str, int]:
     worst = max(item[1] for item in rendered_items)
     for model in models:
         model_rows = [r for r in rows if r["model"] == model]
-        rendered_items.append(_compact_item(model[0], DIM, model_rows))
+        rendered_items.append(_compact_item("", DIM, model_rows))
     text_items = [item[0] for item in rendered_items]
 
     resets = snap.get("saved_resets")
