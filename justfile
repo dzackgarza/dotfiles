@@ -22,6 +22,10 @@ test-prepare:
 test-file file case="":
     just -f stow/ags/.config/ags/control-panel/Justfile test-file {{quote(file)}} {{quote(case)}}
 
+[doc("Run one Python test file under tests/ or one pytest node suffix.")]
+test-py file case="":
+    @ai-test-focus --runner pytest --python python3 --file {{quote(file)}} {{if case == "" { "" } else { "--case " + quote(case) }}}
+
 [doc("Run repository integrity and Python acceptance checks.")]
 [private]
 test:

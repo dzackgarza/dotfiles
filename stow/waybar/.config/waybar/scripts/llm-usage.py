@@ -133,6 +133,17 @@ def _snapshot_payload(slug: str, snap: dict) -> tuple[str, str, int]:
     return text, tip, worst
 
 
+def _console_balance(data: dict) -> tuple[str, str] | None:
+    consoles = _active_snapshots("claude-console", data["providers"])
+    if not consoles:
+        return None
+    snap = consoles[0]
+    balance = snap["metadata"]["balance"]
+    amount = f"-${-balance:.2f}" if balance < 0 else f"${balance:.2f}"
+    color = RED if balance <= 0 else GREEN
+    return f"<span color='{color}'>{amount}</span>", snap["rows"][0]["identifier"]
+
+
 def render_waybar_payload(slug: str, data: dict) -> dict:
     snapshots = _active_snapshots(slug, data["providers"])
     if not snapshots:
@@ -141,11 +152,13 @@ def render_waybar_payload(slug: str, data: dict) -> dict:
     rendered = [_snapshot_payload(slug, snapshot) for snapshot in snapshots]
     worst = max(row[2] for row in rendered)
     cls = "critical" if worst >= 100 else "warning" if worst >= 80 else ""
-    return {
-        "text": f"<span color='{DIM}'> | </span>".join(row[0] for row in rendered),
-        "tooltip": "\n\n".join(row[1] for row in rendered),
-        "class": cls,
-    }
+    text = f"<span color='{DIM}'> | </span>".join(row[0] for row in rendered)
+    tooltip = "\n\n".join(row[1] for row in rendered)
+    console = _console_balance(data) if slug == "claude" else None
+    if console is not None:
+        text += f"<span color='{DIM}'> </span>{console[0]}"
+        tooltip += f"\n\n{console[1]}"
+    return {"text": text, "tooltip": tooltip, "class": cls}
 
 
 def _fresh_window_ready(slug: str, data: dict) -> bool:
@@ -207,8 +220,9 @@ def main():
         open_applicable_usage_pages(sys.argv[2])
         return
     slug = sys.argv[1]
+    providers = ["-p", slug, "-p", "claude-console"] if slug == "claude" else ["-p", slug]
     out = subprocess.run(
-        [USAGE_LIMITS, "--json", "-p", slug],
+        [USAGE_LIMITS, "--json", *providers],
         capture_output=True, text=True, timeout=90,
     )
     if out.returncode != 0:
