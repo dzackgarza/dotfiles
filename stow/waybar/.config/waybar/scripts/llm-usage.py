@@ -17,15 +17,11 @@ from pathlib import Path
 USAGE_LIMITS = "/home/dzack/gitclones/usage-limits/.venv/bin/usage-limits"
 
 GREEN, YELLOW, RED, DIM = "#aad94c", "#ffb454", "#f07178", "#3e4b59"
-# RESET_ICON marks saved one-time resets: green when one can restore a window now.
 REGULAR_ICON, SPARK_ICON, RESET_ICON = "", "⚡", "↺"
 
-# Fresh-window "touch": call the model with a trivial prompt so the rolling 5h
-# window starts ticking the moment it opens. ponytail: 4.5h cooldown assumes 5h
-# windows — bump if the window length changes.
 STATE_DIR = Path(os.environ.get("XDG_CACHE_HOME", os.path.expanduser("~/.cache"))) / "waybar-llm-usage"
 TOUCH_COOLDOWN = 4.5 * 3600
-TOUCH_TIMEOUT = "45"  # seconds, passed to timeout(1)
+TOUCH_TIMEOUT = "45"
 TOUCH_CMDS = {
     "claude": ["claude", "-p", "Reply with exactly: Ok"],
     "codex": ["codex", "exec", "--skip-git-repo-check", "-s", "read-only", "Reply with exactly: Ok"],
@@ -104,7 +100,6 @@ def _compact_item(icon: str, icon_color: str, rows: list[dict]) -> tuple[str, in
 
 def _snapshot_payload(slug: str, snap: dict) -> tuple[str, str, int]:
     rows = _relevant_rows(slug, snap)
-    # A model-scoped pool blocks only its model, so it renders as its own item.
     main_rows = [r for r in rows if not _is_spark(r) and r["model"] is None]
     spark_rows = [r for r in rows if _is_spark(r)]
     models = sorted({r["model"] for r in rows if r["model"] is not None})
@@ -184,13 +179,12 @@ def maybe_touch_fresh_window(slug: str, data: dict, now=None) -> None:
     current = now if now is not None else time.time()
     try:
         if current - marker.stat().st_mtime < TOUCH_COOLDOWN:
-            return  # already touched this window
+            return
     except FileNotFoundError:
         pass
     marker.touch()
 
     subprocess.Popen(["notify-send", "LLM window reset", f"Touching {slug} to start the 5h timer"])
-    # Detached + hard timeout so a hung harness never blocks the waybar poll.
     subprocess.Popen(
         ["timeout", TOUCH_TIMEOUT, *cmd],
         stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
