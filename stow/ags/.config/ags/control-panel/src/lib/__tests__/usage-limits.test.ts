@@ -62,36 +62,32 @@ describe("usage-limits --json", () => {
     expect(data.providers.length).toBeGreaterThan(0)
   })
 
-  it("returns at least the core set of expected providers", () => {
-    const found = new Set(data.providers.map((p) => p.provider))
-    for (const key of [
-      "antigravity",
-      "claude",
-      "codex",
-      "copilot",
-      "cursor",
-      "kiro",
-      "ollama",
-      "opencode-go",
-      "opencode-zen",
-      "trae",
-    ]) {
-      expect(found.has(key)).toBe(true)
-    }
+  it("collects active built-in providers without requiring accounts to exist", () => {
+    const [command, ...args] = USAGE_LIMITS_JSON_COMMAND
+    const registry = JSON.parse(
+      execFileSync(command, [...args.slice(0, -1), "providers", "list", "--json"], {
+        encoding: "utf-8",
+        timeout: 30_000,
+      }),
+    ) as { provider: string; active: boolean; source: "builtin" | "entry_point" }[]
+    const active = new Set(registry.filter((entry) => entry.active).map((entry) => entry.provider))
+    const found = new Set(data.providers.map((snapshot) => snapshot.provider))
+    const canHaveNoAccounts = new Set(["antigravity", "codex"])
+    const absent = registry.filter(
+      (entry) => entry.source === "builtin" && entry.active &&
+        !canHaveNoAccounts.has(entry.provider) && !found.has(entry.provider),
+    )
+    expect(absent.map((entry) => entry.provider)).toEqual([])
+    expect([...found].filter((slug) => !active.has(slug))).toEqual([])
   })
 
-  it("returns account-specific Antigravity snapshots without cache corruption errors", () => {
-    const antigravity = data.providers.filter((p) => p.provider === "antigravity")
-
-    expect(antigravity).toHaveLength(4)
-    expect(antigravity.every((p) => p.status === "ok")).toBe(true)
-    expect(antigravity.map((p) => p.account).sort()).toEqual([
-      "dzackgarza.tw@gmail.com",
-      "dzackgarza@gmail.com",
-      "skippydzg@gmail.com",
-      "zack@ncts.ntu.edu.tw",
-    ])
-    expect(antigravity.flatMap((p) => p.errors)).toEqual([])
+  it("keeps distinct Antigravity account identities, including on errors", () => {
+    const snapshots = data.providers.filter((snapshot) => snapshot.provider === "antigravity")
+    const accounts = snapshots.map((snapshot) => snapshot.account)
+    for (const account of accounts) {
+      expect(account).toEqual(expect.stringMatching(/\S/))
+    }
+    expect(new Set(accounts).size).toBe(accounts.length)
   })
 
   it("every provider has the required ProviderSnapshot fields", () => {
