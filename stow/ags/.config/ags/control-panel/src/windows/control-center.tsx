@@ -4,7 +4,6 @@ import { Astal, Gdk, Gtk } from "ags/gtk4"
 import app from "ags/gtk4/app"
 import { formatRelative } from "../../lib/utils"
 import {
-  creditBalanceText,
   type ProviderSnapshot,
   savedResetsText,
   type UsageCollection,
@@ -97,9 +96,6 @@ function getProviderTooltipText(provider: ProviderSnapshot): string {
   } else {
     parts.push("Usage available")
   }
-  if (provider.credit_balance) {
-    parts.push(creditBalanceText(provider.credit_balance))
-  }
   if (provider.saved_resets) {
     parts.push(savedResetsText(provider.saved_resets))
   }
@@ -148,7 +144,7 @@ function getProviderSubLabel(provider: ProviderSnapshot): string | null {
   return getProviderBalance(provider) ?? getSmallestWindowResetTime(provider)
 }
 
-export function ProviderIcon({
+function ProviderIcon({
   provider,
   onClicked,
 }: {
@@ -205,20 +201,6 @@ export function ProviderIcon({
               halign={Gtk.Align.CENTER}
               marginTop={6}
             />
-          )}
-          {provider.credit_balance && (
-            <box
-              class="provider-credits"
-              orientation={Gtk.Orientation.HORIZONTAL}
-              spacing={2}
-              halign={Gtk.Align.CENTER}
-            >
-              <image iconName="ai-credits-symbolic" pixelSize={8} />
-              <label
-                class="provider-reset-time"
-                label={String(provider.credit_balance.amount)}
-              />
-            </box>
           )}
         </box>
       </box>

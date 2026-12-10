@@ -16,7 +16,6 @@ export function usageFetchFailure(error: unknown, now: Date): UsageCollection {
         errors: [{ type: "fetch", message }],
         account: null,
         saved_resets: null,
-        credit_balance: null,
       },
     ],
   }

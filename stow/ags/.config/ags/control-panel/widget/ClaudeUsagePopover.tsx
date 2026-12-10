@@ -3,8 +3,6 @@ import { Astal, Gdk, Gtk } from "ags/gtk4"
 import app from "ags/gtk4/app"
 import { interval } from "ags/time"
 import {
-  creditBalanceLow,
-  creditBalanceText,
   type ProviderSnapshot,
   savedResetsText,
   type UsageCollection,
@@ -207,17 +205,6 @@ export function ClaudeUsagePopover({
                           />
                         )
                       })}
-                      {provider.credit_balance && (
-                        <label
-                          class={`popover-resets-text ${
-                            creditBalanceLow(provider.credit_balance)
-                              ? "popover-credits-low"
-                              : "popover-credits-ok"
-                          }`}
-                          xalign={0}
-                          label={creditBalanceText(provider.credit_balance)}
-                        />
-                      )}
                       {provider.saved_resets && (
                         <box
                           orientation={Gtk.Orientation.HORIZONTAL}
