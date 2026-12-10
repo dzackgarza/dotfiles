@@ -134,10 +134,12 @@ def _snapshot_payload(slug: str, snap: dict) -> tuple[str, str, int]:
 
 
 def _console_balance(data: dict) -> tuple[str, str] | None:
-    consoles = _active_snapshots("claude-console", data["providers"])
+    consoles = [p for p in data["providers"] if p["provider"] == "claude-console"]
     if not consoles:
         return None
     snap = consoles[0]
+    if snap["status"] != "ok":
+        return f"<span color='{RED}'>$?</span>", f"Claude Console: {snap['errors'][0]['message']}"
     balance = snap["metadata"]["balance"]
     amount = f"-${-balance:.2f}" if balance < 0 else f"${balance:.2f}"
     color = RED if balance <= 0 else GREEN

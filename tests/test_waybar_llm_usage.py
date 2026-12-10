@@ -292,6 +292,37 @@ class WaybarLlmUsageTest(unittest.TestCase):
         self.assertEqual(payload["class"], "")
         self.assertTrue(payload["tooltip"].endswith("Claude Console credits: -$3.04 left"))
 
+    def test_claude_payload_marks_failed_console_balance(self):
+        module = load_module()
+        data = {
+            "providers": [
+                {
+                    "provider": "claude",
+                    "display_name": "Claude Code",
+                    "status": "ok",
+                    "account": "default",
+                    "rows": [
+                        {"identifier": "Claude (weekly)", "pct_used": 8,
+                         "reset_at": "2026-11-11T05:00:00Z", "is_exhausted": False,
+                         "time_until_reset": "in 5d 14h", "model": None},
+                    ],
+                },
+                {
+                    "provider": "claude-console",
+                    "display_name": "Claude Console",
+                    "status": "error",
+                    "account": "user@example.com",
+                    "rows": [],
+                    "errors": [{"type": "HTTPError", "message": "403 Forbidden"}],
+                },
+            ],
+        }
+
+        payload = module.render_waybar_payload("claude", data)
+
+        self.assertTrue(payload["text"].endswith("<span color='#f07178'>$?</span>"))
+        self.assertTrue(payload["tooltip"].endswith("Claude Console: 403 Forbidden"))
+
     def test_click_opens_usage_page_only_for_accounts_whose_reset_applies(self):
         module = load_module()
         data = copy.deepcopy(CODEX_TWO_ACCOUNT_RESPONSE)
