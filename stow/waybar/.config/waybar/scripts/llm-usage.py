@@ -128,17 +128,16 @@ def _snapshot_payload(slug: str, snap: dict) -> tuple[str, str, int]:
     return text, tip, worst
 
 
-def _console_balance(data: dict) -> tuple[str, str] | None:
+def _console_balance(data: dict) -> tuple[str | None, str] | None:
     consoles = [p for p in data["providers"] if p["provider"] == "claude-console"]
     if not consoles:
         return None
     snap = consoles[0]
     if snap["status"] != "ok":
-        return f"<span color='{RED}'>$?</span>", f"Claude Console: {snap['errors'][0]['message']}"
-    balance = snap["metadata"]["balance"]
-    amount = f"-${-balance:.2f}" if balance < 0 else f"${balance:.2f}"
-    color = RED if balance <= 0 else GREEN
-    return f"<span color='{color}'>{amount}</span>", snap["rows"][0]["identifier"]
+        return None, f"Claude Console: {snap['errors'][0]['message']}"
+    if snap["metadata"]["balance"] > 0:
+        return f"<span color='{GREEN}' size='smaller'>$</span>", snap["rows"][0]["identifier"]
+    return None, snap["rows"][0]["identifier"]
 
 
 def render_waybar_payload(slug: str, data: dict) -> dict:
@@ -153,7 +152,8 @@ def render_waybar_payload(slug: str, data: dict) -> dict:
     tooltip = "\n\n".join(row[1] for row in rendered)
     console = _console_balance(data) if slug == "claude" else None
     if console is not None:
-        text += f"<span color='{DIM}'> </span>{console[0]}"
+        if console[0] is not None:
+            text += f"<span color='{DIM}'> </span>{console[0]}"
         tooltip += f"\n\n{console[1]}"
     return {"text": text, "tooltip": tooltip, "class": cls}
 

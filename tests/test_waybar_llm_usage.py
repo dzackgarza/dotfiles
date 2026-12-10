@@ -251,7 +251,7 @@ class WaybarLlmUsageTest(unittest.TestCase):
         self.assertEqual(payload["text"], "<span color='#aad94c'>8</span>")
         self.assertTrue(payload["tooltip"].endswith("  Saved resets: 0"))
 
-    def test_claude_payload_appends_console_credit_balance(self):
+    def test_claude_payload_shows_console_balance_in_tooltip_and_marks_credit(self):
         module = load_module()
         data = {
             "providers": [
@@ -283,14 +283,23 @@ class WaybarLlmUsageTest(unittest.TestCase):
 
         payload = module.render_waybar_payload("claude", data)
 
+        self.assertEqual(payload["text"], "<span color='#aad94c'>8</span>")
+        self.assertEqual(payload["class"], "")
+        self.assertTrue(payload["tooltip"].endswith("Claude Console credits: -$3.04 left"))
+
+        console = data["providers"][1]
+        console["metadata"]["balance"] = 5.0
+        console["rows"][0]["identifier"] = "Claude Console credits: $5.00 left"
+
+        payload = module.render_waybar_payload("claude", data)
+
         self.assertEqual(
             payload["text"],
             "<span color='#aad94c'>8</span>"
             "<span color='#3e4b59'> </span>"
-            "<span color='#f07178'>-$3.04</span>",
+            "<span color='#aad94c' size='smaller'>$</span>",
         )
-        self.assertEqual(payload["class"], "")
-        self.assertTrue(payload["tooltip"].endswith("Claude Console credits: -$3.04 left"))
+        self.assertTrue(payload["tooltip"].endswith("Claude Console credits: $5.00 left"))
 
     def test_claude_payload_marks_failed_console_balance(self):
         module = load_module()
@@ -320,7 +329,7 @@ class WaybarLlmUsageTest(unittest.TestCase):
 
         payload = module.render_waybar_payload("claude", data)
 
-        self.assertTrue(payload["text"].endswith("<span color='#f07178'>$?</span>"))
+        self.assertEqual(payload["text"], "<span color='#aad94c'>8</span>")
         self.assertTrue(payload["tooltip"].endswith("Claude Console: 403 Forbidden"))
 
     def test_click_opens_usage_page_only_for_accounts_whose_reset_applies(self):
