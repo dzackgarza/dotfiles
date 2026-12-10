@@ -251,6 +251,47 @@ class WaybarLlmUsageTest(unittest.TestCase):
         self.assertEqual(payload["text"], "<span color='#aad94c'>8</span>")
         self.assertTrue(payload["tooltip"].endswith("  Saved resets: 0"))
 
+    def test_claude_payload_appends_console_credit_balance(self):
+        module = load_module()
+        data = {
+            "providers": [
+                {
+                    "provider": "claude",
+                    "display_name": "Claude Code",
+                    "status": "ok",
+                    "account": "default",
+                    "rows": [
+                        {"identifier": "Claude (weekly)", "pct_used": 8,
+                         "reset_at": "2026-11-11T05:00:00Z", "is_exhausted": False,
+                         "time_until_reset": "in 5d 14h", "model": None},
+                    ],
+                },
+                {
+                    "provider": "claude-console",
+                    "display_name": "Claude Console",
+                    "status": "ok",
+                    "account": "user@example.com",
+                    "rows": [
+                        {"identifier": "Claude Console credits: -$3.04 left", "pct_used": 100,
+                         "reset_at": None, "is_exhausted": True,
+                         "time_until_reset": "", "model": None},
+                    ],
+                    "metadata": {"currency": "USD", "balance": -3.04},
+                },
+            ],
+        }
+
+        payload = module.render_waybar_payload("claude", data)
+
+        self.assertEqual(
+            payload["text"],
+            "<span color='#aad94c'>8</span>"
+            "<span color='#3e4b59'> </span>"
+            "<span color='#f07178'>-$3.04</span>",
+        )
+        self.assertEqual(payload["class"], "")
+        self.assertTrue(payload["tooltip"].endswith("Claude Console credits: -$3.04 left"))
+
     def test_click_opens_usage_page_only_for_accounts_whose_reset_applies(self):
         module = load_module()
         data = copy.deepcopy(CODEX_TWO_ACCOUNT_RESPONSE)
