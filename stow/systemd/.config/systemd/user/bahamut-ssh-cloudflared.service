@@ -1,0 +1,14 @@
+[Unit]
+Description=Cloudflare tunnel for laptop SSH
+Documentation=https://developers.cloudflare.com/cloudflare-one/networks/connectors/cloudflare-tunnel/use-cases/ssh/
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=notify
+ExecStart=/bin/cloudflared --no-autoupdate --config %h/.cloudflared/bahamut-ssh.yml tunnel run
+Restart=on-failure
+RestartSec=5s
+
+[Install]
+WantedBy=default.target
