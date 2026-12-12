@@ -124,6 +124,7 @@ function formatDollars(value: number): string {
 }
 
 function getProviderBalance(provider: ProviderSnapshot): string | null {
+  if (provider.errors.length > 0) return null
   if (provider.provider === "claude-console") {
     return formatDollars(provider.metadata.balance as number)
   }
