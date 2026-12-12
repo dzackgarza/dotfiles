@@ -175,6 +175,19 @@ export function ClaudeUsagePopover({
                         }
                       />
                     </box>
+                  ) : provider.rows.length === 0 &&
+                    getProviderBalance(provider) !== null ? (
+                    <box
+                      class="popover-section"
+                      orientation={Gtk.Orientation.VERTICAL}
+                      spacing={8}
+                    >
+                      <label
+                        class="popover-resets-text"
+                        xalign={0}
+                        label={`${provider.display_name} credits: ${getProviderBalance(provider)} left`}
+                      />
+                    </box>
                   ) : (
                     <box orientation={Gtk.Orientation.VERTICAL} spacing={0}>
                       {provider.rows.map((row) => {
