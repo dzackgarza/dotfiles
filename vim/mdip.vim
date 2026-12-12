@@ -1,4 +1,3 @@
-" https://stackoverflow.com/questions/57014805/check-if-using-windows-console-in-vim-while-in-windows-subsystem-for-linux
 function! s:IsWSL()
     if has("unix")
         let lines = readfile("/proc/version")
@@ -11,12 +10,12 @@ endfunction
 
 function! s:SafeMakeDir()
     if !exists('g:mdip_imgdir_absolute')
-        if s:os == "Windows"  
+        if s:os == "Windows"
             let outdir = expand('%:p:h') . '\' . g:mdip_imgdir
     else
             let outdir = expand('%:p:h') . '/' . g:mdip_imgdir
         endif
-    else 
+    else
 	let outdir = g:mdip_imgdir
     endif
     if !isdirectory(outdir)
@@ -49,23 +48,22 @@ endfunction
 
 function! s:SaveFileTMPLinux(imgdir, tmpname) abort
     let targets = filter(
-                \ systemlist('xclip -selection clipboard -t TARGETS -o'),
+                \ systemlist('wl-paste --list-types'),
                 \ 'v:val =~# ''image/''')
     if empty(targets) | return 1 | endif
 
     if index(targets, "image/png") >= 0
-        " Use PNG if available
         let mimetype = "image/png"
         let extension = "png"
     else
-        " Fallback
         let mimetype = targets[0]
         let extension = split(mimetype, '/')[-1]
     endif
 
     let tmpfile = a:imgdir . '/' . a:tmpname . '.' . extension
-    call system(printf('xclip -selection clipboard -t %s -o > %s',
-                \ mimetype, tmpfile))
+    call system(printf('wl-paste --no-newline --type %s > %s',
+                \ shellescape(mimetype), shellescape(tmpfile)))
+    if v:shell_error | return 1 | endif
     return tmpfile
 endfunction
 
@@ -137,11 +135,8 @@ function! s:SaveNewFile(imgdir, tmpfile)
 endfunction
 
 function! s:RandomName()
-    " help feature-list
     if has('win16') || has('win32') || has('win64') || has('win95')
         let l:new_random = strftime("%Y-%m-%d-%H-%M-%S")
-        " creates a file like this: `2019-11-12-10-27-10.png`
-        " the filesystem on Windows does not allow : character.
     else
         let l:new_random = strftime("%Y-%m-%d-%H-%M-%S")
     endif
@@ -156,14 +151,12 @@ function! s:InputName()
 endfunction
 
 function! mdip#MarkdownClipboardImage()
-    " detect os: https://vi.stackexchange.com/questions/2572/detect-os-in-vimscript
     let s:os = "Windows"
     if !(has("win64") || has("win32") || has("win16"))
         let s:os = substitute(system('uname'), '\n', '', '')
     endif
 
     let workdir = s:SafeMakeDir()
-    " change temp-file-name and image-name
     let g:mdip_tmpname = s:InputName()
     if empty(g:mdip_tmpname)
       let g:mdip_tmpname = g:mdip_imgname . '_' . s:RandomName()
@@ -173,7 +166,6 @@ function! mdip#MarkdownClipboardImage()
     if tmpfile == 1
         return
     else
-        " let relpath = s:SaveNewFile(g:mdip_imgdir, tmpfile)
         let extension = split(tmpfile, '\.')[-1]
         let relpath = g:mdip_imgdir_intext . '/' . g:mdip_tmpname . '.' . extension
         execute "normal! i![I"
@@ -192,11 +184,9 @@ endfunction
 if !exists('g:mdip_imgdir') && !exists('g:mdip_imgdir_absolute')
     let g:mdip_imgdir = 'img'
 endif
-"allow absolute paths. E.g., on linux: /home/path/to/imgdir/
 if exists('g:mdip_imgdir_absolute')
     let g:mdip_imgdir = g:mdip_imgdir_absolute
 endif
-"allow a different intext reference for relative links
 if !exists('g:mdip_imgdir_intext')
     let g:mdip_imgdir_intext = g:mdip_imgdir
 endif
