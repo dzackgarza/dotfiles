@@ -124,26 +124,10 @@ function getSmallestWindowResetTime(provider: ProviderSnapshot): string | null {
   return time.startsWith("in ") ? time.slice(3) : time
 }
 
-function formatDollars(value: number): string {
-  return value < 0 ? `-$${(-value).toFixed(2)}` : `$${value.toFixed(2)}`
-}
-
-function getProviderBalance(provider: ProviderSnapshot): string | null {
-  if (provider.errors.length > 0) return null
-  if (provider.provider === "claude-console") {
-    return formatDollars(z.number().parse(provider.metadata.balance))
-  }
-  if (
-    provider.provider === "deepseek" &&
-    provider.metadata &&
-    typeof provider.metadata.total_balance === "string"
-  ) {
-    const val = parseFloat(provider.metadata.total_balance)
-    if (!isNaN(val)) {
-      return formatDollars(val)
-    }
-  }
-  return null
+const TOOLTIP_AVAILABILITY_TEXT: Record<ProviderAvail, string> = {
+  ok: "Usage available",
+  rate_limited: "Rate limited",
+  unavailable: "Usage unavailable",
 }
 
 function getProviderSubLabel(provider: ProviderSnapshot): string | null {
