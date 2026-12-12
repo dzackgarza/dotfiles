@@ -100,7 +100,7 @@ app.start({
     const [refreshError] = createState("")
     const icons: Gtk.Widget[] = []
     const host = new Gtk.Box()
-    const hostWindow = new Gtk.Window({ child: host })
+    hostWindow = new Gtk.Window({ child: host })
     hostWindow.title = "Claude Console test"
     hostWindow.add_css_class("NotificationCenter")
     const popover: Gtk.Window = ClaudeUsagePopover({
