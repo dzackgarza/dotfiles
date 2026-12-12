@@ -1,6 +1,5 @@
 #!/bin/bash
 
-# Color definitions
 red="\e[1;31m"
 green="\e[1;32m"
 yellow="\e[1;33m"
@@ -10,7 +9,6 @@ cyan="\e[1;36m"
 orange="\x1b[38;5;214m"
 end="\e[0m"
 
-# Gum banner or fallback ASCII
 display_text() {
     gum style \
         --border rounded \
@@ -21,13 +19,12 @@ display_text() {
 '
   __  __     _          __       ____
  / / / /__  (_)__  ___ / /____ _/ / /
-/ /_/ / _ \/ / _ \(_-</ __/ _ `/ / / 
-\____/_//_/_/_//_/___/\__/\_,_/_/_/  
-                                     
+/ /_/ / _ \/ / _ \(_-</ __/ _ `/ / /
+\____/_//_/_/_//_/___/\__/\_,_/_/_/
+
 '
 }
 
-# Message printing function
 msg() {
     local actn=$1
     local msg=$2
@@ -46,10 +43,8 @@ msg() {
 clear && display_text
 printf " \n \n"
 
-# Config directories to remove/backup
 DOTFILES=(
     btop
-    dunst
     fastfetch
     fish
     gtk-3.0
@@ -76,7 +71,6 @@ msg att "To see the packages installed in this config, you can visit github: ${c
 
 echo
 
-# Ask for uninstallation confirmation
 if ! gum confirm "Would you like to uninstall your config setup?" \
     --prompt.foreground "#e1a5cf" \
     --affirmative "Continue" \
@@ -94,7 +88,6 @@ fi
 
 sleep 1 && clear
 
-# Backup and remove dotfiles
 msg act "Removing dotfiles and backing up..."
 
 mkdir -p "$BACKUP_DIR" &> /dev/null
@@ -105,14 +98,12 @@ for item in "${DOTFILES[@]}"; do
     fi
 done
 
-# Compress backup
 CACHE_DIR="$HOME/.cache"
 mkdir -p "$CACHE_DIR"
 
 if [[ -d "$BACKUP_DIR/hypr" ]]; then
     ARCHIVE_NAME="$(basename "$BACKUP_DIR").tar.gz"
     tar -czf "$CACHE_DIR/$ARCHIVE_NAME" -C "$(dirname "$BACKUP_DIR")" "$(basename "$BACKUP_DIR")" &> /dev/null
-    # msg dn "Dotfiles archived at $CACHE_DIR/$ARCHIVE_NAME"
 fi
 
 sleep 1 && clear

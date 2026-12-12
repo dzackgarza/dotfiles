@@ -2,7 +2,6 @@
 
 iDIR="$HOME/.config/hypr/icons/vol"
 
-# Get Volume
 get_volume() {
     volume=$(pactl get-sink-volume @DEFAULT_SINK@ | grep -oP '\d+%' | head -1 | tr -d '%')
     if [[ "$volume" -eq "0" ]]; then
@@ -12,7 +11,6 @@ get_volume() {
     fi
 }
 
-# Get icons
 get_icon() {
     current=$(get_volume)
     if [[ "$current" == "Muted" ]]; then
@@ -22,16 +20,6 @@ get_icon() {
     fi
 }
 
-# Notify using dunst
-# notify_user() {
-#     if [[ "$(get_volume)" == " " ]]; then
-#         notify-send -a -r -h string:x-dunst-stack-tag:volume_notif -i "$(get_icon)" "Volume: Muted"
-#     else
-#         notify-send -a -r -h string:x-dunst-stack-tag:volume_notif -i "$(get_icon)" "Volume: $(get_volume)"
-#     fi
-# }
-
-# Notify using swaync
 notify_user() {
     if [[ "$(get_volume)" == "Muted" ]]; then
         notify-send -e -h string:x-canonical-private-synchronous:volume_notif -u low -i "$(get_icon)" "Volume: Muted"
@@ -40,7 +28,6 @@ notify_user() {
     fi
 }
 
-# Increase Volume with notification
 inc_volume_notify() {
     if [ "$(pactl get-sink-mute @DEFAULT_SINK@)" == "Mute: yes" ]; then
         pactl set-sink-mute @DEFAULT_SINK@ false
@@ -48,7 +35,6 @@ inc_volume_notify() {
     pactl set-sink-volume @DEFAULT_SINK@ +5% && notify_user
 }
 
-# Decrease Volume with notification
 dec_volume_notify() {
     if [ "$(pactl get-sink-mute @DEFAULT_SINK@)" == "Mute: yes" ]; then
         pactl set-sink-mute @DEFAULT_SINK@ false
@@ -56,7 +42,6 @@ dec_volume_notify() {
     pactl set-sink-volume @DEFAULT_SINK@ -5% && notify_user
 }
 
-# Increase Volume
 inc_volume() {
     if [ "$(pactl get-sink-mute @DEFAULT_SINK@)" == "Mute: yes" ]; then
         pactl set-sink-mute @DEFAULT_SINK@ false
@@ -64,7 +49,6 @@ inc_volume() {
     pactl set-sink-volume @DEFAULT_SINK@ +5%
 }
 
-# Decrease Volume
 dec_volume() {
     if [ "$(pactl get-sink-mute @DEFAULT_SINK@)" == "Mute: yes" ]; then
         pactl set-sink-mute @DEFAULT_SINK@ false
@@ -72,7 +56,6 @@ dec_volume() {
     pactl set-sink-volume @DEFAULT_SINK@ -5%
 }
 
-# Toggle Mute
 toggle_mute() {
     if [ "$(pactl get-sink-mute @DEFAULT_SINK@)" == "Mute: no" ]; then
         pactl set-sink-mute @DEFAULT_SINK@ true
@@ -83,7 +66,6 @@ toggle_mute() {
     fi
 }
 
-# Toggle Mic
 toggle_mic() {
     if [ "$(pactl get-source-mute @DEFAULT_SOURCE@)" == "Mute: no" ]; then
         pactl set-source-mute @DEFAULT_SOURCE@ true
@@ -94,7 +76,6 @@ toggle_mic() {
     fi
 }
 
-# Get Mic Icon
 get_mic_icon() {
     volume=$(pactl get-source-volume @DEFAULT_SOURCE@ | grep -oP '\d+%' | head -1 | tr -d '%')
     if [[ "$volume" -eq "0" ]]; then
@@ -104,7 +85,6 @@ get_mic_icon() {
     fi
 }
 
-# Get Microphone Volume
 get_mic_volume() {
     volume=$(pactl get-source-volume @DEFAULT_SOURCE@ | grep -oP '\d+%' | head -1 | tr -d '%')
     if [[ "$volume" -eq "0" ]]; then
@@ -114,14 +94,12 @@ get_mic_volume() {
     fi
 }
 
-# Notify for Microphone
 notify_mic_user() {
     volume=$(get_mic_volume)
     icon=$(get_mic_icon)
     notify-send -a -r 91190 -t 800 -i "$icon" "Mic=vel: $volume"
 }
 
-# Increase MIC Volume with notification
 inc_mic_volume_notify() {
     if [ "$(pactl get-source-mute @DEFAULT_SOURCE@)" == "Mute: yes" ]; then
         pactl set-source-mute @DEFAULT_SOURCE@ false
@@ -129,7 +107,6 @@ inc_mic_volume_notify() {
     pactl set-source-volume @DEFAULT_SOURCE@ +5% && notify_mic_user
 }
 
-# Decrease MIC Volume with notification
 dec_mic_volume_notify() {
     if [ "$(pactl get-source-mute @DEFAULT_SOURCE@)" == "Mute: yes" ]; then
         pactl set-source-mute @DEFAULT_SOURCE@ false
@@ -137,7 +114,6 @@ dec_mic_volume_notify() {
     pactl set-source-volume @DEFAULT_SOURCE@ -5% && notify_mic_user
 }
 
-# Increase MIC Volume
 inc_mic_volume() {
     if [ "$(pactl get-source-mute @DEFAULT_SOURCE@)" == "Mute: yes" ]; then
         pactl set-source-mute @DEFAULT_SOURCE@ false
@@ -145,7 +121,6 @@ inc_mic_volume() {
     pactl set-source-volume @DEFAULT_SOURCE@ +5%
 }
 
-# Decrease MIC Volume
 dec_mic_volume() {
     if [ "$(pactl get-source-mute @DEFAULT_SOURCE@)" == "Mute: yes" ]; then
         pactl set-source-mute @DEFAULT_SOURCE@ false
@@ -153,7 +128,6 @@ dec_mic_volume() {
     pactl set-source-volume @DEFAULT_SOURCE@ -5%
 }
 
-# Execute accordingly
 if [[ "$1" == "--get" ]]; then
     get_volume
 elif [[ "$1" == "--inc" ]]; then
