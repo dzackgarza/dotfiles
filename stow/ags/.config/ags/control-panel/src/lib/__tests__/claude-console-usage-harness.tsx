@@ -72,7 +72,19 @@ app.start({
     const [command] = argv
     if (command.startsWith("case-")) selectCase(command.slice(5))
     else if (command.startsWith("surface-")) setSurface(command.slice(8))
-    else if (command !== "snapshot")
+    else if (command.startsWith("capture-")) {
+      const directory = GLib.getenv("AI_REVIEW_CI_ARTIFACTS_DIR")
+      if (directory === null)
+        throw new Error("AI_REVIEW_CI_ARTIFACTS_DIR is required")
+      afterFrame(() => {
+        saveTexture(
+          currentSurface === "icon" ? hostWindow : popover,
+          `${directory}/${command.slice(8)}.png`,
+        )
+        response(snapshot())
+      })
+      return
+    } else if (command !== "snapshot")
       throw new Error(`unknown command: ${command}`)
     afterFrame(() => response(snapshot()))
   },
