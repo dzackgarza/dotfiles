@@ -159,7 +159,7 @@ handle_image() {
                          "${FILE_PATH}";
             then
                 convert -- "${preview_png}" "${IMAGE_CACHE_PATH}" \
-                    && rm "${preview_png}" \
+                    && trash "${preview_png}" \
                     && exit 6
             else
                 exit 1
