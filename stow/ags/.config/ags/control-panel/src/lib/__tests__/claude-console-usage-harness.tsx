@@ -48,67 +48,34 @@ function saveTexture(root: Gtk.Window, path: string): void {
   const surface = root.get_surface()
   if (surface === null) throw new Error("widget has no rendering surface")
   const renderer = Gsk.Renderer.new_for_surface(surface)
-  const node = snapshot.to_node()
-  print(
-    `[DEBUG-a4f2] ${root.get_width()}x${root.get_height()} node=${node !== null}`,
-  )
-  const texture = renderer.render_texture(node, null)
+  const texture = renderer.render_texture(snapshot.to_node(), null)
   if (!texture.save_to_png(path)) throw new Error(`could not save ${path}`)
-}
-
-let currentSurface = "icon"
-let hostWindow: Gtk.Window
-let popover: Gtk.Window
-let selectCase = (_name: string): void => {
-  throw new Error("case selection is not ready")
-}
-let setSurface = (_surface: string): void => {
-  throw new Error("surface selection is not ready")
-}
-let snapshot = (): string => {
-  throw new Error("snapshots are not ready")
-}
-let afterFrame = (_callback: () => void): void => {
-  throw new Error("frame callbacks are not ready")
 }
 
 app.start({
   instanceName,
   css: style,
   icons: "/home/dzack/dotfiles/stow/ags/.config/ags/control-panel/icons",
-  requestHandler(argv, response) {
-    const [command] = argv
-    if (command.startsWith("case-")) selectCase(command.slice(5))
-    else if (command.startsWith("surface-")) setSurface(command.slice(8))
-    else if (command.startsWith("capture-")) {
-      const directory = GLib.getenv("AI_REVIEW_CI_ARTIFACTS_DIR")
-      if (directory === null)
-        throw new Error("AI_REVIEW_CI_ARTIFACTS_DIR is required")
-      setSurface(command.endsWith("-popover") ? "popover" : "icon")
-      afterFrame(() => {
-        saveTexture(
-          currentSurface === "icon" ? hostWindow : popover,
-          `${directory}/${command.slice(8)}.png`,
-        )
-        response(snapshot())
-      })
-      return
-    } else if (command !== "snapshot")
-      throw new Error(`unknown command: ${command}`)
-    afterFrame(() => response(snapshot()))
-  },
   main() {
     const [data, setData] = createState(CASES.positive)
     const [visible, setVisible] = createState(false)
     const [loading] = createState(false)
     const [startedAt] = createState<number | null>(null)
     const [refreshError] = createState("")
+    const iconSets = Object.fromEntries(
+      Object.entries(CASES).map(([name, collection]) => [
+        name,
+        collection.providers.map((provider) =>
+          ProviderIcon({ provider, onClicked: () => {} }),
+        ),
+      ]),
+    )
     const icons: Gtk.Widget[] = []
     const host = new Gtk.Box()
-    hostWindow = new Gtk.Window({ child: host })
+    const hostWindow = new Gtk.Window({ child: host })
     hostWindow.title = "Claude Console test"
     hostWindow.add_css_class("NotificationCenter")
-    popover = ClaudeUsagePopover({
+    const popover: Gtk.Window = ClaudeUsagePopover({
       visible,
       onVisibleChange: setVisible,
       claudeUsageData: data,
@@ -117,14 +84,22 @@ app.start({
       refreshError,
       onRefresh: () => {},
     })
+    const captures = ["positive", "zero", "overdrawn", "mixed"].flatMap(
+      (name) => [
+        { name, surface: "icon" },
+        { name, surface: "popover" },
+      ],
+    )
+    const snapshots: string[] = []
     let currentCase = "positive"
+    let currentSurface = "icon"
+    let nextCapture = 0
 
     const loadCase = (name: string) => {
       const collection: UsageCollection | undefined = CASES[name]
       if (collection === undefined) throw new Error(`unknown case: ${name}`)
       for (const icon of icons.splice(0)) host.remove(icon)
-      for (const provider of collection.providers) {
-        const icon = ProviderIcon({ provider, onClicked: () => {} })
+      for (const icon of iconSets[name]) {
         icons.push(icon)
         host.append(icon)
       }
@@ -132,8 +107,7 @@ app.start({
       currentCase = name
     }
 
-    selectCase = loadCase
-    setSurface = (surface: string) => {
+    const setSurface = (surface: string) => {
       if (surface !== "icon" && surface !== "popover") {
         throw new Error(`unknown surface: ${surface}`)
       }
@@ -141,7 +115,8 @@ app.start({
       hostWindow.visible = surface === "icon"
       popover.visible = surface === "popover"
     }
-    snapshot = () => {
+
+    const snapshot = () => {
       const list = widgetsByClass(popover, "popover-provider-list")[0]
       const sections =
         list === undefined
@@ -174,17 +149,39 @@ app.start({
         sections,
       })
     }
-    afterFrame = (callback) => {
+
+    const captureNext = () => {
+      if (nextCapture === captures.length) {
+        print(`CONSOLE_USAGE=${JSON.stringify(snapshots)}`)
+        app.quit()
+        return false
+      }
+      const capture = captures[nextCapture]
+      nextCapture += 1
+      loadCase(capture.name)
+      setSurface(capture.surface)
       const target = currentSurface === "icon" ? hostWindow : popover
       target.add_tick_callback(() => {
         target.add_tick_callback(() => {
-          callback()
+          const directory = GLib.getenv("AI_REVIEW_CI_ARTIFACTS_DIR")
+          if (directory === null) {
+            throw new Error("AI_REVIEW_CI_ARTIFACTS_DIR is required")
+          }
+          saveTexture(
+            target,
+            `${directory}/${capture.name}-${capture.surface}.png`,
+          )
+          snapshots.push(snapshot())
+          captureNext()
           return false
         })
         return false
       })
+      return false
     }
+
     loadCase("positive")
     hostWindow.visible = true
+    captureNext()
   },
 })
