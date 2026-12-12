@@ -96,10 +96,8 @@ function getProviderTooltipText(provider: ProviderSnapshot): string {
         : ""
       parts.push(`• ${row.identifier}: ${Math.round(row.pct_used)}%${resets}`)
     }
-  } else if (provider.status === "rate_limited") {
-    parts.push("Rate limited")
   } else {
-    parts.push("Usage available")
+    parts.push(TOOLTIP_AVAILABILITY_TEXT[getProviderAvail(provider)])
   }
   if (provider.saved_resets) {
     parts.push(savedResetsText(provider.saved_resets))
