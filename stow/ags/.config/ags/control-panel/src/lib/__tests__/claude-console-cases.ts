@@ -101,13 +101,7 @@ export const CASES: Record<string, UsageCollection> = {
           time_until_reset: "in 2h",
         },
       ],
-      availability: [
-        {
-          name: "Gemini (5h)",
-          available_now: true,
-          available_when: null,
-        },
-      ],
+      availability: [],
       metadata: {},
       errors: [],
       account: null,
