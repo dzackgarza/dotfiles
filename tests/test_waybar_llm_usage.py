@@ -1,5 +1,6 @@
 import copy
 import importlib.util
+import re
 import sys
 import unittest
 from datetime import datetime, timezone
@@ -103,6 +104,16 @@ CODEX_TWO_ACCOUNT_RESPONSE = {
 
 
 class WaybarLlmUsageTest(unittest.TestCase):
+    def test_codex_logo_loads_from_active_stylesheet(self):
+        sheet = (SCRIPT_PATH.parents[1] / "style.css").resolve()
+        match = re.search(
+            r'#custom-llm-codex\s*\{\s*background-image:\s*url\("([^"]+)"\)',
+            sheet.read_text(),
+        )
+        self.assertIsNotNone(match)
+        logo = sheet.parent / match[1]
+        self.assertTrue(logo.is_file(), str(logo))
+
     def test_claude_bar_uses_subscription_limits_when_api_spend_is_exhausted(self):
         module = load_module()
         data = {
