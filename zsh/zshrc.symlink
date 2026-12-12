@@ -1,196 +1,38 @@
-# Starship prompt initialization
-# Fast, cross-shell prompt with TOML configuration
+export HISTFILE="$HOME/.zsh_history" HISTSIZE=1000000 SAVEHIST=1000000
+[[ -e $HISTFILE ]] || (umask 077 && touch "$HISTFILE")
+setopt inc_append_history hist_ignore_space hist_fcntl_lock hist_expire_dups_first notify
 
-# ~/.zshrc
-#
-# Sourced for interactive Zsh sessions.
-
-# ------------------------------------------------------------------------------
-# History Configuration with zsh-hist
-# Install with: zinit light zdharma-continuum/zsh-hist
-
-# Set history file location
-export HISTFILE="$HOME/.zsh_history"
-
-# Ensure history directory exists
-[[ ! -d "${HISTFILE%/*}" ]] && mkdir -p "${HISTFILE%/*}"
-
-# Create history file if it doesn't exist and set permissions
-touch "$HISTFILE" 2>/dev/null
-chmod 600 "$HISTFILE" 2>/dev/null
-
-# History settings
-export HISTSIZE=1000000
-export SAVEHIST=1000000
-
-# Enable extended history format (timestamp, duration, etc.)
-setopt EXTENDED_HISTORY       # Save timestamp and duration
-setopt INC_APPEND_HISTORY     # Append to history immediately
-setopt SHARE_HISTORY          # Share history between all sessions
-setopt HIST_IGNORE_ALL_DUPS   # Don't record duplicate entries
-setopt HIST_IGNORE_SPACE      # Don't record commands starting with space
-setopt HIST_REDUCE_BLANKS     # Remove unnecessary blanks
-setopt HIST_FCNTL_LOCK        # Use fcntl() for file locking (more reliable)
-setopt HIST_FIND_NO_DUPS      # Don't show duplicates when searching history
-setopt HIST_EXPIRE_DUPS_FIRST # Expire duplicates first when trimming history
-
-# ------------------------------------------------------------------------------
-# Zinit Configuration (must be loaded before config files that use zinit)
-# ------------------------------------------------------------------------------
 source ~/.zinit/bin/zinit.zsh
+source ~/.config/zsh/environment.zsh
+source ~/.config/zsh/aliases.zsh
+source ~/.config/zsh/functions.zsh
+source ~/.config/zsh/extras.zsh
 
-# Load other config files
-() {
-  local file files=(
-    "$HOME/.config/zsh/environment.zsh"
-    "$HOME/.config/zsh/aliases.zsh"
-    "$HOME/.config/zsh/functions.zsh"
-    "$HOME/.config/zsh/extras.zsh"
-  )
-
-  for file in "${files[@]}"; do
-    [[ -f "$file" ]] && source "$file"
-  done
-}
-
-# ------------------------------------------------------------------------------
-# Zsh Options (setopt)
-# ------------------------------------------------------------------------------
-setopt complete_aliases       # Enable command completion for aliases.
-setopt histignorealldups      # History: ignore lines that are exact duplicates of the previous line.
-setopt AUTO_CD                # Change directory by just typing the directory name.
-setopt EXTENDED_GLOB          # Enables more powerful globbing features.
-setopt NOTIFY                 # Report status of background jobs immediately.
-setopt AUTO_PUSHD             # Automatically push the current directory onto the directory stack.
-setopt PUSHD_IGNORE_DUPS      # Don't push multiple copies of the same directory onto the directory stack.
-
-# ------------------------------------------------------------------------------
-# Zinit Plugins
-# ------------------------------------------------------------------------------
-
-# Load Oh My Zsh framework
-# zinit ice wait
-# zinit light ohmyzsh/ohmyzsh
-
-# Load plugins
-# zinit ice wait
 zinit light zsh-users/zsh-autosuggestions
-# zinit ice wait
 zinit light zsh-users/zsh-history-substring-search
-# zinit ice wait
 zinit light zsh-users/zsh-completions
-# zinit ice wait
 zinit light zsh-users/zsh-syntax-highlighting
 
-# Load FZF as a program
 zinit light junegunn/fzf
-source <(fzf --zsh)
+if [[ ! -f "${ZDOTDIR:-$HOME}/.fzf.zsh" ]]; then
+    fzf --zsh > "${ZDOTDIR:-$HOME}/.fzf.zsh" 2>/dev/null
+fi
+source "${ZDOTDIR:-$HOME}/.fzf.zsh" 2>/dev/null
 zinit ice modifiers silent
 zinit light agkozak/zsh-z
-#init light "mrjohannchang/zsh-interactive-cd"
-# zinit light Aloxaf/fzf-tab
 
-# Initialize completions
+fpath+=(~/.zfunc)
 autoload -Uz compinit
 compinit -d ~/.zcompdump-$ZSH_VERSION
-
-# Enable menu selection for completions
-zstyle ':completion:*' menu select
 zmodload zsh/complist
 
-# Bind shift-tab to reverse menu complete (navigate backwards through completions)
 bindkey '^[[Z' reverse-menu-complete
-
-# Alternative binding in case your terminal sends a different sequence
-# Uncomment the line below if the above doesn't work
-# bindkey "${terminfo[kcbt]}" reverse-menu-complete
-
-# Initialize Starship prompt
 eval "$(starship init zsh)"
 
 
-# fzf + zsh-z interactive directory jump
-# Source the fzf-z-jump script
 if [ -n "$ZSH_VERSION" ] && [ -f ~/dotfiles/zsh/functions/fzf-z-jump.zsh ]; then
   source ~/dotfiles/zsh/functions/fzf-z-jump.zsh
 fi
-
-# fzf for deep subdirectories (cd)
-# fzf key bindings are now managed in ~/.config/zsh/functions.zsh (Ctrl+[ then Ctrl+T)
-
-
-
-# ------------------------------------------------------------------------------
-# Starship Configuration
-# ------------------------------------------------------------------------------
-# Configuration is in ~/.config/starship.toml
-
-# ------------------------------------------------------------------------------
-# Tool Initializations
-# ------------------------------------------------------------------------------
-# NVM
-# [ -s "$NVM_DIR/bash_completion" ] && \. "$NVM_DIR/bash_completion"
-
-# GRC
-# if [ -f /etc/profile.d/grc.sh ]; then
-#     source /etc/profile.d/grc.sh
-# fi
-
-# Direnv
-eval "$(direnv hook zsh)"
-
-# Remove timing output that interferes with instant prompt
-
-# Directory navigation with Ctrl+G
-# This is loaded on-demand when the widget is first used
-# function _lazy_dirnav_widget() {
-#   # Remove this function so it only runs once
-#   unfunction _lazy_dirnav_widget
-#
-#   # Define the widget function that will be called after loading dirnav
-#   function _dirnav_wrapper() {
-#     # Activate the virtual environment
-#     if [ -f "$HOME/.dotfiles/py-dirnav/venv/bin/activate" ]; then
-#       source "$HOME/.dotfiles/py-dirnav/venv/bin/activate"
-#     fi
-#
-#     # Call the real _dirnav_widget if it exists
-#     if (( $+functions[_dirnav_widget] )); then
-#       zle _dirnav_widget
-#     else
-#       zle -M "dirnav widget not found. Please check your installation."
-#       return 1
-#     fi
-#   }
-#
-#   # Load dirnav
-#   if [ -f "$HOME/.local/bin/dirnav" ]; then
-#     # Load in silent mode
-#     DIRNAV_SILENT=1 source "$HOME/.local/bin/dirnav"
-#
-#     # If dirnav defined its widget, set up the binding
-#     if (( $+functions[_dirnav_widget] )); then
-#       zle -N _dirnav_wrapper
-#       bindkey '^G' _dirnav_wrapper 2>/dev/null
-#       # Call the widget immediately
-#       zle _dirnav_wrapper
-#     else
-#       zle -M "Failed to load dirnav widget. Check your installation."
-#       return 1
-#     fi
-#   else
-#     zle -M "dirnav not found at ~/.local/bin/dirnav"
-#     return 1
-#   fi
-# }
-#
-# # Create the initial widget that will load dirnav on first use
-# zle -N _lazy_dirnav_widget
-# bindkey '^G' _lazy_dirnav_widget 2>/dev/null
-
-
-# Custom backward-kill-word that stops at /
-# This makes Ctrl+W stop at directory delimiters when deleting file paths
 backward-kill-dir () {
     local WORDCHARS="${WORDCHARS:s#/#}"
     zle backward-kill-word
@@ -198,104 +40,50 @@ backward-kill-dir () {
 zle -N backward-kill-dir
 bindkey '^W' backward-kill-dir
 
-# Directory Navigation
 export DIRNAV_ROOT="$HOME"
 export DIRNAV_MAX_DEPTH=6
 export DIRNAV_DEBUG=0
-
-
-# # hello_world_widget with output handling
-# hello_world_widget() {
-#     BUFFER=""
-#     zle push-input
-    
-#     # Create a command that runs the script then puts output as next command
-#     BUFFER="{ output=\$(~/.zsh_functions/hello_world.sh); print -z \"\$output\"; }"
-#     zle accept-line
-# }
-# zle -N hello_world_widget
-# bindkey '^O' hello_world_widget
-
-# askterm_widget - using same output handling as hello_world_widget
-# askterm_widget() {
-#     BUFFER=""
-#     zle push-input
-#     BUFFER='{ output=$(~/.zsh_functions/askterm.sh); print -z "$output"; }'
-#     zle accept-line
-# }
-# zle -N askterm_widget
-# bindkey '^O' askterm_widget  # Ctrl+Alt+O
-
-# Task Master aliases added on 7/12/2025
-#alias tm='task-master'
-#alias taskmaster='task-master'
-#alias claude="/home/dzack/.local/bin/claude"
-
-#export GEMINI_SYSTEM_MD="/home/dzack/gitclones/claude_improvement/gemini/system.md"
-
-# pnpm
-export PNPM_HOME="/home/dzack/.local/share/pnpm"
-case ":$PATH:" in
-  *":$PNPM_HOME:"*) ;;
-  *) export PATH="$PNPM_HOME:$PATH" ;;
-esac
-# pnpm end
-
-# Cargo (Rust)
-export CARGO_HOME="$HOME/.cargo"
-case ":$PATH:" in
-  *":$CARGO_HOME/bin:"*) ;;
-  *) export PATH="$CARGO_HOME/bin:$PATH" ;;
-esac
-
-[ ! -f "$HOME/.x-cmd.root/X" ] || . "$HOME/.x-cmd.root/X" # boot up x-cmd.
-
-export $(grep -v '^#' /home/dzack/.env | xargs)
-
-# Base16 Shell
+export PNPM_HOME="$HOME/.local/share/pnpm" CARGO_HOME="$HOME/.cargo"
+path=("$PNPM_HOME" "$CARGO_HOME/bin" $path)
+if [[ -r ~/.env ]]; then
+    () {
+        local -a assignments
+        assignments=(${(f)"$(grep -v '^#' ~/.env | xargs -n1)"})
+        (( $#assignments )) && export "${assignments[@]}"
+    }
+fi
 [ -n "$PS1" ] && \
     [ -s "$HOME/.config/base16-shell/profile_helper.sh" ] && \
         source "$HOME/.config/base16-shell/profile_helper.sh"
 
 eval "$(zoxide init zsh)"
 
-
-# add CloudyPad CLI PATH
-# export PATH=$PATH:/home/dzack/.cloudypad/bin
-
-# Paperspace
 export PAPERSPACE_INSTALL="/home/dzack/.paperspace"
 export PATH="$PAPERSPACE_INSTALL/bin:$PATH"
 export PATH="/home/dzack/.sage/local/bin:$PATH"
-export PYTHONPATH=~/gitclones/sage/src:$PYTHONPATH
-export MYPYPATH=~/gitclones/sage/src:$MYPYPATH
 export XDG_PICTURES_DIR=~/Screenshots/
-#export GP_DATA_DIR=~/.local/share/pari
-export GP_DATA_DIR=/usr/share/pari 
-# source /home/dzack/gitclones/sage/.venv/bin/activate
+export GP_DATA_DIR=/usr/share/pari
 
 
 . "$HOME/.atuin/bin/env"
 
 eval "$(atuin init zsh)"
-
-export SAGE_ROOT=~/gitclones/sage
-export SAGE_LOCAL="$SAGE_ROOT/local"
-alias sage='uv --project /home/dzack/gitclones/sage run sage'
-
-# NVM default; shared with login shells/GUI environment.
-. "$HOME/dotfiles/zsh/nvm-env.zsh"
-
-# opencode
-export PATH=/home/dzack/.opencode/bin:$PATH
-
-
-# Commonly forgotten arguments or misused commands
-alias latexmk='latexmk -gg -pdf'
-
-# export UV_VENV_CLEAR=1
-# export MESONPY_EDITABLE_VERBOSE=1
-
-# bun completions
 [ -s "/home/dzack/.bun/_bun" ] && source "/home/dzack/.bun/_bun"
-export PATH="$HOME/.claude/bin:$PATH"
+path=(~/.npm-global/bin ~/.claude/bin ~/.opencode/bin $path)
+[[ -o login ]] || source ~/dotfiles/zsh/nvm-env.zsh
+export QWEN_SYSTEM_MD=/home/dzack/ai/opencode/agents/interactive.md
+source ~/.pathrc
+path=(
+    ~/.local/bin ~/.kimi-code/bin ~/.grok/bin ~/.local/share/lean4-skills/plugins/lean4/bin
+    ~/.pandoc/bin
+    $path ~/.lmstudio/bin
+)
+source ~/.local/bin/env
+export DIRENV_LOG_FORMAT=
+eval "$(direnv hook zsh)"
+
+alias latexmk='latexmk -gg -pdf'
+alias ls='ls --color=always -l'
+
+alias empty-trash="trash-empty"
+alias tmux-resurrect='tmr'
