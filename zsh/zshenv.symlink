@@ -1,13 +1,7 @@
-
-. "$HOME/.cargo/env"
-
-# NVM default selected by ~/.zprofile; cheap inheritance for every zsh.
+typeset -U path fpath
+source "$HOME/.cargo/env"
 export NVM_DIR="${NVM_DIR:-$HOME/.nvm}"
 if [[ -x "$NVM_DIR/current/bin/node" ]]; then
-    export PATH="$NVM_DIR/current/bin:$PATH"
+    path=("$NVM_DIR/current/bin" $path)
 fi
-
-
-# Direnv
-eval "$(direnv hook zsh)"
 
