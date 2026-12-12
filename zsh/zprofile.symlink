@@ -1,20 +1,7 @@
-
-# Added by Kiro CLI
-case ":$PATH:" in *":$HOME/.local/bin:"*) ;; *) export PATH="${PATH:+$PATH:}$HOME/.local/bin" ;; esac
-
-# Load path variables before Hyprland starts so all GUI children inherit them
-. "$HOME/.pathrc"
-
-# Select the NVM default before Hyprland/GUI children inherit this environment.
-. "$HOME/dotfiles/zsh/nvm-env.zsh"
+path=(~/.local/bin $path)
+source ~/.pathrc
+source ~/dotfiles/zsh/nvm-env.zsh
 
 if [[ -z "$WAYLAND_DISPLAY" && "${XDG_VTNR:-}" == "1" ]] && command -v Hyprland >/dev/null; then
     exec start-hyprland
 fi
-
-
-# Added by Antigravity CLI installer
-export PATH="/home/dzack/.local/bin:$PATH"
-
-
-

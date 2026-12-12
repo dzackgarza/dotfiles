@@ -1,89 +1,18 @@
-export HISTFILE="$HOME/.zsh_history" HISTSIZE=1000000 SAVEHIST=1000000
-[[ -e $HISTFILE ]] || (umask 077 && touch "$HISTFILE")
-setopt inc_append_history hist_ignore_space hist_fcntl_lock hist_expire_dups_first notify
+setopt auto_cd auto_pushd pushd_ignore_dups pushd_minus notify
+setopt aliases nobanghist interactive_comments extended_glob no_beep no_flow_control
 
-source ~/.zinit/bin/zinit.zsh
+source ~/.config/zsh/paths.zsh
 source ~/.config/zsh/environment.zsh
+source ~/.config/zsh/history.zsh
+source ~/.config/zsh/plugins.zsh
+source ~/.config/zsh/completion.zsh
+source ~/.config/zsh/bindings.zsh
 source ~/.config/zsh/aliases.zsh
-source ~/.config/zsh/functions.zsh
-source ~/.config/zsh/extras.zsh
 
-zinit light zsh-users/zsh-autosuggestions
-zinit light zsh-users/zsh-history-substring-search
-zinit light zsh-users/zsh-completions
-zinit light zsh-users/zsh-syntax-highlighting
-
-zinit light junegunn/fzf
-if [[ -t 0 ]]; then
-    eval "$(fzf --zsh)"
-fi
-zinit ice modifiers silent
-zinit light agkozak/zsh-z
-
-fpath+=(~/.zfunc)
-autoload -Uz compinit
-[[ -d ${XDG_CACHE_HOME:-$HOME/.cache}/zsh ]] || mkdir -p "${XDG_CACHE_HOME:-$HOME/.cache}/zsh"
-compinit -d "${XDG_CACHE_HOME:-$HOME/.cache}/zsh/zcompdump-$ZSH_VERSION"
-zmodload zsh/complist
-
-bindkey '^[[Z' reverse-menu-complete
-eval "$(starship init zsh)"
-
-
-if [ -n "$ZSH_VERSION" ] && [ -f ~/dotfiles/zsh/functions/fzf-z-jump.zsh ]; then
-  source ~/dotfiles/zsh/functions/fzf-z-jump.zsh
-fi
-backward-kill-dir () {
-    local WORDCHARS="${WORDCHARS:s#/#}"
-    zle backward-kill-word
-}
-zle -N backward-kill-dir
-bindkey '^W' backward-kill-dir
-
-export DIRNAV_ROOT="$HOME"
-export DIRNAV_MAX_DEPTH=6
-export DIRNAV_DEBUG=0
-export PNPM_HOME="$HOME/.local/share/pnpm" CARGO_HOME="$HOME/.cargo"
-path=("$PNPM_HOME" "$CARGO_HOME/bin" $path)
-if [[ -r ~/.env ]]; then
-    () {
-        local -a assignments
-        assignments=(${(f)"$(grep -v '^#' ~/.env | xargs -n1)"})
-        (( $#assignments )) && export "${assignments[@]}"
-    }
-fi
-[ -n "$PS1" ] && \
-    [ -s "$HOME/.config/base16-shell/profile_helper.sh" ] && \
-        source "$HOME/.config/base16-shell/profile_helper.sh"
+[[ ! -r /usr/share/doc/pkgfile/command-not-found.zsh ]] || source /usr/share/doc/pkgfile/command-not-found.zsh
+[[ ! -f ~/.zshrc.local ]] || source ~/.zshrc.local
+[[ ! -f ~/.config/zsh/local.zsh ]] || source ~/.config/zsh/local.zsh
 
 eval "$(zoxide init zsh)"
-
-export PAPERSPACE_INSTALL="/home/dzack/.paperspace"
-export PATH="$PAPERSPACE_INSTALL/bin:$PATH"
-export PATH="/home/dzack/.sage/local/bin:$PATH"
-export XDG_PICTURES_DIR=~/Screenshots/
-export GP_DATA_DIR=/usr/share/pari
-
-
-. "$HOME/.atuin/bin/env"
-
-eval "$(atuin init zsh)"
-[ -s "/home/dzack/.bun/_bun" ] && source "/home/dzack/.bun/_bun"
-path=(~/.npm-global/bin ~/.claude/bin ~/.opencode/bin $path)
-[[ -o login ]] || source ~/dotfiles/zsh/nvm-env.zsh
-export QWEN_SYSTEM_MD=/home/dzack/ai/opencode/agents/interactive.md
-source ~/.pathrc
-path=(
-    ~/.local/bin ~/.kimi-code/bin ~/.grok/bin
-    ~/.pandoc/bin
-    $path ~/.lmstudio/bin
-)
-source ~/.local/bin/env
-export DIRENV_LOG_FORMAT=
+eval "$(starship init zsh)"
 eval "$(direnv hook zsh)"
-
-alias latexmk='latexmk -gg -pdf'
-alias ls='ls --color=always -l'
-
-alias empty-trash="trash-empty"
-alias tmux-resurrect='tmr'
