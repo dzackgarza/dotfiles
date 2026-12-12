@@ -53,7 +53,8 @@ app.start({
     const [command] = argv
     if (command.startsWith("case-")) selectCase(command.slice(5))
     else if (command.startsWith("surface-")) setSurface(command.slice(8))
-    else if (command !== "snapshot") throw new Error(`unknown command: ${command}`)
+    else if (command !== "snapshot")
+      throw new Error(`unknown command: ${command}`)
     response(snapshot())
   },
   main() {
@@ -102,17 +103,23 @@ app.start({
     }
     snapshot = () => {
       const list = widgetsByClass(popover, "popover-provider-list")[0]
-      const sections = list === undefined ? [] : children(list).map((section) => ({
-        title: widgetsByClass(section, "popover-title")[0] instanceof Gtk.Label
-          ? (widgetsByClass(section, "popover-title")[0] as Gtk.Label).label
-          : null,
-        texts: labels(section).map((label) => label.label),
-      }))
+      const sections =
+        list === undefined
+          ? []
+          : children(list).map((section) => ({
+              title:
+                widgetsByClass(section, "popover-title")[0] instanceof Gtk.Label
+                  ? (widgetsByClass(section, "popover-title")[0] as Gtk.Label)
+                      .label
+                  : null,
+              texts: labels(section).map((label) => label.label),
+            }))
       return JSON.stringify({
         case: currentCase,
         surface: currentSurface,
         icons: icons.map((icon) => {
-          if (!(icon instanceof Gtk.Button)) throw new Error("provider icon is not a button")
+          if (!(icon instanceof Gtk.Button))
+            throw new Error("provider icon is not a button")
           const buttonLabels = labels(icon).map((label) => ({
             text: label.label,
             classes: label.get_css_classes(),
@@ -120,7 +127,11 @@ app.start({
           return {
             tooltip: icon.tooltipText,
             sublabels: buttonLabels
-              .filter((label) => label.classes.some((name) => name.startsWith("provider-reset-time")))
+              .filter((label) =>
+                label.classes.some((name) =>
+                  name.startsWith("provider-reset-time"),
+                ),
+              )
               .map((label) => label.text),
           }
         }),
