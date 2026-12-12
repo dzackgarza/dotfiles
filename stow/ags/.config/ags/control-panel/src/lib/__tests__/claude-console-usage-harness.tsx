@@ -180,7 +180,7 @@ app.start({
               target,
               `${directory}/${capture.name}-${capture.surface}.png`,
             )
-            snapshots.push(snapshot())
+            snapshots.push(JSON.parse(snapshot()))
             captureNext()
             return false
           })
