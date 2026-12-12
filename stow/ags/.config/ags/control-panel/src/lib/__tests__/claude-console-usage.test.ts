@@ -12,14 +12,18 @@ let started = false
 const snapshotSchema = z.object({
   case: z.string(),
   surface: z.enum(["icon", "popover"]),
-  icons: z.array(z.object({
-    tooltip: z.string(),
-    sublabels: z.array(z.string()),
-  })),
-  sections: z.array(z.object({
-    title: z.string().nullable(),
-    texts: z.array(z.string()),
-  })),
+  icons: z.array(
+    z.object({
+      tooltip: z.string(),
+      sublabels: z.array(z.string()),
+    }),
+  ),
+  sections: z.array(
+    z.object({
+      title: z.string().nullable(),
+      texts: z.array(z.string()),
+    }),
+  ),
 })
 type Snapshot = z.infer<typeof snapshotSchema>
 const snapshots: Snapshot[] = []
@@ -39,27 +43,36 @@ function capture(name: string, surface: string): void {
 beforeAll(() => {
   mkdirSync(ARTIFACTS, { recursive: true })
   const output = openSync(LOG, "w")
-  application = spawn("ags", [
-    "run",
-    `${import.meta.dirname}/claude-console-usage-harness.tsx`,
-  ], {
-    stdio: ["ignore", output, output],
-    env: { ...process.env, USAGE_TEST_INSTANCE: INSTANCE },
-  })
+  application = spawn(
+    "ags",
+    ["run", `${import.meta.dirname}/claude-console-usage-harness.tsx`],
+    {
+      stdio: ["ignore", output, output],
+      env: { ...process.env, USAGE_TEST_INSTANCE: INSTANCE },
+    },
+  )
   application.unref()
   closeSync(output)
-  execFileSync("timeout", [
-    "10",
-    "bash",
-    "-c",
-    `until ags list | grep -qx ${INSTANCE}; do sleep 0.1; done`,
-  ], { stdio: "inherit" })
-  execFileSync("timeout", [
-    "10",
-    "bash",
-    "-c",
-    `until ags request -i ${INSTANCE} snapshot >>${LOG} 2>&1; do sleep 0.1; done`,
-  ], { stdio: "inherit" })
+  execFileSync(
+    "timeout",
+    [
+      "10",
+      "bash",
+      "-c",
+      `until ags list | grep -qx ${INSTANCE}; do sleep 0.1; done`,
+    ],
+    { stdio: "inherit" },
+  )
+  execFileSync(
+    "timeout",
+    [
+      "10",
+      "bash",
+      "-c",
+      `until ags request -i ${INSTANCE} snapshot >>${LOG} 2>&1; do sleep 0.1; done`,
+    ],
+    { stdio: "inherit" },
+  )
   started = true
   for (const name of ["positive", "zero", "overdrawn", "mixed"]) {
     request(`case-${name}`)
@@ -72,7 +85,8 @@ beforeAll(() => {
 
 afterAll(() => {
   try {
-    if (started) execFileSync("ags", ["quit", "-i", INSTANCE], { timeout: 5_000 })
+    if (started)
+      execFileSync("ags", ["quit", "-i", INSTANCE], { timeout: 5_000 })
   } finally {
     application?.kill("SIGTERM")
   }
@@ -85,16 +99,19 @@ afterAll(() => {
 })
 
 function snapshotFor(name: string, surface: "icon" | "popover"): Snapshot {
-  const snapshot = snapshots.find((candidate) =>
-    candidate.case === name && candidate.surface === surface
+  const snapshot = snapshots.find(
+    (candidate) => candidate.case === name && candidate.surface === surface,
   )
-  if (snapshot === undefined) throw new Error(`missing ${name}/${surface} evidence`)
+  if (snapshot === undefined)
+    throw new Error(`missing ${name}/${surface} evidence`)
   return snapshot
 }
 
 describe("Claude Console balance and failure rendering", () => {
   it("shows the positive Console balance", () => {
-    expect(snapshotFor("positive", "icon").icons[0].sublabels).toEqual(["$144.57"])
+    expect(snapshotFor("positive", "icon").icons[0].sublabels).toEqual([
+      "$144.57",
+    ])
   })
 
   it("shows a zero Console balance without losing its currency form", () => {
@@ -102,19 +119,27 @@ describe("Claude Console balance and failure rendering", () => {
   })
 
   it("shows an overdrawn Console balance with its sign", () => {
-    expect(snapshotFor("overdrawn", "icon").icons[0].sublabels).toEqual(["-$3.04"])
+    expect(snapshotFor("overdrawn", "icon").icons[0].sublabels).toEqual([
+      "-$3.04",
+    ])
   })
 
   it("shows the Console error without changing another provider's usage", () => {
     const snapshot = snapshotFor("mixed", "popover")
-    const consoleSection = snapshot.sections.find((section) => section.title === "Claude Console")
+    const consoleSection = snapshot.sections.find(
+      (section) => section.title === "Claude Console",
+    )
     expect(consoleSection?.texts).toContain(
       "403 Client Error: Forbidden for url: https://platform.claude.com/api/organizations",
     )
-    const otherSection = snapshot.sections.find((section) => section.title === "Antigravity")
+    const otherSection = snapshot.sections.find(
+      (section) => section.title === "Antigravity",
+    )
     expect(otherSection?.texts).toContain("Gemini (5h)")
     expect(otherSection?.texts).toContain("Resets in 2h")
-    expect(snapshotFor("mixed", "icon").icons.map((icon) => icon.tooltip)).toEqual([
+    expect(
+      snapshotFor("mixed", "icon").icons.map((icon) => icon.tooltip),
+    ).toEqual([
       "Claude Console: 403 Client Error: Forbidden for url: https://platform.claude.com/api/organizations",
       "Antigravity\n• Gemini (5h): 20% (resets in 2h)",
     ])
