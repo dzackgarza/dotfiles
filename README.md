@@ -105,6 +105,7 @@ Other sources: `dotfiles/bin/`.
 - **ripgrep** / **ag** — Code search tools used in shell and Neovim.
 ## Editor
 
+- **Vim** — In Markdown, `<leader>p` pastes a Wayland clipboard image through `~/.vim/autoload/mdip.vim`.
 - **Neovim** — Config: `~/.config/nvim/init.lua`. Plugin manager: vim-plug.
   Plugins:
   - vim-pandoc-syntax — Highlights Pandoc-specific Markdown (embedded LaTeX, citations,
