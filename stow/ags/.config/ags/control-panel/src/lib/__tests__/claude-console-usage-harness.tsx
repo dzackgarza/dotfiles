@@ -111,7 +111,6 @@ app.start({
       onRefresh: () => {},
     })
     let currentCase = "positive"
-    let currentSurface = "icon"
 
     const loadCase = (name: string) => {
       const collection: UsageCollection | undefined = CASES[name]
