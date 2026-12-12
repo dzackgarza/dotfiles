@@ -80,6 +80,7 @@ app.start({
       const directory = GLib.getenv("AI_REVIEW_CI_ARTIFACTS_DIR")
       if (directory === null)
         throw new Error("AI_REVIEW_CI_ARTIFACTS_DIR is required")
+      setSurface(command.endsWith("-popover") ? "popover" : "icon")
       afterFrame(() => {
         saveTexture(
           currentSurface === "icon" ? hostWindow : popover,
