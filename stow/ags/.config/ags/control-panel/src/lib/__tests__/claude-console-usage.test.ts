@@ -88,9 +88,7 @@ function captureGeometry(
     }
     return `${layer.x},${layer.y} ${layer.w}x${layer.h}`
   }
-  const output = execFileSync("hyprctl", ["clients", "-j"], {
-    encoding: "utf-8",
-  })
+  const output = hyprctlOutput("clients")
   const clients = z.array(clientSchema).parse(JSON.parse(output))
   const client = clients.find(
     (candidate) => candidate.title === "Claude Console test",
