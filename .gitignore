@@ -1,4 +1,5 @@
 *.gitignore
+!stow/git/.gitignore
 git/gitconfig.symlink
 
 Xorg/xmonad/xmonad

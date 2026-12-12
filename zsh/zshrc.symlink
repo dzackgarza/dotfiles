@@ -15,17 +15,15 @@ zinit light zsh-users/zsh-syntax-highlighting
 
 zinit light junegunn/fzf
 if [[ -t 0 ]]; then
-    if [[ ! -f "${ZDOTDIR:-$HOME}/.fzf.zsh" ]]; then
-        fzf --zsh > "${ZDOTDIR:-$HOME}/.fzf.zsh"
-    fi
-    source "${ZDOTDIR:-$HOME}/.fzf.zsh"
+    eval "$(fzf --zsh)"
 fi
 zinit ice modifiers silent
 zinit light agkozak/zsh-z
 
 fpath+=(~/.zfunc)
 autoload -Uz compinit
-compinit -d ~/.zcompdump-$ZSH_VERSION
+[[ -d ${XDG_CACHE_HOME:-$HOME/.cache}/zsh ]] || mkdir -p "${XDG_CACHE_HOME:-$HOME/.cache}/zsh"
+compinit -d "${XDG_CACHE_HOME:-$HOME/.cache}/zsh/zcompdump-$ZSH_VERSION"
 zmodload zsh/complist
 
 bindkey '^[[Z' reverse-menu-complete

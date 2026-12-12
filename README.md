@@ -80,19 +80,24 @@ Other sources: `dotfiles/bin/`.
 
 ## Shell
 
+- **Bash and sh** — `stow/bash/` owns the startup files in the home directory.
+- **Git** — `stow/git/` owns `~/.gitconfig`, `~/.gitignore` and `~/.config/git/`.
+- **Pylint, Flowmark and rsync** — `stow/pylint/`, `stow/flowmark/` and `stow/rsync/` own their home directory settings.
+- **Quality control** — `stow/quality-control/` links to the shared Mypy, ESLint and Prettier settings in `~/ai-review-ci/tool-configs/`.
+- **tmux** — `~/ai/dotfiles/tmux.conf` owns bindings and plugins. The stowed `~/.config/tmux/tmux.conf` loads the Tinty theme.
+
 - **Zsh** — Login shell.
   Configs: `dotfiles/zsh/zshrc.symlink`, `~/.config/zsh/*.zsh`. Zinit plugins:
   - zsh-autosuggestions — Fish-like inline autosuggestions from history.
   - zsh-history-substring-search — History search by typing a prefix then up/down.
   - zsh-completions — Extra completion definitions.
   - zsh-syntax-highlighting — Command-line syntax coloring as you type.
-  - fzf (junegunn/fzf) — Fuzzy finder; provides `Ctrl+R` history search, `Ctrl+T` file
-    search.
+  - fzf (junegunn/fzf) — `Ctrl+T` searches files.
   - zsh-z (agkozak/zsh-z) — Frecency-based directory jumping (`z` command).
   - fzf-z-jump (custom) — Interactive `z` directory jump with fzf preview.
 - **Starship** — Prompt.
   Config: `~/.config/starship.toml`.
-- **atuin** — Shell history search with contextual filtering and sync.
+- **atuin** — `Ctrl+R` searches shell history with contextual filtering and sync.
 - **zoxide** — Smarter `cd` with frecency ranking.
 - **direnv** — Per-directory environment variable loading.
 - **exa** — Modern `ls` replacement with icons and git status.
