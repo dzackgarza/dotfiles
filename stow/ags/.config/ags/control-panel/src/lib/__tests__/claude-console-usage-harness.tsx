@@ -167,7 +167,7 @@ app.start({
       loadCase(capture.name)
       setSurface(capture.surface)
       const target = currentSurface === "icon" ? hostWindow : popover
-      const capture = () => {
+      const captureWhenMapped = () => {
         target.add_tick_callback(() => {
           target.add_tick_callback(() => {
             const directory = GLib.getenv("AI_REVIEW_CI_ARTIFACTS_DIR")
