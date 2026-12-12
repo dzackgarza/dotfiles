@@ -1,0 +1,14 @@
+[Unit]
+Description=Local read-only Sage OCI registry
+Requires=sage-cloud-mount.service
+After=sage-cloud-mount.service
+PartOf=sage-cloud-mount.service
+
+[Service]
+ExecStartPre=/usr/bin/mountpoint -q %h/.local/state/sage-cloud/cloud
+ExecStart=%h/.local/state/sage-cloud/bin/zot serve %h/.local/state/sage-cloud/zot.json
+Restart=on-failure
+RestartSec=5s
+
+[Install]
+WantedBy=default.target

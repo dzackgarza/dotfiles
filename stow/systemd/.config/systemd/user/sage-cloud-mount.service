@@ -1,0 +1,14 @@
+[Unit]
+Description=Read-only shared Sage OCI blob storage
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=notify
+ExecStart=/usr/bin/rclone mount "dropbox:Cloud Archive/sage-oci-registry" %h/.local/state/sage-cloud/cloud --read-only --vfs-cache-mode full --cache-dir %h/.local/state/sage-cloud/cache --vfs-cache-max-size 4G --vfs-cache-min-free-space 2G --vfs-cache-poll-interval 10s --dir-cache-time 30s --buffer-size 4M --vfs-read-ahead 0
+ExecStop=/usr/bin/fusermount3 -u %h/.local/state/sage-cloud/cloud
+Restart=on-failure
+RestartSec=5s
+
+[Install]
+WantedBy=default.target
