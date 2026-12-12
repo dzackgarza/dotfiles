@@ -477,7 +477,7 @@ tooltip label {
 }
 
 #custom-llm-codex {
-  background-image: url("/usr/share/pixmaps/chatgpt.png");
+  background-image: url("/home/dzack/.config/waybar/icons/openai.svg");
 }
 
 #custom-llm-openmath {
