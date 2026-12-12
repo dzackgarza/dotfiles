@@ -152,6 +152,8 @@ app.start({
           }))
           return {
             tooltip: icon.tooltipText,
+            unknownAvailability:
+              widgetsByClass(icon, "provider-dot-unknown").length === 1,
             sublabels: buttonLabels
               .filter((label) =>
                 label.classes.some((name) =>
