@@ -186,11 +186,7 @@ Other sources: `dotfiles/bin/`.
 ### Document finders (`dmenu/`)
 
 - `dmenuAllPDFs.sh` — Browse and open PDFs from Dropbox/Library via rofi.
-- `dmenuAnnotatedPDFs.sh` — Browse PDFs with existing annotations.
-- `dmenuRecentPDFs.sh` — Browse recently modified PDFs.
 - `dmenu_locate.sh` — File search via locate with rofi.
-- `dmenu_Oldest_Notes.sh` — Browse notes by oldest modification time.
-- `faves_term.sh` / `faves_wm.sh` — Launch favorite terminal / GUI apps.
 
 ### Utility scripts (`launcher/`)
 
@@ -220,20 +216,12 @@ Other sources: `dotfiles/bin/`.
 - `pdfpreview.sh` — Open PDF preview in zathura.
 - `vimpreview.sh` — Open HTML preview in qutebrowser.
 - `tikz_to_svg.sh` — Convert TikZ diagrams to SVG.
-- `ankdown.py` — Generate Anki flashcards from Markdown.
-
-### Flashcard tools (`flashcards/`)
-
-- `flashcards_unified.py` — Unified Anki flashcard generator with configurable
-  templates.
 
 ### Note-taking (`notes/`)
 
 - `newnote.sh` — Create a new dated note file.
-- `newcard.sh` — Create a new Anki card.
 - `newzet.sh` — Create a new Zettelkasten note.
 - `inkscape-figures.sh` — Insert Inkscape figure into document.
-- `stylus_autosave_file.sh` — Trigger save in stylus writing app.
 
 ### Media control (`mpv_scripts/`)
 
@@ -241,16 +229,11 @@ Other sources: `dotfiles/bin/`.
 - `mpv_ff.sh` / `mpv_rw.sh` — Seek forward/backward 3 seconds.
 - `mpv_speedup.sh` / `mpv_slowdown.sh` — Increase/decrease playback speed.
 
-### Window management (`i3_and_wm_scripts/`)
+### Window management (`window-management/`)
 
-- `slurpshot` / `slurpshot2` — Screenshot scripts using grim, slurp, bemenu (legacy).
-- `recentlyAnnotatedPDFs.sh` / `recentlyOpenedPDFs.sh` — Browse recent PDFs (legacy).
-- `change_wallpaper_reddit.py` — Pull wallpapers from Reddit.
-- `popup-calendar.sh` — Calendar popup for polybar.
-- `mic_muted.sh` — Check microphone mute status.
-- `vim_anywhere.sh` — Open a temporary Vim/Neovim buffer for quick editing.
-- `i3-get-window-criteria` — Get i3 window criteria for config rules.
-- `polybar.sh` — Launch polybar.
+- `slurpshot` and `slurpshot2` capture screenshots with grim and slurp on Sway.
+- `mic_muted.sh` shows the microphone mute status.
+- `countdown.py` runs a countdown.
 
 ### Misc utilities (`misc_utils/`)
 
@@ -280,7 +263,6 @@ Other sources: `dotfiles/bin/`.
 - `find-all-latex-labels` / `find-project-labels` / `find-project-labels-py` — Extract
   LaTeX `\label`/`\cref` references.
 - `fix-details` — Fix file metadata/details.
-- `i3-setup` — Apply X11 keyboard settings (legacy).
 - `initNotes` — Initialize a Markdown paper directory with Makefile.
 - `lock` / `unlock` — Recursively set files read-only / writable.
 - `mathpix-convert` / `mathpix-snip` — Math OCR via Mathpix API.
@@ -300,7 +282,6 @@ Other sources: `dotfiles/bin/`.
 - `unresolved-links` — Scan Obsidian vault for unresolved `[[wikilinks]]`.
 - `update-max-upload` — Update max upload size for Waybar display.
 - `watch-changes` — Watch directory for changes and run a command.
-- `wkill` — Click on a window to kill it (slurp + wmctrl/hyprctl).
+- `wkill` — Select a Sway window with slurp and close it with swaymsg.
 - `xpand-paper` — Expand/compile a paper from Markdown sources.
 - `xpandlatex` / `xpandlatex-new` — Expand LaTeX macros/includes into single file.
-
