@@ -40,6 +40,17 @@ function textByClass(root: Gtk.Widget, name: string): string | null {
   return widget instanceof Gtk.Label ? widget.label : null
 }
 
+function saveTexture(root: Gtk.Window, path: string): void {
+  const paintable = Gtk.WidgetPaintable.new(root)
+  const snapshot = Gtk.Snapshot.new()
+  paintable.snapshot(snapshot, root.get_width(), root.get_height())
+  const surface = root.get_surface()
+  if (surface === null) throw new Error("widget has no rendering surface")
+  const renderer = Gsk.Renderer.new_for_surface(surface)
+  const texture = renderer.render_texture(snapshot.to_node(), null)
+  if (!texture.save_to_png(path)) throw new Error(`could not save ${path}`)
+}
+
 let selectCase = (_name: string): void => {
   throw new Error("case selection is not ready")
 }
