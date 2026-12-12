@@ -1,49 +1,60 @@
+import * as z from "zod"
+
 import {
   runCommandWithTimeout,
   USAGE_REFRESH_TIMEOUT_MS,
 } from "../src/lib/usage-limits-command"
 import { USAGE_LIMITS_JSON_COMMAND } from "../src/lib/usage-limits-json-command"
 
-export interface UsageRow {
-  identifier: string
-  pct_used: number
-  reset_at: string | null
-  is_exhausted: boolean
-  time_until_reset: string
-}
+const usageRowSchema = z.looseObject({
+  identifier: z.string(),
+  pct_used: z.number(),
+  reset_at: z.string().nullable(),
+  is_exhausted: z.boolean(),
+  time_until_reset: z.string(),
+})
+export type UsageRow = z.infer<typeof usageRowSchema>
 
-export interface ModelAvailability {
-  name: string
-  available_now: boolean
-  available_when: string | null
-}
+const modelAvailabilitySchema = z.looseObject({
+  name: z.string(),
+  available_now: z.boolean(),
+  available_when: z.string().nullable(),
+})
+export type ModelAvailability = z.infer<typeof modelAvailabilitySchema>
 
-export interface SavedResets {
-  available_count: number
-  applicable_now_count: number
-  usage_url: string
-}
+const savedResetsSchema = z.looseObject({
+  available_count: z.number(),
+  applicable_now_count: z.number(),
+  usage_url: z.string(),
+})
+export type SavedResets = z.infer<typeof savedResetsSchema>
 
-export interface ProviderSnapshot {
-  provider: string
-  display_name: string
-  status: "ok" | "error" | "rate_limited"
-  rows: UsageRow[]
-  availability: ModelAvailability[]
-  metadata: Record<string, unknown>
-  errors: Array<{ type: string; message: string }>
-  account: string | null
-  saved_resets: SavedResets | null
-}
+const providerSnapshotSchema = z.looseObject({
+  provider: z.string(),
+  display_name: z.string(),
+  status: z.enum(["ok", "error", "rate_limited"]),
+  rows: z.array(usageRowSchema),
+  availability: z.array(modelAvailabilitySchema),
+  metadata: z.record(z.string(), z.unknown()),
+  errors: z.array(z.looseObject({ type: z.string(), message: z.string() })),
+  account: z.string().nullable(),
+  saved_resets: savedResetsSchema.nullable(),
+})
+export type ProviderSnapshot = z.infer<typeof providerSnapshotSchema>
+
+const usageCollectionSchema = z.looseObject({
+  version: z.string(),
+  captured_at: z.string(),
+  providers: z.array(providerSnapshotSchema),
+})
+export type UsageCollection = z.infer<typeof usageCollectionSchema>
 
 export function savedResetsText(resets: SavedResets): string {
   return `Saved resets: ${resets.available_count}`
 }
 
-export interface UsageCollection {
-  version: string
-  captured_at: string
-  providers: ProviderSnapshot[]
+export function claudeUsageFromJson(stdout: string): UsageCollection {
+  return usageCollectionSchema.parse(JSON.parse(stdout))
 }
 
 export async function fetchClaudeUsage(): Promise<UsageCollection> {
@@ -62,5 +73,5 @@ export async function fetchClaudeUsage(): Promise<UsageCollection> {
         `usage-limits exited with status ${result.exitCode}`,
     )
   }
-  return JSON.parse(result.stdout) as UsageCollection
+  return claudeUsageFromJson(result.stdout)
 }
