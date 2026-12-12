@@ -86,10 +86,22 @@ function snapshotFor(name: string, surface: "icon" | "popover"): Snapshot {
 }
 
 describe("Claude Console balance and failure rendering", () => {
-  it("shows the positive Console balance", () => {
+  it("shows the positive Console balance and expiry without inventing a reset", () => {
     expect(snapshotFor("positive", "icon").icons[0].sublabels).toEqual([
       "$144.57",
     ])
+    expect(snapshotFor("positive", "icon").icons[0].tooltip).toBe(
+      "Claude Console\nUsage available",
+    )
+    expect(snapshotFor("positive", "popover").sections[0].texts).toContain(
+      "Claude Console credits: $144.57 left",
+    )
+    expect(snapshotFor("positive", "popover").sections[0].texts).toContain(
+      "Claude Console API credit (Ultra): $144.56 of $200.00 left, expires 2026-12-19",
+    )
+    expect(snapshotFor("positive", "popover").sections[0].texts).not.toContain(
+      "Resets at unknown time",
+    )
   })
 
   it("shows a zero Console balance without losing its currency form", () => {
