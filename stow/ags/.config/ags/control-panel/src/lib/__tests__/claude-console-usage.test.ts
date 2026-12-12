@@ -19,6 +19,7 @@ const snapshotSchema = z.object({
   icons: z.array(
     z.object({
       tooltip: z.string(),
+      unknownAvailability: z.boolean(),
       sublabels: z.array(z.string()),
     }),
   ),
