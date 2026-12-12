@@ -49,6 +49,26 @@ const usageCollectionSchema = z.looseObject({
 })
 export type UsageCollection = z.infer<typeof usageCollectionSchema>
 
+function formatDollars(value: number): string {
+  return value < 0 ? `-$${(-value).toFixed(2)}` : `$${value.toFixed(2)}`
+}
+
+export function getProviderBalance(provider: ProviderSnapshot): string | null {
+  if (provider.errors.length > 0) return null
+  if (provider.provider === "claude-console") {
+    return formatDollars(z.number().parse(provider.metadata.balance))
+  }
+  if (
+    provider.provider === "deepseek" &&
+    provider.metadata &&
+    typeof provider.metadata.total_balance === "string"
+  ) {
+    const value = parseFloat(provider.metadata.total_balance)
+    if (!isNaN(value)) return formatDollars(value)
+  }
+  return null
+}
+
 export function savedResetsText(resets: SavedResets): string {
   return `Saved resets: ${resets.available_count}`
 }
