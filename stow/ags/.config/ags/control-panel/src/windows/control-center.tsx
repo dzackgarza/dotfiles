@@ -83,6 +83,7 @@ function getProviderTooltipText(provider: ProviderSnapshot): string {
   }
 
   const parts = [title]
+  const avail = getProviderAvail(provider)
   if (provider.rows?.length) {
     for (const row of provider.rows) {
       const resets = row.time_until_reset
@@ -90,11 +91,11 @@ function getProviderTooltipText(provider: ProviderSnapshot): string {
         : ""
       parts.push(`• ${row.identifier}: ${Math.round(row.pct_used)}%${resets}`)
     }
+    if (avail === "unknown") {
+      parts.push(TOOLTIP_AVAILABILITY_TEXT.unknown)
+    }
   } else {
-    parts.push(TOOLTIP_AVAILABILITY_TEXT[getProviderAvail(provider)])
-  }
-  if (getProviderAvail(provider) === "unknown") {
-    parts.push(TOOLTIP_AVAILABILITY_TEXT.unknown)
+    parts.push(TOOLTIP_AVAILABILITY_TEXT[avail])
   }
   if (provider.saved_resets) {
     parts.push(savedResetsText(provider.saved_resets))
