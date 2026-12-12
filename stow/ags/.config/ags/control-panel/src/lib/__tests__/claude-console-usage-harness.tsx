@@ -49,6 +49,9 @@ let setSurface = (_surface: string): void => {
 let snapshot = (): string => {
   throw new Error("snapshots are not ready")
 }
+let afterFrame = (_callback: () => void): void => {
+  throw new Error("frame callbacks are not ready")
+}
 
 app.start({
   instanceName,
