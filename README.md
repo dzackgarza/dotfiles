@@ -214,7 +214,7 @@ Other sources: `dotfiles/bin/`.
 - `pdfpreview.sh` — Open PDF preview in zathura.
 - `vimpreview.sh` — Open HTML preview in qutebrowser.
 - `tikz_to_svg.sh` — Convert TikZ diagrams to SVG.
-- `ankdown.py` / `ankdown_bk.py` — Generate Anki flashcards from Markdown.
+- `ankdown.py` — Generate Anki flashcards from Markdown.
 
 ### Flashcard tools (`flashcards/`)
 

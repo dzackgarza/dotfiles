@@ -15,9 +15,9 @@ zinit light zsh-users/zsh-syntax-highlighting
 
 zinit light junegunn/fzf
 if [[ ! -f "${ZDOTDIR:-$HOME}/.fzf.zsh" ]]; then
-    fzf --zsh > "${ZDOTDIR:-$HOME}/.fzf.zsh" 2>/dev/null
+    fzf --zsh > "${ZDOTDIR:-$HOME}/.fzf.zsh"
 fi
-source "${ZDOTDIR:-$HOME}/.fzf.zsh" 2>/dev/null
+source "${ZDOTDIR:-$HOME}/.fzf.zsh"
 zinit ice modifiers silent
 zinit light agkozak/zsh-z
 
@@ -74,7 +74,7 @@ path=(~/.npm-global/bin ~/.claude/bin ~/.opencode/bin $path)
 export QWEN_SYSTEM_MD=/home/dzack/ai/opencode/agents/interactive.md
 source ~/.pathrc
 path=(
-    ~/.local/bin ~/.kimi-code/bin ~/.grok/bin ~/.local/share/lean4-skills/plugins/lean4/bin
+    ~/.local/bin ~/.kimi-code/bin ~/.grok/bin
     ~/.pandoc/bin
     $path ~/.lmstudio/bin
 )
