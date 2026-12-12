@@ -7,7 +7,8 @@ Other sources: `dotfiles/bin/`.
 ## Window Manager
 
 - **Hyprland 0.55.0** — Primary compositor.
-  Config: `~/.config/hypr/hyprland.conf`, `~/.config/hypr/confs/*.conf`. Plugins:
+  Config: `~/.config/hypr/hyprland.lua`, which loads the Lua modules in
+  `~/.config/hypr/confs/*.lua`. Plugins:
   hyprfocus, dynamic-cursors.
   Utilities: hyprctl, hyprpm, hypridle, hyprlock, hyprsunset, hyprscratch.
 - **SwayFX 0.5.3** — Fallback Wayland compositor.
