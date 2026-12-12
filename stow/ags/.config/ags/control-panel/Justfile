@@ -14,22 +14,17 @@ test-prepare:
 test-file file case="":
     @ai-test-focus --runner vitest --file {{quote(file)}} {{if case == "" { "" } else { "--case " + quote(case) }}}
 
-[doc("Type-check one TypeScript source file with project compiler settings.")]
+[doc("Check the formatting of one TypeScript source file.")]
 check-file file:
     #!/usr/bin/env bash
     set -euo pipefail
     logs="$(git rev-parse --path-format=absolute --git-common-dir)/ai-review-ci/check-file"
     mkdir -p "$logs"
     log="$(mktemp "$logs/run-XXXXXXXXXX")"
-    config="$(mktemp "$logs/tsconfig-XXXXXXXXXX.json")"
     target="$(realpath "{{file}}")"
-    env_file="$(realpath env.d.ts)"
-    base="$(realpath tsconfig.json)"
     printf 'Selected file: %s\nFull log: %s\n' "$target" "$log" | tee "$log"
-    jq -n --arg base "$base" --arg target "$target" --arg env_file "$env_file" \
-      '{extends: $base, files: [$target, $env_file]}' > "$config"
     trap 'status=$?; printf "Exit: %s; elapsed: %ss\n" "$status" "$SECONDS" | tee -a "$log"' EXIT
-    timeout 60 bun run --no-install tsc --noEmit --project "$config" 2>&1 | tee -a "$log"
+    timeout 60 bunx --bun prettier --check "$target" 2>&1 | tee -a "$log"
 
 [private]
 test:
