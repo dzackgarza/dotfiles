@@ -8,6 +8,7 @@ import {
   type UsageCollection,
 } from "../services/claude-usage-fetcher"
 import { formatUpdatedAgo } from "../src/lib/usage-status"
+import { getProviderBalance } from "../services/claude-usage-fetcher"
 
 const ICON_SIZE = 16
 
