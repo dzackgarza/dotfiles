@@ -1,0 +1,107 @@
+# Minimal Rice Starship - Pure Aesthetic
+# Inspired by Pure prompt but with rice-worthy symbols
+
+format = """
+$username\
+$hostname\
+$directory\
+$git_branch\
+$git_status\
+$python\
+$nodejs\
+$rust\
+$line_break\
+$character"""
+
+right_format = """$cmd_duration\
+$jobs\
+$time"""
+
+# Clean username
+[username]
+show_always = false
+style_user = "{{base0D-hex}} bold"
+style_root = "{{base08-hex}} bold"
+format = "[$user]({{base0D-hex}}) "
+
+# Directory with clean symbols
+[directory]
+style = "{{base0D-hex}} bold"
+format = "[$path]($style) "
+truncation_length = 3
+home_symbol = "~"
+read_only = "🔒"
+
+# Minimal prompt character
+[character]
+success_symbol = "[❯]({{base0B-hex}} bold)"
+error_symbol = "[❯]({{base08-hex}} bold)"
+vimcmd_symbol = "[❮]({{base0A-hex}} bold)"
+
+# Clean git status
+[git_branch]
+symbol = ""
+style = "{{base0E-hex}} bold"
+format = "[$symbol $branch]($style)"
+truncation_length = 20
+
+[git_status]
+style = "{{base0A-hex}}"
+format = "[$all_status$ahead_behind]($style) "
+conflicted = "="
+ahead = "⇡"
+behind = "⇣"
+diverged = "⇕"
+up_to_date = ""
+untracked = "?"
+stashed = "$"
+modified = "!"
+staged = "+"
+renamed = "»"
+deleted = "✘"
+
+# Subtle command duration
+[cmd_duration]
+min_time = 4000
+style = "{{base03-hex}}"
+format = "[$duration]($style) "
+
+# Minimal jobs
+[jobs]
+style = "{{base0F-hex}}"
+format = "[$symbol$number]($style) "
+symbol = "✦"
+number_threshold = 1
+
+# Clean time
+[time]
+disabled = false
+style = "{{base03-hex}}"
+format = "[$time]($style)"
+time_format = "%H:%M"
+
+# Subtle language indicators
+[python]
+symbol = "🐍"
+style = "{{base0A-hex}}"
+format = "[$symbol $version]($style) "
+
+[nodejs]
+symbol = "⬢"
+style = "{{base0B-hex}}"
+format = "[$symbol $version]($style) "
+
+[rust]
+symbol = "🦀"
+style = "{{base08-hex}}"
+format = "[$symbol $version]($style) "
+
+# Disable unneeded elements
+[os]
+disabled = true
+
+[hostname]
+disabled = true
+
+[status]
+disabled = true

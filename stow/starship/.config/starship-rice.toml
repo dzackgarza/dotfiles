@@ -1,0 +1,138 @@
+# Ultra Rice Starship Configuration
+# Aesthetic powerline with elegant symbols and minimal design
+
+format = """
+[┌─](bold {{base03-hex}})\
+$username\
+$hostname\
+[]({{base03-hex}} bg:{{base01-hex}})\
+$directory\
+[]({{base01-hex}} bg:{{base02-hex}})\
+$git_branch\
+$git_status\
+[]({{base02-hex}} bg:{{base00-hex}})\
+$python\
+$nodejs\
+$rust\
+$docker_context\
+$fill\
+$cmd_duration\
+[]({{base00-hex}} bg:{{base02-hex}})\
+$jobs\
+[]({{base02-hex}} bg:{{base01-hex}})\
+$time\
+[─┐](bold {{base03-hex}})\
+$line_break\
+[└─](bold {{base03-hex}})\
+$character"""
+
+# Disable right_format since we're using $fill for alignment
+right_format = ""
+
+# Fill space between left and right sections
+[fill]
+symbol = " "
+
+# Username with elegant styling
+[username]
+show_always = true
+style_user = "bold {{base0D-hex}} bg:{{base01-hex}}"
+style_root = "bold {{base08-hex}} bg:{{base01-hex}}"
+format = "[ $user ]($style)"
+
+# Hostname for remote sessions
+[hostname]
+ssh_only = true
+style = "bold {{base0C-hex}} bg:{{base01-hex}}"
+format = "[@$hostname ]($style)"
+
+# Directory with elegant truncation
+[directory]
+style = "bold {{base05-hex}} bg:{{base01-hex}}"
+format = "[ $path ]($style)"
+truncation_length = 3
+truncate_to_repo = false
+home_symbol = ""
+read_only = " "
+read_only_style = "{{base08-hex}} bg:{{base01-hex}}"
+
+# Elegant prompt character
+[character]
+success_symbol = "[](bold {{base0B-hex}})"
+error_symbol = "[](bold {{base08-hex}})"
+vimcmd_symbol = "[](bold {{base0A-hex}})"
+
+# Git with powerline styling
+[git_branch]
+symbol = " "
+style = "bold {{base0E-hex}} bg:{{base02-hex}}"
+format = "[ $symbol$branch ]($style)"
+truncation_length = 15
+
+[git_status]
+style = "bold {{base0A-hex}} bg:{{base02-hex}}"
+format = "[$all_status$ahead_behind ]($style)"
+conflicted = "⚔️"
+ahead = "⇡"
+behind = "⇣"
+diverged = "⇕"
+up_to_date = ""
+untracked = "?"
+stashed = "$"
+modified = "!"
+staged = "+"
+renamed = "»"
+deleted = "✘"
+
+# Command duration - only for slow commands
+[cmd_duration]
+min_time = 5000
+style = "bold {{base09-hex}} bg:{{base02-hex}}"
+format = "[ $duration ]($style)"
+show_milliseconds = false
+
+# Background jobs indicator
+[jobs]
+style = "bold {{base0F-hex}} bg:{{base01-hex}}"
+format = "[ ✦$number ]($style)"
+number_threshold = 1
+
+# Status handled by prompt character color, so disable redundant indicator
+[status]
+disabled = true
+
+# Time with elegant format
+[time]
+disabled = false
+style = "bold {{base04-hex}} bg:{{base01-hex}}"
+format = "[ $time ]($style)"
+time_format = "%H:%M"
+
+# Environment indicators - presence only, no version clutter
+[python]
+symbol = ""
+style = "bold {{base0A-hex}} bg:{{base00-hex}}"
+format = "[ $symbol ]($style)"
+detect_files = ["requirements.txt", "pyproject.toml", "Pipfile", ".python-version", "setup.py", "tox.ini"]
+
+[nodejs]
+symbol = "⬢"
+style = "bold {{base0B-hex}} bg:{{base00-hex}}"
+format = "[ $symbol ]($style)"
+detect_files = ["package.json", "yarn.lock", "package-lock.json"]
+
+[rust]
+symbol = "🦀"
+style = "bold {{base08-hex}} bg:{{base00-hex}}"
+format = "[ $symbol ]($style)"
+detect_files = ["Cargo.toml"]
+
+[docker_context]
+symbol = "🐳"
+style = "bold {{base0C-hex}} bg:{{base00-hex}}"
+format = "[ $symbol ]($style)"
+only_with_files = true
+
+# Disable OS icon for cleaner look
+[os]
+disabled = true

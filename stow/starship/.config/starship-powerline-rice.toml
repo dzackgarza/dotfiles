@@ -1,0 +1,112 @@
+# Powerline Rice Starship - Sleek segments with powerline separators
+# Full powerline aesthetic with elegant colors
+
+format = """
+$username\
+$hostname\
+$directory\
+$git_branch\
+$git_status\
+$python\
+$nodejs\
+$rust\
+$line_break\
+$character"""
+
+right_format = """$cmd_duration\
+$jobs\
+$time\
+$status"""
+
+# Username segment
+[username]
+show_always = true
+style_user = "bold {{base00-hex}} bg:{{base0D-hex}}"
+style_root = "bold {{base00-hex}} bg:{{base08-hex}}"
+format = "[ $user ]({{style}})[]({{base0D-hex}} bg:{{base01-hex}})"
+
+# Directory segment with powerline transition
+[directory]
+style = "bold {{base05-hex}} bg:{{base01-hex}}"
+format = "[ $path ]({{style}})[]({{base01-hex}} bg:{{base02-hex}})"
+truncation_length = 3
+home_symbol = ""
+read_only = " 󰌾"
+
+# Git branch segment
+[git_branch]
+symbol = " "
+style = "bold {{base00-hex}} bg:{{base0E-hex}}"
+format = "[ $symbol$branch ]({{style}})"
+truncation_length = 15
+
+# Git status segment
+[git_status]
+style = "bold {{base00-hex}} bg:{{base0A-hex}}"
+format = "[$all_status$ahead_behind ]({{style}})[]({{base0A-hex}})"
+conflicted = "="
+ahead = "⇡"
+behind = "⇣"
+diverged = "⇕"
+up_to_date = "✓"
+untracked = "?"
+stashed = "$"
+modified = "!"
+staged = "+"
+renamed = "»"
+deleted = "✘"
+
+# Clean character
+[character]
+success_symbol = "[](bold {{base0B-hex}})"
+error_symbol = "[](bold {{base08-hex}})"
+vimcmd_symbol = "[](bold {{base0A-hex}})"
+
+# Right side segments
+[cmd_duration]
+min_time = 2000
+style = "bold {{base00-hex}} bg:{{base09-hex}}"
+format = "[]({{base09-hex}})[  $duration ]({{style}})"
+
+[jobs]
+style = "bold {{base00-hex}} bg:{{base0F-hex}}"
+format = "[]({{base0F-hex}} bg:{{base09-hex}})[  $symbol$number ]({{style}})"
+symbol = "✦"
+number_threshold = 1
+
+[time]
+disabled = false
+style = "bold {{base00-hex}} bg:{{base03-hex}}"
+format = "[]({{base03-hex}} bg:{{base0F-hex}})[  $time ]({{style}})"
+time_format = "%H:%M"
+
+[status]
+disabled = false
+style = "bold {{base00-hex}} bg:{{base08-hex}}"
+format = "[]({{base08-hex}} bg:{{base03-hex}})[  $symbol$status ]({{style}})"
+symbol = "✘"
+
+# Language segments
+[python]
+symbol = " "
+style = "bold {{base00-hex}} bg:{{base0B-hex}}"
+format = "[]({{base0B-hex}} bg:{{base02-hex}})[ $symbol$version ]({{style}})"
+
+[nodejs]
+symbol = " "
+style = "bold {{base00-hex}} bg:{{base0C-hex}}"
+format = "[]({{base0C-hex}} bg:{{base0B-hex}})[ $symbol$version ]({{style}})"
+
+[rust]
+symbol = " "
+style = "bold {{base00-hex}} bg:{{base08-hex}}"
+format = "[]({{base08-hex}} bg:{{base0C-hex}})[ $symbol$version ]({{style}})"
+
+# Disable elements
+[os]
+disabled = true
+
+[hostname]
+ssh_only = true
+style = "bold {{base00-hex}} bg:{{base0C-hex}}"
+format = "[]({{base0C-hex}} bg:{{base0D-hex}})[ @$hostname ]({{style}})"

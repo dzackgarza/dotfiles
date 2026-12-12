@@ -1,0 +1,42 @@
+# Pragmatic Git Configuration for Starship
+# Shows useful information instead of cryptic symbols
+
+# Git branch - only show when NOT on master/main
+[git_branch]
+symbol = ""
+style = "bold d3869b"
+format = " [$branch]($style)"
+truncation_length = 15
+only_attached = true
+ignore_branches = ["master", "main"]
+
+# Git status - human readable
+[git_status]
+format = '( [$all_status$ahead_behind]($style))'
+style = "bold yellow"
+
+# Show actual counts and meaningful text
+conflicted = "CONFLICTS "
+ahead = "↑${count} "
+behind = "↓${count} "
+diverged = "⇕ "
+up_to_date = ""
+
+# File status with counts
+untracked = "${count} new "
+stashed = ""
+modified = "${count} files "
+staged = "ready "
+renamed = ""
+deleted = "${count} deleted "
+
+# Alternative: Show a simple dirty indicator
+[git_state]
+format = '( \[$state( $progress_current/$progress_total)\]($style))'
+style = "bold red"
+
+# Git metrics - show commit count
+[git_metrics]
+disabled = false
+format = '( [+$added/-$deleted]($style))'
+style = "bold green"

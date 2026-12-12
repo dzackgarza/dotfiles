@@ -1,0 +1,44 @@
+# Elegant Starship configuration preview
+# More minimal than your current Powerlevel10k setup
+
+format = """
+$directory\
+$git_branch\
+$git_status\
+$python\
+$nodejs\
+$cmd_duration\
+$line_break\
+$character"""
+
+[directory]
+style = "blue bold"
+truncation_length = 3
+truncate_to_repo = false
+
+[character]
+success_symbol = "[❯](purple)"
+error_symbol = "[❯](red)"
+vimcmd_symbol = "[❮](green)"
+
+[git_branch]
+symbol = "🌱 "
+truncation_length = 50
+truncation_symbol = ""
+
+[git_status]
+format = '[\($all_status$ahead_behind\)]($style) '
+style = "cyan"
+
+[cmd_duration]
+min_time = 10_000
+show_milliseconds = false
+disabled = false
+style = "yellow bold"
+
+[python]
+symbol = "🐍 "
+pyenv_version_name = true
+
+[nodejs]
+symbol = "⬢ "
