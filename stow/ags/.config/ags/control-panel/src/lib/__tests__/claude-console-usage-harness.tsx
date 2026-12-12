@@ -142,11 +142,7 @@ app.start({
               title: textByClass(section, "popover-title"),
               texts: labels(section).map((label) => label.label),
             }))
-      const stat = new TextDecoder().decode(
-        GLib.file_get_contents("/proc/self/stat")[1],
-      )
       return JSON.stringify({
-        processId: Number(stat.split(" ")[0]),
         case: currentCase,
         surface: currentSurface,
         icons: icons.map((icon) => {
