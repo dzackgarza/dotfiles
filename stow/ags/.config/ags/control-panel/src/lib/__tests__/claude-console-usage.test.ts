@@ -57,8 +57,45 @@ function request(command: string): Snapshot {
   return snapshotSchema.parse(JSON.parse(output))
 }
 
-function capture(name: string, surface: string): void {
-  execFileSync("grim", [`${ARTIFACTS}/${name}-${surface}.png`])
+function captureGeometry(
+  surface: "icon" | "popover",
+  processId: number,
+): string {
+  if (surface === "popover") {
+    const output = execFileSync("hyprctl", ["layers", "-j"], {
+      encoding: "utf-8",
+    })
+    const monitors = monitorsSchema.parse(JSON.parse(output))
+    const layers = Object.values(monitors).flatMap((monitor) =>
+      Object.values(monitor.levels).flat(),
+    )
+    const layer = layers.find((candidate) => candidate.pid === processId)
+    if (layer === undefined) {
+      throw new Error(`no layer-shell surface for process ${processId}`)
+    }
+    return `${layer.x},${layer.y} ${layer.w}x${layer.h}`
+  }
+  const output = execFileSync("hyprctl", ["clients", "-j"], {
+    encoding: "utf-8",
+  })
+  const clients = z.array(clientSchema).parse(JSON.parse(output))
+  const client = clients.find(
+    (candidate) => candidate.title === "Claude Console test",
+  )
+  if (client === undefined)
+    throw new Error("Claude Console test window not found")
+  const [x, y] = client.at
+  const [width, height] = client.size
+  return `${x},${y} ${width}x${height}`
+}
+
+function capture(
+  name: string,
+  surface: "icon" | "popover",
+  processId: number,
+): void {
+  const geometry = captureGeometry(surface, processId)
+  execFileSync("grim", ["-g", geometry, `${ARTIFACTS}/${name}-${surface}.png`])
 }
 
 beforeAll(() => {
