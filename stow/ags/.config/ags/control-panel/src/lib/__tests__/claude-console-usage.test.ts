@@ -1,5 +1,11 @@
 import { spawnSync } from "node:child_process"
-import { closeSync, mkdirSync, openSync, writeFileSync } from "node:fs"
+import {
+  closeSync,
+  mkdirSync,
+  openSync,
+  readFileSync,
+  writeFileSync,
+} from "node:fs"
 import { afterAll, beforeAll, describe, expect, it } from "vitest"
 import * as z from "zod"
 
