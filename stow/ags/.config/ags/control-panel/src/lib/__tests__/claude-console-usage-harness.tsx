@@ -50,11 +50,7 @@ function saveTexture(root: Gtk.Window, path: string): void {
   const surface = root.get_surface()
   if (surface === null) throw new Error("widget has no rendering surface")
   const renderer = Gsk.Renderer.new_for_surface(surface)
-  const node = snapshot.to_node()
-  print(
-    `[DEBUG-a4f2] ${root.get_width()}x${root.get_height()} node=${node !== null}`,
-  )
-  const texture = renderer.render_texture(node, null)
+  const texture = renderer.render_texture(snapshot.to_node(), null)
   const saved = texture.save_to_png(path)
   renderer.unrealize()
   if (!saved) throw new Error(`could not save ${path}`)
