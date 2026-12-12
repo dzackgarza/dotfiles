@@ -53,6 +53,8 @@ function saveTexture(root: Gtk.Window, path: string): void {
 }
 
 let currentSurface = "icon"
+let hostWindow: Gtk.Window
+let popover: Gtk.Window
 let selectCase = (_name: string): void => {
   throw new Error("case selection is not ready")
 }
