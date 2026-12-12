@@ -142,6 +142,13 @@ app.start({
         sections,
       })
     }
+    afterFrame = (callback) => {
+      const target = currentSurface === "icon" ? hostWindow : popover
+      target.add_tick_callback(() => {
+        callback()
+        return false
+      })
+    }
     loadCase("positive")
     hostWindow.visible = true
   },
