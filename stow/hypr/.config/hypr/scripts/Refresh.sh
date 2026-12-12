@@ -1,9 +1,6 @@
 #!/bin/bash
 
-# Kill already running processes
 _ps=(
-    dunst
-    swaync
     rofi
     waybar
 )
@@ -14,8 +11,8 @@ for _prs in "${_ps[@]}"; do
 done
 
 sleep 0.1
-dunst &
-swaync &
+swaync-client --reload-config
+swaync-client --reload-css
 waybar &
 
 sleep 1
