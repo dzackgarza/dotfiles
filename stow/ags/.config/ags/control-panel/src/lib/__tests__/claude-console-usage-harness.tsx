@@ -74,8 +74,8 @@ app.start({
     const iconSets = Object.fromEntries(
       Object.entries(CASES).map(([name, collection]) => [
         name,
-        collection.providers.map((provider) =>
-          ProviderIcon({ provider, onClicked: () => {} }),
+        claudeUsageFromJson(JSON.stringify(collection)).providers.map(
+          (provider) => ProviderIcon({ provider, onClicked: () => {} }),
         ),
       ]),
     )
