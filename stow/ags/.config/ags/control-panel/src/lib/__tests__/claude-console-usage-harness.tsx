@@ -98,7 +98,7 @@ app.start({
         { name, surface: "popover" },
       ],
     )
-    const snapshots: string[] = []
+    const snapshots: unknown[] = []
     let currentCase = "positive"
     let currentSurface = "icon"
     let nextCapture = 0
