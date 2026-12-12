@@ -10,8 +10,7 @@ let application: ReturnType<typeof spawn> | undefined
 let started = false
 
 const snapshotSchema = z.object({
-const snapshotSchema = z.object({
-  case: z.string(),  case: z.string(),
+  case: z.string(),
   surface: z.enum(["icon", "popover"]),
   icons: z.array(
     z.object({
