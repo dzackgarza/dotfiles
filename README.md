@@ -4,29 +4,41 @@ Config sources: GNU Stow packages in `dotfiles/stow/<app>/.config/<app>/`, symli
 `~/.config/<app>/` by `stow -d ~/dotfiles/stow -t ~ <app>` (all: `cd ~/dotfiles/stow && stow -t ~ */`).
 Other sources: `dotfiles/bin/`.
 
-## Window Manager
+## Desktop session
 
-- **Hyprland 0.55.0** — Primary compositor.
-  Config: `~/.config/hypr/hyprland.lua`, which loads the Lua modules in
-  `~/.config/hypr/confs/*.lua`. Plugins:
-  hyprfocus, dynamic-cursors.
-  Utilities: hyprctl, hyprpm, hypridle, hyprlock, hyprsunset, hyprscratch.
-- **SwayFX 0.5.3** — Fallback Wayland compositor.
-  Config: `~/.config/sway/config`.
+Hyprland loads [hyprland.lua](stow/hypr/.config/hypr/hyprland.lua).
+Use [startup.lua](stow/hypr/.config/hypr/confs/startup.lua) for session programs,
+[keybinds.lua](stow/hypr/.config/hypr/confs/keybinds.lua) for shortcuts and
+[windowrules.lua](stow/hypr/.config/hypr/confs/windowrules.lua) for application placement.
+Hyprland special workspaces provide the Kitty terminal (`F12`), btop in Alacritty
+(`Mod+F12`) and Chromium (`F11`).
 
-## Bar
+Check the running session before classifying a component. A Stow link shows
+where the configuration lives. A service can start on demand, and an application
+bound to a key can be closed.
 
-- **Waybar** — Status bar.
-  Config: `~/.config/waybar/config.jsonc`. Style: `~/.config/waybar/style/full-top.css`.
-  Left modules: sway/workspaces, sway/scratchpad, custom/books (opens PDF finder),
-  custom/apps (nwggrid), custom/osk, custom/printscreen (grim+slurp to clipboard).
-  Center: clock, custom/claude-usage (AGS toggle).
-  Right: pulseaudio, cpu, memory, temperature, battery, tray.
+| Question | Live check |
+| --- | --- |
+| Which clients and bindings does Hyprland see? | `hyprctl clients`, `hyprctl binds` |
+| Which daemon receives notifications? | `busctl --user status org.freedesktop.Notifications` |
+| Which unit starts a service? | `systemctl --user status UNIT` for user units, `systemctl status UNIT` for system units |
+| Which bar layout and stylesheet are selected? | `readlink -f ~/.config/waybar/{config,style.css}` |
+| Which AGS instances are running? | `ags list` |
 
-## Widgets / Popups
+### Bar and widgets
 
-- **AGS (Astal GTK Shell)** — Widget system.
-  Located at `~/.config/ags/`. Entry: `app.tsx`. Powers Waybar widgets, the Claude/Codex usage popover (`services/claude-usage-fetcher.ts`, `get_codex_usage.sh`), and a custom control center dashboard (`src/windows/control-center.tsx`).
+- **Waybar** uses [full-top](stow/waybar/.config/waybar/configs/full-top) and
+  [full-top.css](stow/waybar/.config/waybar/style/full-top.css). Workspaces and
+  media controls sit on the left, the clock in the center, and system indicators,
+  notifications, usage controls and the tray on the right.
+- **AGS** runs [control-panel](stow/ags/.config/ags/control-panel/app.tsx) and
+  [window-ram](stow/ags/.config/ags/window-ram/app.tsx). Their logs are
+  `~/.local/state/ags/control-panel.log` and `~/.local/state/ags/window-ram.log`.
+
+### Other session configurations
+
+The [Sway configuration](stow/sway/.config/sway/config) and Sway-specific
+utilities apply only to a Sway session.
 
 ## Launchers
 
@@ -69,8 +81,11 @@ Other sources: `dotfiles/bin/`.
 
 ## Notifications
 
-- **dunst** — Notification daemon.
-  Config: `~/.config/dunst/dunstrc`.
+**SwayNC** owns `org.freedesktop.Notifications` through the user unit
+`swaync.service`. Its [configuration](stow/swaync/.config/swaync/config.json)
+and [stylesheet](stow/swaync/.config/swaync/style.css) control the notification
+center. Left-click the Waybar notification indicator to open it. Right-click
+to toggle Do Not Disturb. Query the current setting with `swaync-client -D`.
 
 ## Terminals
 
@@ -106,33 +121,9 @@ Other sources: `dotfiles/bin/`.
 ## Editor
 
 - **Vim** — In Markdown, `<leader>p` pastes a Wayland clipboard image through `~/.vim/autoload/mdip.vim`.
-- **Neovim** — Config: `~/.config/nvim/init.lua`. Plugin manager: vim-plug.
-  Plugins:
-  - vim-pandoc-syntax — Highlights Pandoc-specific Markdown (embedded LaTeX, citations,
-    table alignment, fenced code annotations) that standard Markdown syntax misses.
-  - vim-voom — Two-pane outliner synced with document headings; tree-based fold
-    navigation and section reordering.
-  - quicktex (dzackgarza) — Space-triggered keyword replacement with separate
-    dictionaries for math mode vs prose (e.g. `\cl` -> `\mathcal{L}`).
-  - vimtex — Continuous background LaTeX compilation (latexmk), forward/inverse search
-    with PDF viewer, document outline, motions/completions for labels, citations, and
-    commands.
-  - fzf / fzf.vim — `:Files`, `:Ag`, `:Rg`, `:Buffers` backed by the fzf native binary.
-  - vim-checklist — Toggles `[ ]` / `[x]` checkboxes and tracks completion counts.
-  - coc.nvim — LSP client providing autocompletion, diagnostics, code actions.
-    Extensions: coc-vimtex, coc-dictionary, coc-word, coc-spell-checker.
-  - nerdcommenter — `gc` / `gcc` mappings to comment/uncomment lines in any language.
-  - tabular — Align text on delimiter patterns (`:`, `=`, `|`, etc.)
-    into aligned columns.
-  - vim-table-mode — `:Tableize` converts delimited text into aligned Markdown/Org
-    tables with live formatting.
-  - nerdtree — Sidebar file explorer with bookmarks, file operations, and git status.
-  - vim-nerdtree-syntax-highlight — Colors NERDTree entries by file type.
-  - vim-devicons — Adds file-type icon glyphs to NERDTree and other plugins.
-  - delimitMate — Inserts matching closing delimiters and wraps selected text.
-  - ack.vim — `:Ack` / `:Ag` project search with quickfix-style results.
-    Color schemes: flazz/vim-colorschemes, papercolor-theme, flattened (solarized),
-    vim-one, mustang-vim.
+- **Neovim** loads [init.lua](stow/nvim/.config/nvim/init.lua). The
+  [lazy.nvim setup](stow/nvim/.config/nvim/lua/shell-ninja/lazy.lua) loads the
+  [plugin specifications](stow/nvim/.config/nvim/lua/shell-ninja/plugins/).
 
 ## File Managers
 
@@ -154,32 +145,22 @@ Other sources: `dotfiles/bin/`.
 
 - **Flameshot** — Print opens the capture interface to select, annotate, copy, or save.
   Binding: `~/.config/hypr/confs/keybinds.lua` (`flameshot gui`).
-- Waybar "Screen Clip" button uses `grim -g "$(slurp)" - | wl-copy` (clipboard only).
 
 ## Display
 
 - **hyprsunset** — Blue light filter.
-- **autorandr** — Display profiles (home, justhdmi, mobile).
+- **Hyprland** loads [monitor.lua](stow/hypr/.config/hypr/confs/monitor.lua) for display layout.
 
 ## Input
 
-- **evremap** — Keyboard remapping (systemd user service).
+- **evremap** — The system unit `/etc/systemd/system/evremap.service` loads [evremap.toml](stow/hypr/.config/hypr/evremap.toml).
 
 ## Systemd User Services
 
-- evremap.service, gitwatch@.service, jupyter-sagemath.service, network-monitor.service
+- gitwatch@.service, jupyter-sagemath.service, network-monitor.service
 - cache-cleanup.timer — weekly `bin/cache-cleanup`: npm, pnpm, yay, and uv caches,
   `cargo clean` on six Rust repos, empties the trash.
 - paccache.timer (system) — weekly; `paccache.service.d/keep-one.conf` makes it `paccache -rk1`.
-
-## Startup (from `~/.config/hypr/confs/startup.lua`)
-
-- waybar, hypridle, hyprsunset, nm-applet, copyq, dropbox, bitwarden-desktop, polkit
-  agent, AGS `control-panel`, then AGS `window-ram` after the `control-panel` instance
-  registers (`ags run` writes every app to the same `$XDG_RUNTIME_DIR/ags.js`),
-  zotero (workspace 10), hyprscratch.
-- AGS stdout and stderr append to `~/.local/state/ags/control-panel.log` and
-  `~/.local/state/ags/window-ram.log`.
 
 ## Scripts (dotfiles/bin/)
 
