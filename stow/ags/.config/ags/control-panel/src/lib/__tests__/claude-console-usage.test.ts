@@ -146,6 +146,8 @@ beforeAll(() => {
     { stdio: "inherit" },
   )
   started = true
+  request("surface-popover")
+  request("surface-icon")
   for (const name of ["positive", "zero", "overdrawn", "mixed"]) {
     request(`case-${name}`)
     for (const surface of ["icon", "popover"] as const) {
