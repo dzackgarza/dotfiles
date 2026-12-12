@@ -58,7 +58,10 @@ function request(command: string): Snapshot {
 }
 
 function hyprctlOutput(kind: "clients" | "layers"): string {
-  const result = spawnSync("hyprctl", [kind, "-j"], { encoding: "utf-8" })
+  const result = spawnSync("hyprctl", [kind, "-j"], {
+    encoding: "utf-8",
+    env: { ...process.env, XDG_RUNTIME_DIR: "/run/user/1000" },
+  })
   if (result.status !== 0 || result.error) {
     throw new Error(
       JSON.stringify({
