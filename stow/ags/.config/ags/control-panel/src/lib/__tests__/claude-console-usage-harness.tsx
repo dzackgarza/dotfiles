@@ -72,7 +72,7 @@ app.start({
     const host = new Gtk.Box()
     const hostWindow = new Gtk.Window({ child: host })
     hostWindow.add_css_class("NotificationCenter")
-    const popover = ClaudeUsagePopover({
+    const popover: Gtk.Window = ClaudeUsagePopover({
       visible,
       onVisibleChange: setVisible,
       claudeUsageData: data,
@@ -80,7 +80,7 @@ app.start({
       refreshStartedAt: startedAt,
       refreshError,
       onRefresh: () => {},
-    }) as Gtk.Window
+    })
     let currentCase = "positive"
     let currentSurface = "icon"
 
