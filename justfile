@@ -22,7 +22,7 @@ test-prepare:
 test-file file case="":
     just -f stow/ags/.config/ags/control-panel/Justfile test-file {{quote(file)}} {{quote(case)}}
 
-[doc("Type-check one control-panel TypeScript source file, relative to that package.")]
+[doc("Check formatting of one control-panel TypeScript source file, relative to that package.")]
 check-file file:
     just -f stow/ags/.config/ags/control-panel/Justfile check-file {{quote(file)}}
 
