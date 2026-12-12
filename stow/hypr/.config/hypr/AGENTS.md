@@ -2,6 +2,13 @@
 
 Scope: everything under this directory, especially `windowrules.conf` and other Hyprland config fragments.
 
+> **Out of date (2026-12-12):** the loaded Hyprland configuration is Lua:
+> `hyprland.lua` loads `confs/*.lua`, and window rules are
+> `hl.window_rule({...})` calls in `confs/windowrules.lua`; there is no
+> `windowrules.conf`. The `.conf` rule syntax below does not apply to those
+> files. The validation procedure for the Lua configuration is open in
+> [dzackgarza/ai#85](https://github.com/dzackgarza/ai/issues/85).
+
 The goal of this file is to document a **reliable, reproducible debugging procedure** for Hyprland config changes, with a focus on the 0.53+ window rule and layer rule syntax.
 
 ## Source of truth
