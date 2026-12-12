@@ -101,7 +101,9 @@ to toggle Do Not Disturb. Query the current setting with `swaync-client -D`.
 - **tmux** — `~/ai/dotfiles/tmux.conf` owns bindings and plugins. The stowed `~/.config/tmux/tmux.conf` loads the Tinty theme.
 
 - **Zsh** — Login shell.
-  Configs: `dotfiles/zsh/zshrc.symlink`, `~/.config/zsh/*.zsh`. Zinit plugins:
+  [Interactive startup](zsh/zshrc.symlink) loads [Zsh modules](stow/zsh/.config/zsh/).
+  Put interactive search paths in `paths.zsh`, shared document paths in `~/.pathrc`,
+  and private variables in the local direnv file `~/.envrc`. Zinit plugins:
   - zsh-autosuggestions — Fish-like inline autosuggestions from history.
   - zsh-history-substring-search — History search by typing a prefix then up/down.
   - zsh-completions — Extra completion definitions.
@@ -122,8 +124,8 @@ to toggle Do Not Disturb. Query the current setting with `swaync-client -D`.
 
 - **Vim** — In Markdown, `<leader>p` pastes a Wayland clipboard image through `~/.vim/autoload/mdip.vim`.
 - **Neovim** loads [init.lua](stow/nvim/.config/nvim/init.lua). The
-  [lazy.nvim setup](stow/nvim/.config/nvim/lua/shell-ninja/lazy.lua) loads the
-  [plugin specifications](stow/nvim/.config/nvim/lua/shell-ninja/plugins/).
+  [lazy.nvim setup](stow/nvim/.config/nvim/lua/config/plugins.lua) loads the
+  [plugin specifications](stow/nvim/.config/nvim/lua/plugins/).
 
 ## File Managers
 
