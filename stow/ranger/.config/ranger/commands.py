@@ -1,14 +1,11 @@
-from ranger.api.commands import *
-from datetime import date
 from datetime import datetime
+from pathlib import Path
 
+from ranger.api.commands import Command
 
 
 class newcmd(Command):
     def execute(self):
-        today = datetime.now()
-        d1 = today.strftime("%Y-%m-%d-%H-%M-%S")
-        filename = str(d1) + '.md'
-        self.fm.run(['touch', filename ])
-        with open(filename, "a") as text_file:
-            text_file.write("# %s" % str(d1))
+        timestamp = datetime.now().strftime("%Y-%m-%d-%H-%M-%S")
+        with Path(f"{timestamp}.md").open("a") as note:
+            note.write(f"# {timestamp}")
