@@ -167,22 +167,29 @@ app.start({
       loadCase(capture.name)
       setSurface(capture.surface)
       const target = currentSurface === "icon" ? hostWindow : popover
-      target.add_tick_callback(() => {
+      const capture = () => {
         target.add_tick_callback(() => {
-          const directory = GLib.getenv("AI_REVIEW_CI_ARTIFACTS_DIR")
-          if (directory === null) {
-            throw new Error("AI_REVIEW_CI_ARTIFACTS_DIR is required")
-          }
-          saveTexture(
-            target,
-            `${directory}/${capture.name}-${capture.surface}.png`,
-          )
-          snapshots.push(snapshot())
-          captureNext()
+          target.add_tick_callback(() => {
+            const directory = GLib.getenv("AI_REVIEW_CI_ARTIFACTS_DIR")
+            if (directory === null) {
+              throw new Error("AI_REVIEW_CI_ARTIFACTS_DIR is required")
+            }
+            saveTexture(
+              target,
+              `${directory}/${capture.name}-${capture.surface}.png`,
+            )
+            snapshots.push(snapshot())
+            captureNext()
+            return false
+          })
           return false
         })
-        return false
-      })
+      }
+      if (!target.get_mapped()) {
+        target.connect_after("map", capture)
+      } else {
+        capture()
+      }
       return false
     }
 
