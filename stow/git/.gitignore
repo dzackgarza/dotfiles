@@ -1,3 +1,2 @@
-# Ignore secrets in '.env'
 .env
 node_modules
