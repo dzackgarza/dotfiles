@@ -42,7 +42,9 @@ function textByClass(root: Gtk.Widget, name: string): string | null {
 }
 
 function saveTexture(root: Gtk.Window, path: string): void {
-  const paintable = Gtk.WidgetPaintable.new(root)
+  const content = root.get_child()
+  if (content === null) throw new Error("window has no content")
+  const paintable = Gtk.WidgetPaintable.new(content)
   const snapshot = Gtk.Snapshot.new()
   paintable.snapshot(snapshot, root.get_width(), root.get_height())
   const surface = root.get_surface()
