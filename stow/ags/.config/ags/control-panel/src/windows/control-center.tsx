@@ -53,7 +53,7 @@ function joinClasses(
 
 import { PROVIDER_ICONS } from "../lib/provider-icons"
 
-type ProviderAvail = "ok" | "rate_limited" | "unavailable"
+type ProviderAvail = "ok" | "rate_limited" | "unavailable" | "unknown"
 
 function getProviderAvail(provider: ProviderSnapshot): ProviderAvail {
   if (provider.status === "rate_limited") return "rate_limited"
@@ -63,9 +63,7 @@ function getProviderAvail(provider: ProviderSnapshot): ProviderAvail {
       ? "ok"
       : "unavailable"
   }
-  const anyOpen =
-    provider.rows.length === 0 || provider.rows.some((r) => !r.is_exhausted)
-  return anyOpen ? "ok" : "unavailable"
+  return "unknown"
 }
 
 function providerEta(provider: ProviderSnapshot): string | null {
