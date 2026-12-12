@@ -151,6 +151,8 @@ export function ProviderIcon({
     subLabel = getProviderSubLabel(provider)
   } else if (avail === "rate_limited") {
     dotClass = "provider-dot-unknown"
+  } else if (avail === "unknown") {
+    subLabel = getProviderSubLabel(provider)
   } else {
     dotClass = "provider-dot-error"
     subLabel = eta ?? getProviderBalance(provider) ?? "?"
