@@ -105,7 +105,9 @@ app.start({
     let nextCapture = 0
 
     const loadCase = (name: string) => {
-      const collection: UsageCollection | undefined = CASES[name]
+      const collection: UsageCollection = claudeUsageFromJson(
+        JSON.stringify(CASES[name]),
+      )
       if (collection === undefined) throw new Error(`unknown case: ${name}`)
       for (const icon of icons.splice(0)) host.remove(icon)
       for (const icon of iconSets[name]) {
