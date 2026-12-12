@@ -41,7 +41,11 @@ beforeAll(() => {
     {
       encoding: "utf-8",
       timeout: 45_000,
-      env: { ...process.env, USAGE_TEST_INSTANCE: INSTANCE },
+      env: {
+        ...process.env,
+        USAGE_TEST_INSTANCE: INSTANCE,
+        AI_REVIEW_CI_ARTIFACTS_DIR: ARTIFACTS,
+      },
       stdio: ["ignore", output, output],
     },
   )
