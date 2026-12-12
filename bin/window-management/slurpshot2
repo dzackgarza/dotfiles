@@ -13,15 +13,15 @@ if [[ "$1" == "" ]]; then
 fi
 
 TMP=$(mktemp --suffix=.png) || exit 1
-trap '[[ ! -e "$TMP" ]] || trash "$TMP"' EXIT
+trap 'if [[ -e "$TMP" ]]; then trash "$TMP"; fi' EXIT
 
 case "${1:-}" in
     root)
-        grim - > $TMP
+        grim - > "$TMP"
         ;;
     window)
         G=$( swaymsg -t get_tree | jq -r '.. | (.nodes? // empty)[] | if (.focused) then select(.focused) | "\(.rect.x),\(.rect.y) \(.rect.width)x\(.rect.height)" else (.floating_nodes? // empty)[] | select(.visible) | select(.focused) | "\(.rect.x),\(.rect.y) \(.rect.width)x\(.rect.height)" end' )
-        grim -g "$G" - > $TMP
+        grim -g "$G" - > "$TMP"
         ;;
     frame)
         T=$( swaymsg -t get_tree | jq -r '.. | (.nodes? // empty)[] | if (.focused) then select(.focused) else (.floating_nodes? // empty)[] | select(.visible) | select(.focused) end' )
@@ -29,7 +29,6 @@ case "${1:-}" in
         W_HEIGHT=$( echo "$T" | jq -r '.rect.height' )
         X=$( echo "$T" | jq -r '.rect.x' )
         Y=$( echo "$T" | jq -r '.rect.y' )
-        DECO_WIDTH=$( echo "$T" | jq -r '.deco_rect.width' )
         DECO_HEIGHT=$( echo "$T" | jq -r '.deco_rect.height' )
         WIDTH=$W_WIDTH
         HEIGHT=$(( W_HEIGHT + DECO_HEIGHT ))
@@ -39,10 +38,10 @@ case "${1:-}" in
         Y=$(( Y - BORDER ))
         WIDTH=$(( WIDTH + BORDER * 2 ))
         HEIGHT=$(( HEIGHT + BORDER * 2 ))
-        grim -g "$X,$Y ${WIDTH}x${HEIGHT}" - > $TMP
+        grim -g "$X,$Y ${WIDTH}x${HEIGHT}" - > "$TMP"
         ;;
     *)
-        grim -g "$(slurp)" - > $TMP
+        grim -g "$(slurp)" - > "$TMP"
         ;;
 esac
 imv "$TMP"
@@ -52,4 +51,4 @@ F=$(
         --title="Save window dump" --save
 ) || exit 0
 
-mv $TMP "$F"
+mv "$TMP" "$F"
