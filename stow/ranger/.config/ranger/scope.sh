@@ -10,31 +10,26 @@ IMAGE_CACHE_PATH="${4}"
 PV_IMAGE_ENABLED="${5}"
 
 FILE_EXTENSION="${FILE_PATH##*.}"
-FILE_EXTENSION_LOWER="$(printf "%s" "${FILE_EXTENSION}" | tr '[:upper:]' '[:lower:]')"
-FILE_NAME="$(basename "${FILE_PATH}")"
-FILE_NAME_LOWER="$(printf "%s" "${FILE_NAME}" | tr '[:upper:]' '[:lower:]')"
+FILE_EXTENSION_LOWER="${FILE_EXTENSION,,}"
+FILE_NAME="${FILE_PATH##*/}"
+FILE_NAME_LOWER="${FILE_NAME,,}"
 
 HIGHLIGHT_SIZE_MAX=262143
-HIGHLIGHT_TABWIDTH=${HIGHLIGHT_TABWIDTH:-8}
-HIGHLIGHT_STYLE=${HIGHLIGHT_STYLE:-pablo}
-TINTY_THEME=$(tinty current 2>/dev/null | sed 's/^base16-//')
-HIGHLIGHT_THEME=${HIGHLIGHT_THEME:-"base16/${TINTY_THEME:-monokai}"}
-HIGHLIGHT_OPTIONS="--replace-tabs=${HIGHLIGHT_TABWIDTH} --style=${HIGHLIGHT_STYLE} ${HIGHLIGHT_OPTIONS:-}"
-PYGMENTIZE_STYLE=${PYGMENTIZE_STYLE:-autumn}
 OPENSCAD_IMGSIZE=${RNGR_OPENSCAD_IMGSIZE:-1000,1000}
 OPENSCAD_COLORSCHEME=${RNGR_OPENSCAD_COLORSCHEME:-Tomorrow Night}
 
 preview_code() {
-    highlight --out-format=xterm256 --syntax="$1" --style="$HIGHLIGHT_THEME" -- "$FILE_PATH" && exit 5
+    bat --color=always --theme=base16 --style=plain "$@" -- "$FILE_PATH" && exit 5
+    exit 2
 }
 
 handle_extension() {
     case "${FILE_NAME_LOWER}" in
         justfile)
-            preview_code shellscript
+            preview_code --language=bash
             ;;
         uv.lock|pdm.lock|poetry.lock)
-            preview_code toml
+            preview_code --language=toml
             ;;
     esac
 
@@ -79,40 +74,12 @@ handle_extension() {
             pandoc -s -t markdown -- "${FILE_PATH}" && exit 5
             ;;
 
-        json)
-            preview_code json
-            ;;
-
-        js|jsx|mjs|cjs|ts|tsx)
-            preview_code tsx
-            ;;
-
-        md)
-            preview_code markdown
-            ;;
-
-        yml|yaml)
-            preview_code yaml
-            ;;
-
-        py|py3|pyi|pyw|sage)
-            preview_code python
-            ;;
-
-        jl)
-            preview_code julia
+        json|js|jsx|mjs|cjs|ts|tsx|md|yml|yaml|py|py3|pyi|pyw|sage|jl|toml|sh|bash|zsh)
+            preview_code
             ;;
 
         g|gd|gi|gap)
             pygmentize -f terminal256 -O style=monokai -l gap -- "${FILE_PATH}" && exit 5
-            ;;
-
-        toml)
-            preview_code toml
-            ;;
-
-        sh|bash|zsh)
-            preview_code shellscript
             ;;
 
         ipynb)
@@ -222,8 +189,7 @@ handle_mime() {
             if [[ "$( stat --printf='%s' -- "${FILE_PATH}" )" -gt "${HIGHLIGHT_SIZE_MAX}" ]]; then
                 exit 2
             fi
-            bat --color=always --style="plain" -- "${FILE_PATH}" && exit 5
-            exit 2;;
+            preview_code;;
 
         image/vnd.djvu)
             djvutxt "${FILE_PATH}" | fmt -w "${PV_WIDTH}" && exit 5
