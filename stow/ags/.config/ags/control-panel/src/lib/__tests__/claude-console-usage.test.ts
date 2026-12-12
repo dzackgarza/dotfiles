@@ -11,7 +11,7 @@ import * as z from "zod"
 
 const INSTANCE = `claude-console-visual-${process.pid}`
 const LOG = `${process.env.AI_REVIEW_CI_ARTIFACTS_DIR ?? "/tmp/opencode"}/ags-claude-console-${process.pid}.log`
-const ARTIFACTS = `/home/dzack/gitclones/usage-limits/.specify/workflows/runs/8ce4ea90/ags-claude-console-artifacts-${process.pid}`
+const ARTIFACTS = `/home/dzack/gitclones/usage-limits/.specify/workflows/runs/ad1df8a7/ags-claude-console-artifacts-${process.pid}`
 
 const snapshotSchema = z.object({
   case: z.string(),
