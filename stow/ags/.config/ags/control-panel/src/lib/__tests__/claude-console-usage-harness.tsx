@@ -35,6 +35,11 @@ function labels(root: Gtk.Widget): Gtk.Label[] {
   ])
 }
 
+function textByClass(root: Gtk.Widget, name: string): string | null {
+  const widget = widgetsByClass(root, name)[0]
+  return widget instanceof Gtk.Label ? widget.label : null
+}
+
 let selectCase = (_name: string): void => {
   throw new Error("case selection is not ready")
 }
