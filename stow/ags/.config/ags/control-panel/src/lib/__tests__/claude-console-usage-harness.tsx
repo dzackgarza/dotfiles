@@ -150,7 +150,10 @@ app.start({
     afterFrame = (callback) => {
       const target = currentSurface === "icon" ? hostWindow : popover
       target.add_tick_callback(() => {
-        callback()
+        target.add_tick_callback(() => {
+          callback()
+          return false
+        })
         return false
       })
     }
