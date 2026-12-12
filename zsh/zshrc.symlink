@@ -1,3 +1,4 @@
+zmodload zsh/zle
 setopt auto_cd auto_pushd pushd_ignore_dups pushd_minus notify
 setopt aliases nobanghist interactive_comments extended_glob no_beep no_flow_control
 
