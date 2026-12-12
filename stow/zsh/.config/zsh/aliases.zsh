@@ -7,7 +7,7 @@ alias ll='exa -lgh --icons --color=always --sort=type'
 alias la='exa -lgha --icons --color=always --sort=type'
 alias tr='exa --tree --level 3 --icons'
 
-alias agti"ag --noaffinity"
+alias agti='ag --noaffinity'
 alias re='rg --smart-case --no-heading --color=auto -C 2'
 
 alias yay='yay --noconfirm'
@@ -18,3 +18,8 @@ alias qutebrowser="qutebrowser --restore mysession"
 alias commits="git log --oneline | rofi -dmenu -l 20 | cut -d' ' -f1 | xargs -r git checkout"
 
 alias paru="paru --color always"
+
+alias latexmk='latexmk -gg -pdf'
+alias ls='ls --color=always -l'
+alias empty-trash='trash-empty'
+alias tmux-resurrect='tmr'
