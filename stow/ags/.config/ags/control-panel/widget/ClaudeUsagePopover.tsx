@@ -72,7 +72,9 @@ function QuotaSection({
         hexpand
         halign={Gtk.Align.FILL}
       />
-      <label class="popover-resets-text" xalign={0} label={resetsIn} />
+      {resetsIn !== null && (
+        <label class="popover-resets-text" xalign={0} label={resetsIn} />
+      )}
     </box>
   )
 }
