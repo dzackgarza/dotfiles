@@ -57,7 +57,7 @@ beforeAll(() => {
       }),
     )
   }
-  const match = /^CONSOLE_USAGE=(.*)$/m.exec(result.stdout)
+  const match = /^CONSOLE_USAGE=(.*)$/m.exec(readFileSync(LOG, "utf8"))
   if (match === null)
     throw new Error("harness returned no Console usage result")
   snapshots.push(...z.array(snapshotSchema).parse(JSON.parse(match[1])))
