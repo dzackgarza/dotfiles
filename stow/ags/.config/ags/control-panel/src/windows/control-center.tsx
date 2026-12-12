@@ -123,6 +123,7 @@ const TOOLTIP_AVAILABILITY_TEXT: Record<ProviderAvail, string> = {
   ok: "Usage available",
   rate_limited: "Rate limited",
   unavailable: "Usage unavailable",
+  unknown: "Availability unknown",
 }
 
 function getProviderSubLabel(provider: ProviderSnapshot): string | null {
