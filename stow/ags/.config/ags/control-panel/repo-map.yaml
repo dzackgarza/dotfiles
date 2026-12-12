@@ -139,9 +139,6 @@ dzackgarza/ai-review-ci:
 dzackgarza/alt_string:
   checkout: None
   vault: No vault initialized
-dzackgarza/ankdown-for-math:
-  checkout: /home/dzack/gitclones/ankdown-for-math
-  vault: No vault initialized
 dzackgarza/arduino:
   checkout: None
   vault: No vault initialized
