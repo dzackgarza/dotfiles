@@ -52,6 +52,7 @@ function saveTexture(root: Gtk.Window, path: string): void {
   if (!texture.save_to_png(path)) throw new Error(`could not save ${path}`)
 }
 
+let currentSurface = "icon"
 let selectCase = (_name: string): void => {
   throw new Error("case selection is not ready")
 }
