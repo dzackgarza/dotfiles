@@ -63,7 +63,7 @@ app.start({
     else if (command.startsWith("surface-")) setSurface(command.slice(8))
     else if (command !== "snapshot")
       throw new Error(`unknown command: ${command}`)
-    response(snapshot())
+    afterFrame(() => response(snapshot()))
   },
   main() {
     const [data, setData] = createState(CASES.positive)
