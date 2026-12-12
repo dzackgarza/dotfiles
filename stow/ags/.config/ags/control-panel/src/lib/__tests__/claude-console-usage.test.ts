@@ -135,8 +135,9 @@ beforeAll(() => {
   for (const name of ["positive", "zero", "overdrawn", "mixed"]) {
     request(`case-${name}`)
     for (const surface of ["icon", "popover"]) {
-      snapshots.push(request(`surface-${surface}`))
-      capture(name, surface)
+      const snapshot = request(`surface-${surface}`)
+      snapshots.push(snapshot)
+      capture(name, surface, snapshot.processId)
     }
   }
 }, 45_000)
