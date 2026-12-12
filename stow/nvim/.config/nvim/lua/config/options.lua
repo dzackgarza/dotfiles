@@ -1,4 +1,3 @@
-vim.g.netrw_liststyle = 3
 vim.g.copilot_node_command = vim.fn.exepath("node")
 vim.g.node_host_prog = vim.fn.expand("~/.local/bin/neovim-node-host")
 
