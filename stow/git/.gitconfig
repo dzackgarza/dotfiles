@@ -13,7 +13,6 @@
     diffFilter = delta --color-only
 [delta]
 	features = ${DELTA_FEATURES:-side-by-side line-numbers decorations}
-    # plus many other options
 [merge]
     conflictstyle = diff3
 	tool = false
@@ -33,10 +32,10 @@
 [safe]
 	directory = *
 [credential "https://github.com"]
-	helper = 
+	helper =
 	helper = !/usr/bin/gh auth git-credential
 [credential "https://gist.github.com"]
-	helper = 
+	helper =
 	helper = !/usr/bin/gh auth git-credential
 [http]
 	postBuffer = 1048576000
