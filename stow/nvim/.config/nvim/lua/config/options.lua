@@ -21,13 +21,11 @@ opt.ignorecase = true
 opt.smartcase = true
 
 opt.cursorline = true
-
 opt.termguicolors = true
 opt.background = "dark"
 opt.signcolumn = "yes"
 
 opt.backspace = "indent,eol,start"
-
 opt.splitright = true
 opt.splitbelow = true
 
@@ -38,4 +36,4 @@ opt.foldlevel = 99
 opt.foldlevelstart = 99
 opt.foldenable = true
 
-opt.mouse = 'a'
+opt.mouse = "a"
