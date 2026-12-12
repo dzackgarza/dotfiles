@@ -1,4 +1,4 @@
-import { execFileSync } from "node:child_process"
+import { spawnSync } from "node:child_process"
 import { closeSync, mkdirSync, openSync, writeFileSync } from "node:fs"
 import { afterAll, beforeAll, describe, expect, it } from "vitest"
 import * as z from "zod"
@@ -6,7 +6,8 @@ import * as z from "zod"
 const INSTANCE = `claude-console-visual-${process.pid}`
 const LOG = `${process.env.AI_REVIEW_CI_ARTIFACTS_DIR ?? "/tmp/opencode"}/ags-claude-console-${process.pid}.log`
 const ARTIFACTS = `${process.env.AI_REVIEW_CI_ARTIFACTS_DIR ?? "/tmp/opencode"}/ags-claude-console-artifacts-${process.pid}`
-const snapshotSchema = z.object({const snapshotSchema = z.object({
+
+const snapshotSchema = z.object({
   case: z.string(),
   surface: z.enum(["icon", "popover"]),
   icons: z.array(
@@ -25,65 +26,38 @@ const snapshotSchema = z.object({const snapshotSchema = z.object({
 type Snapshot = z.infer<typeof snapshotSchema>
 const snapshots: Snapshot[] = []
 
-function request(command: string): Snapshot {
-  const output = execFileSync("ags", ["request", "-i", INSTANCE, command], {
-    encoding: "utf-8",
-    timeout: 25_000,
-  })
-  return snapshotSchema.parse(JSON.parse(output))
-}
-
 beforeAll(() => {
   mkdirSync(ARTIFACTS, { recursive: true })
   const output = openSync(LOG, "w")
-  application = spawn(
+  const result = spawnSync(
     "ags",
     ["run", `${import.meta.dirname}/claude-console-usage-harness.tsx`],
     {
-      stdio: ["ignore", output, output],
+      encoding: "utf-8",
+      timeout: 45_000,
       env: { ...process.env, USAGE_TEST_INSTANCE: INSTANCE },
+      stdio: ["ignore", output, output],
     },
   )
-  application.unref()
   closeSync(output)
-  execFileSync(
-    "timeout",
-    [
-      "10",
-      "bash",
-      "-c",
-      `until ags list | grep -qx ${INSTANCE}; do sleep 0.1; done`,
-    ],
-    { stdio: "inherit" },
-  )
-  execFileSync(
-    "timeout",
-    [
-      "10",
-      "bash",
-      "-c",
-      `until ags request -i ${INSTANCE} snapshot >>${LOG} 2>&1; do sleep 0.1; done`,
-    ],
-    { stdio: "inherit" },
-  )
-  started = true
-  request("surface-popover")
-  request("surface-icon")
-  for (const name of ["positive", "zero", "overdrawn", "mixed"]) {
-    request(`case-${name}`)
-    for (const surface of ["icon", "popover"] as const) {
-      snapshots.push(request(`capture-${name}-${surface}`))
-    }
+  if (result.status !== 0 || result.error) {
+    throw new Error(
+      JSON.stringify({
+        status: result.status,
+        signal: result.signal,
+        error: result.error?.message,
+        stdout: result.stdout,
+        stderr: result.stderr,
+      }),
+    )
   }
-}, 45_000)
+  const match = /^CONSOLE_USAGE=(.*)$/m.exec(result.stdout)
+  if (match === null)
+    throw new Error("harness returned no Console usage result")
+  snapshots.push(...z.array(snapshotSchema).parse(JSON.parse(match[1])))
+}, 50_000)
 
 afterAll(() => {
-  try {
-    if (started)
-      execFileSync("ags", ["quit", "-i", INSTANCE], { timeout: 5_000 })
-  } finally {
-    application?.kill("SIGTERM")
-  }
   for (const snapshot of snapshots) {
     writeFileSync(
       `${ARTIFACTS}/${snapshot.case}-${snapshot.surface}.json`,
