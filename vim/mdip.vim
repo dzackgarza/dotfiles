@@ -12,7 +12,7 @@ function! s:SafeMakeDir()
     if !exists('g:mdip_imgdir_absolute')
         if s:os == "Windows"
             let outdir = expand('%:p:h') . '\' . g:mdip_imgdir
-    else
+        else
             let outdir = expand('%:p:h') . '/' . g:mdip_imgdir
         endif
     else
@@ -21,7 +21,7 @@ function! s:SafeMakeDir()
     if !isdirectory(outdir)
         call mkdir(outdir)
     endif
-    if s:os == "Darwin"
+    if s:os == "Darwin" || s:os == "Linux"
         return outdir
     else
         return fnameescape(outdir)
@@ -176,10 +176,6 @@ function! mdip#MarkdownClipboardImage()
     endif
 endfunction
 
-
-function! mdip#SomethingElse()
-  let g:asdsad = "asdsada"
-endfunction
 
 if !exists('g:mdip_imgdir') && !exists('g:mdip_imgdir_absolute')
     let g:mdip_imgdir = 'img'
