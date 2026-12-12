@@ -103,7 +103,7 @@ app.start({
     hostWindow = new Gtk.Window({ child: host })
     hostWindow.title = "Claude Console test"
     hostWindow.add_css_class("NotificationCenter")
-    const popover: Gtk.Window = ClaudeUsagePopover({
+    popover = ClaudeUsagePopover({
       visible,
       onVisibleChange: setVisible,
       claudeUsageData: data,
