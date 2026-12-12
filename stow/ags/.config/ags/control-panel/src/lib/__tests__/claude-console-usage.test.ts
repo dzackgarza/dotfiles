@@ -93,15 +93,13 @@ describe("Claude Console balance and failure rendering", () => {
     expect(snapshotFor("positive", "icon").icons[0].tooltip).toBe(
       "Claude Console\n• Claude Console credits: $144.57 left: 28%\n• Claude Console API credit (Ultra): $144.56 of $200.00 left, expires 2026-12-19: 28%",
     )
-    expect(snapshotFor("positive", "popover").sections[0].texts).toContain(
+    expect(snapshotFor("positive", "popover").sections[0].texts).toEqual([
+      "Claude Console",
       "Claude Console credits: $144.57 left",
-    )
-    expect(snapshotFor("positive", "popover").sections[0].texts).toContain(
+      "28%",
       "Claude Console API credit (Ultra): $144.56 of $200.00 left, expires 2026-12-19",
-    )
-    expect(snapshotFor("positive", "popover").sections[0].texts).not.toContain(
-      "Resets at unknown time",
-    )
+      "28%",
+    ])
   })
 
   it("shows a zero Console balance and its reported unavailability", () => {
