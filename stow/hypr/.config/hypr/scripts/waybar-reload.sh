@@ -1,17 +1,18 @@
 #!/bin/bash
 
-
 case "$1" in
     --reload)
-        killall waybar
+        pkill -x waybar
+        sleep 0.1
         waybar &
-        sleep 0.3
-        hyprctl reload
         ;;
     --toggle)
-        killall waybar || waybar &
-        sleep 0.5
-        hyprctl reload
+        if ! pkill -x waybar; then
+            waybar &
+        fi
         ;;
+    *) exit 2 ;;
 esac
 
+sleep 0.5
+hyprctl reload
