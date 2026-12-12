@@ -6,7 +6,6 @@ import * as z from "zod"
 const INSTANCE = `claude-console-visual-${process.pid}`
 const LOG = `${process.env.AI_REVIEW_CI_ARTIFACTS_DIR ?? "/tmp/opencode"}/ags-claude-console-${process.pid}.log`
 const ARTIFACTS = `${process.env.AI_REVIEW_CI_ARTIFACTS_DIR ?? "/tmp/opencode"}/ags-claude-console-artifacts-${process.pid}`
-let application: ReturnType<typeof spawn> | undefined
 let started = false
 
 const snapshotSchema = z.object({
