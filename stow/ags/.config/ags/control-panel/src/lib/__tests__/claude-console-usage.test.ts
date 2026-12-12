@@ -120,9 +120,10 @@ describe("Claude Console balance and failure rendering", () => {
     expect(snapshotFor("overdrawn", "icon").icons[0].tooltip).toBe(
       "Claude Console\nUsage unavailable",
     )
-    expect(snapshotFor("overdrawn", "popover").sections[0].texts).toContain(
+    expect(snapshotFor("overdrawn", "popover").sections[0].texts).toEqual([
+      "Claude Console",
       "Claude Console credits: -$3.04 left",
-    )
+    ])
   })
 
   it("shows the Console error without changing another provider's usage", () => {
