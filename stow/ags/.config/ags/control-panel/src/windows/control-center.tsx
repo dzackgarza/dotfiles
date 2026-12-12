@@ -1,3 +1,4 @@
+import * as z from "zod"
 import type { Accessor } from "ags"
 import { createState, For } from "ags"
 import { Astal, Gdk, Gtk } from "ags/gtk4"
