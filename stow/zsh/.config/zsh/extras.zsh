@@ -31,11 +31,7 @@ setopt auto_cd
 setopt auto_pushd
 setopt pushd_ignore_dups
 
-zstyle ':completion:*' menu select
-zstyle ':completion:*' list-colors "${(s.:.)LS_COLORS}"
 
-zstyle ':completion:*' group-name ''
-zstyle ':completion:*:descriptions' format '%B%d%b'
 zstyle ':completion:*:warnings' format 'No matches for: %d'
 
 zstyle ':completion:*:cd:*' ignore-parents parent pwd
@@ -95,9 +91,11 @@ zstyle ':completion:*' cache-path ${XDG_CACHE_HOME:-$HOME/.cache}/zsh/completion
 if [[ -r '/usr/share/doc/pkgfile/command-not-found.zsh' ]]; then
     source '/usr/share/doc/pkgfile/command-not-found.zsh'
 fi
-    bindkey '^[[A' history-substring-search-up
-    bindkey '^[OA' history-substring-search-up
-    bindkey '^[[B' history-substring-search-down
-    bindkey '^[OB' history-substring-search-down
+
+bindkey '^[[A' history-substring-search-up
+bindkey '^[OA' history-substring-search-up
+bindkey '^[[B' history-substring-search-down
+bindkey '^[OB' history-substring-search-down
+
 [[ -f ~/.zshrc.local ]] && source ~/.zshrc.local
 [[ -f ~/.config/zsh/local.zsh ]] && source ~/.config/zsh/local.zsh
