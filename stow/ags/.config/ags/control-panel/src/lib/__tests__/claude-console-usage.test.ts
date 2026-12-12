@@ -9,26 +9,7 @@ const ARTIFACTS = `${process.env.AI_REVIEW_CI_ARTIFACTS_DIR ?? "/tmp/opencode"}/
 let application: ReturnType<typeof spawn> | undefined
 let started = false
 
-const pointSchema = z.tuple([z.number(), z.number()])
-const clientSchema = z.object({
-  title: z.string(),
-  at: pointSchema,
-  size: pointSchema,
-})
-const layerSchema = z.object({
-  x: z.number(),
-  y: z.number(),
-  w: z.number(),
-  h: z.number(),
-  pid: z.number(),
-})
-const monitorsSchema = z.record(
-  z.string(),
-  z.object({
-    levels: z.record(z.string(), z.array(layerSchema)),
-  }),
-)
-
+const snapshotSchema = z.object({
 const snapshotSchema = z.object({
   processId: z.number(),
   case: z.string(),
