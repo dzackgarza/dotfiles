@@ -93,7 +93,13 @@ app.start({
       refreshError,
       onRefresh: () => {},
     })
-    const captures = ["positive", "zero", "overdrawn", "mixed"].flatMap(
+    const captures = [
+      "positive",
+      "zero",
+      "overdrawn",
+      "mixed",
+      "empty-availability",
+    ].flatMap(
       (name) => [
         { name, surface: "icon" },
         { name, surface: "popover" },
