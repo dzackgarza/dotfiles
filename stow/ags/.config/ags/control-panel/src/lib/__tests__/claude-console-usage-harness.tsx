@@ -64,7 +64,9 @@ app.start({
   css: style,
   icons: "/home/dzack/dotfiles/stow/ags/.config/ags/control-panel/icons",
   main() {
-    const [data, setData] = createState(CASES.positive)
+    const [data, setData] = createState(
+      claudeUsageFromJson(JSON.stringify(CASES.positive)),
+    )
     const [visible, setVisible] = createState(false)
     const [loading] = createState(false)
     const [startedAt] = createState<number | null>(null)
