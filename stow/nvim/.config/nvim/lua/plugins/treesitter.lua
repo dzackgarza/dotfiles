@@ -1,5 +1,3 @@
--- nvim-treesitter `main` branch: a parser installer plus queries.
--- Highlighting, folding and indenting are Neovim's own (:h treesitter-highlight).
 local languages = {
     "bash",
     "c",
@@ -33,19 +31,18 @@ local languages = {
 return {
     "nvim-treesitter/nvim-treesitter",
     branch = "main",
-    lazy = false, -- main branch does not support lazy-loading
+    lazy = false,
     build = ":TSUpdate",
     config = function()
         require("nvim-treesitter").install(languages)
 
         vim.api.nvim_create_autocmd("FileType", {
-            group = vim.api.nvim_create_augroup("shell-ninja-treesitter", { clear = true }),
+            group = vim.api.nvim_create_augroup("TreesitterFileType", { clear = true }),
             callback = function(args)
                 local lang = vim.treesitter.language.get_lang(args.match)
                 if not (lang and vim.treesitter.language.add(lang)) then
                     return
                 end
-                -- ruby and sage keep their regex syntax alongside the parser
                 vim.treesitter.start(args.buf, lang)
                 vim.wo[0][0].foldexpr = "v:lua.vim.treesitter.foldexpr()"
                 vim.wo[0][0].foldmethod = "expr"
