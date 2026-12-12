@@ -4,31 +4,20 @@ _fzf_z_widget() {
   zle reset-prompt
 }
 
-local -A NAV_SHORTCUTS=(
-  [d]="$HOME/diss"
-  [dd]="$HOME/diss/200-dev"
-  [dp]="$HOME/diss/200-dev/projects"
-  [dm]="$HOME/diss/200-dev/projects/mcp-servers"
-  [dj]="$HOME/diss/200-dev/projects/mcp-servers/servers/jupyter-mcp"
-)
-
 _fzf_enhanced_nav() {
-  local query="$*"
+  local query="$*" exact_match part
 
-  if [[ -n "${NAV_SHORTCUTS[$query]}" ]]; then
-    echo "${NAV_SHORTCUTS[$query]}"
-    return 0
+  if [[ -n $query && -d "$HOME/$query" ]]; then
+    print -r -- "$HOME/$query"
+    return
   fi
 
-  local exact_match=$(command find ~ -type d -name "$query" -not -path '*/.*' 2>/dev/null | head -n 1)
-  if [[ -n "$exact_match" ]]; then
-    echo "$exact_match"
-    return 0
-  fi
-
-  if [[ -d "$HOME/$query" ]]; then
-    echo "$HOME/$query"
-    return 0
+  if [[ -n $query && $query != */* ]]; then
+    exact_match=$(command find "$HOME" -name '.*' -prune -o -type d -name "$query" -print -quit)
+    if [[ -n $exact_match ]]; then
+      print -r -- "$exact_match"
+      return
+    fi
   fi
 
   if [[ $query == */* ]]; then
@@ -61,9 +50,7 @@ _fzf_enhanced_nav() {
 
   local selected
 
-  export FZF_DEFAULT_OPTS="--height 40% --layout=reverse --border"
-
-  selected=$(command find ~ -type d -not -path '*/.*' 2>/dev/null | \
+  selected=$(command find "$HOME" -name '.*' -prune -o -type d -print | \
     while read -r dir; do
       local score=0
       local dirname="${dir##*/}"
@@ -100,7 +87,8 @@ _fzf_enhanced_nav() {
         fi
       fi
 
-      local depth=$(tr -dc '/' <<< "$dir" | wc -c)
+      local slashes=${dir//[^\/]}
+      local depth=${#slashes}
       score=$((score - (depth * 2)))
 
       if [[ "$lc_query" == *" "* ]]; then
@@ -122,7 +110,7 @@ _fzf_enhanced_nav() {
 
       printf "%d %s\n" "$score" "$dir"
     done | sort -nr | cut -d' ' -f2- | \
-    fzf --query="$query" --preview='ls -F {}')
+    fzf --height 40% --layout=reverse --border --query="$query" --preview='ls -F {}')
 
   if [[ -n "$selected" ]]; then
     echo "$selected"
