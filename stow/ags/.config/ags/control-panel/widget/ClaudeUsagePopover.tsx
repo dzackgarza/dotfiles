@@ -32,7 +32,7 @@ function QuotaSection({
   title: string
   icon: string
   percentage: number
-  resetsIn: string
+  resetsIn: string | null
   color?: string
 }) {
   return (
