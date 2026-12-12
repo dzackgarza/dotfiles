@@ -112,11 +112,7 @@ app.start({
         list === undefined
           ? []
           : children(list).map((section) => ({
-              title:
-                widgetsByClass(section, "popover-title")[0] instanceof Gtk.Label
-                  ? (widgetsByClass(section, "popover-title")[0] as Gtk.Label)
-                      .label
-                  : null,
+              title: textByClass(section, "popover-title"),
               texts: labels(section).map((label) => label.label),
             }))
       return JSON.stringify({
