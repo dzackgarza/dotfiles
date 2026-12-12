@@ -99,12 +99,10 @@ app.start({
       "overdrawn",
       "mixed",
       "empty-availability",
-    ].flatMap(
-      (name) => [
-        { name, surface: "icon" },
-        { name, surface: "popover" },
-      ],
-    )
+    ].flatMap((name) => [
+      { name, surface: "icon" },
+      { name, surface: "popover" },
+    ])
     const snapshots: unknown[] = []
     let currentCase = "positive"
     let currentSurface = "icon"
