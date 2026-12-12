@@ -1,7 +1,7 @@
 import { createState } from "ags"
 import app from "ags/gtk4/app"
 import GLib from "gi://GLib?version=2.0"
-import { Gtk } from "ags/gtk4"
+import { Gsk, Gtk } from "ags/gtk4"
 import type { UsageCollection } from "../../../services/claude-usage-fetcher"
 import { ClaudeUsagePopover } from "../../../widget/ClaudeUsagePopover"
 import { ProviderIcon } from "../../windows/control-center"
