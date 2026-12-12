@@ -144,7 +144,21 @@ describe("Claude Console balance and failure rendering", () => {
       snapshotFor("mixed", "icon").icons.map((icon) => icon.tooltip),
     ).toEqual([
       "Claude Console: 403 Client Error: Forbidden for url: https://platform.claude.com/api/organizations",
-      "Antigravity\n• Gemini (5h): 20% (resets in 2h)",
+      "Antigravity\n• Gemini (5h): 20% (resets in 2h)\nAvailability unknown",
     ])
+    expect(snapshotFor("mixed", "icon").icons[1].unknownAvailability).toBe(true)
+  })
+
+  it("reports unknown availability without inferring it from successful collection", () => {
+    expect(snapshotFor("empty-availability", "icon").icons).toEqual([
+      {
+        tooltip: "ChatGPT Pro\nAvailability unknown",
+        unknownAvailability: true,
+        sublabels: [],
+      },
+    ])
+    expect(
+      snapshotFor("empty-availability", "popover").sections[0].texts,
+    ).toEqual(["ChatGPT Pro"])
   })
 })
