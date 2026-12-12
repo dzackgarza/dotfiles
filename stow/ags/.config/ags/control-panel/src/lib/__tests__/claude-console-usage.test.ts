@@ -57,14 +57,27 @@ function request(command: string): Snapshot {
   return snapshotSchema.parse(JSON.parse(output))
 }
 
+function hyprctlOutput(kind: "clients" | "layers"): string {
+  const result = spawnSync("hyprctl", [kind, "-j"], { encoding: "utf-8" })
+  if (result.status !== 0 || result.error) {
+    throw new Error(
+      JSON.stringify({
+        status: result.status,
+        signal: result.signal,
+        error: result.error?.message,
+        stderr: result.stderr,
+      }),
+    )
+  }
+  return result.stdout
+}
+
 function captureGeometry(
   surface: "icon" | "popover",
   processId: number,
 ): string {
   if (surface === "popover") {
-    const output = execFileSync("hyprctl", ["layers", "-j"], {
-      encoding: "utf-8",
-    })
+    const output = hyprctlOutput("layers")
     const monitors = monitorsSchema.parse(JSON.parse(output))
     const layers = Object.values(monitors).flatMap((monitor) =>
       Object.values(monitor.levels).flat(),
