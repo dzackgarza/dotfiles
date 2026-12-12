@@ -213,9 +213,9 @@ export function ClaudeUsagePopover({
                             icon={icon}
                             percentage={row.pct_used}
                             resetsIn={
-                              row.time_until_reset
+                              row.reset_at !== null && row.time_until_reset
                                 ? `Resets ${row.time_until_reset}`
-                                : "Resets at unknown time"
+                                : null
                             }
                             color={color}
                           />
