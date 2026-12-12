@@ -1,0 +1,3 @@
+[MESSAGES CONTROL]
+disable=line-too-long,invalid-name,missing-module-docstring,missing-class-docstring,missing-function-docstring,unnecessary-lambda-assignment,protected-access,too-few-public-methods
+

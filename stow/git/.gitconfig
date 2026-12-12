@@ -1,0 +1,42 @@
+[user]
+	email = dzackgarza@gmail.com
+	name = Zack Garza
+[url "git@github.com:"]
+	insteadOf = https://github.com/
+
+[core]
+	pager = cat
+	editor = echo
+	excludesFile = /home/dzack/.config/git/ignore
+	hooksPath = /home/dzack/.config/git/hooks
+[interactive]
+    diffFilter = delta --color-only
+[delta]
+	features = ${DELTA_FEATURES:-side-by-side line-numbers decorations}
+    # plus many other options
+[merge]
+    conflictstyle = diff3
+	tool = false
+[diff]
+    colorMoved = default
+[filter "lfs"]
+	clean = git-lfs clean -- %f
+	smudge = git-lfs smudge -- %f
+	process = git-lfs filter-process
+	required = true
+[init]
+	defaultBranch = main
+[safe]
+	directory = /home/dzack/gitclones/diss
+[pull]
+	rebase = false
+[safe]
+	directory = *
+[credential "https://github.com"]
+	helper = 
+	helper = !/usr/bin/gh auth git-credential
+[credential "https://gist.github.com"]
+	helper = 
+	helper = !/usr/bin/gh auth git-credential
+[http]
+	postBuffer = 1048576000

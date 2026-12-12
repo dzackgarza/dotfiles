@@ -1,0 +1,2 @@
+[lint.rules]
+"heading/multiple-h1" = "off"
