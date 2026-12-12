@@ -9,7 +9,6 @@ export XDG_DATA_DIRS="$HOME/.local/share/:$XDG_DATA_DIRS"
 export XDG_PICTURES_DIR="$HOME/Screenshots/"
 export GP_DATA_DIR=/usr/share/pari
 export QWEN_SYSTEM_MD="$HOME/ai/opencode/agents/interactive.md"
-export DIRNAV_ROOT="$HOME" DIRNAV_MAX_DEPTH=6 DIRNAV_DEBUG=0
 export DIRENV_LOG_FORMAT=
 
 export OLLAMA_NUM_GPU=999
