@@ -14,10 +14,12 @@ zinit light zsh-users/zsh-completions
 zinit light zsh-users/zsh-syntax-highlighting
 
 zinit light junegunn/fzf
-if [[ ! -f "${ZDOTDIR:-$HOME}/.fzf.zsh" ]]; then
-    fzf --zsh > "${ZDOTDIR:-$HOME}/.fzf.zsh"
+if [[ -t 0 ]]; then
+    if [[ ! -f "${ZDOTDIR:-$HOME}/.fzf.zsh" ]]; then
+        fzf --zsh > "${ZDOTDIR:-$HOME}/.fzf.zsh"
+    fi
+    source "${ZDOTDIR:-$HOME}/.fzf.zsh"
 fi
-source "${ZDOTDIR:-$HOME}/.fzf.zsh"
 zinit ice modifiers silent
 zinit light agkozak/zsh-z
 
