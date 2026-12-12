@@ -2,13 +2,6 @@
 !stow/git/.gitignore
 git/gitconfig.symlink
 
-Xorg/xmonad/xmonad
-Xorg/xmonad/xmonad.hi
-Xorg/xmonad/xmonad.hs
-Xorg/xmonad/xmonad.o
-Xorg/xmonad/xmonad-*
-Xorg/xmonad/xmonad.errors
-
 .cabal-sandbox/
 vim/vim/bundle/*
 **/*node_modules*
@@ -28,6 +21,7 @@ out/
 
 # Logs
 *.log
+nohup.out
 
 # Extension/package artifacts
 *.vsix
