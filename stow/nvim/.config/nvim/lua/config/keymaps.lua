@@ -29,32 +29,3 @@ keymap.set("n", "<leader>tx", "<cmd>tabclose<CR>", { desc = "Close current tab" 
 keymap.set("n", "<C-n>", "<cmd>tabn<CR>", { desc = "Go to next tab" })
 keymap.set("n", "<C-p>", "<cmd>tabp<CR>", { desc = "Go to previous tab" })
 keymap.set("n", "<leader>tf", "<cmd>tabnew %<CR>", { desc = "Open current buffer in new tab" })
-
-keymap.set("n", "<Tab>", function()
-  local ok, aerial = pcall(require, "aerial")
-  if not ok then
-    return
-  end
-  if vim.bo.filetype == "aerial" then
-    vim.cmd("wincmd p")
-  elseif aerial.is_open() then
-    aerial.focus()
-  else
-    aerial.toggle({ focus = true })
-  end
-end, { desc = "Toggle focus between outline and source" })
-
-vim.api.nvim_create_autocmd("FileType", {
-  pattern = "aerial",
-  callback = function(args)
-    local buf = args.buf
-    local ok_aerial, aerial = pcall(require, "aerial")
-    if not ok_aerial then
-      return
-    end
-    keymap.set("n", "<CR>", function()
-      aerial.select()
-      aerial.close()
-    end, { buffer = buf, silent = true, desc = "Jump to symbol and close Aerial" })
-  end,
-})
