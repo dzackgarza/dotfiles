@@ -93,6 +93,9 @@ function getProviderTooltipText(provider: ProviderSnapshot): string {
   } else {
     parts.push(TOOLTIP_AVAILABILITY_TEXT[getProviderAvail(provider)])
   }
+  if (getProviderAvail(provider) === "unknown") {
+    parts.push(TOOLTIP_AVAILABILITY_TEXT.unknown)
+  }
   if (provider.saved_resets) {
     parts.push(savedResetsText(provider.saved_resets))
   }
