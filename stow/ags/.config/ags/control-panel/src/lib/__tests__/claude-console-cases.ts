@@ -108,4 +108,17 @@ export const CASES: Record<string, UsageCollection> = {
       saved_resets: null,
     },
   ]),
+  "empty-availability": collection([
+    {
+      provider: "chatgpt-pro",
+      display_name: "ChatGPT Pro",
+      status: "ok",
+      rows: [],
+      availability: [],
+      metadata: {},
+      errors: [],
+      account: null,
+      saved_resets: null,
+    },
+  ]),
 }
