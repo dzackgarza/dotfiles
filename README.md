@@ -50,8 +50,7 @@ Other sources: `dotfiles/bin/`.
     `~/.local/state/libgen-to-zotero.log`.
   - `Mod+Shift+D` -> emoji picker
   - `Mod+Shift+B` -> website launcher
-- **Rofi/dmenu scripts** in `dotfiles/bin/dmenu/` — dmenuAllPDFs, dmenuAnnotatedPDFs,
-  dmenuRecentPDFs, dmenu_locate, dmenu_Oldest_Notes, faves_term, faves_wm.
+- **Rofi scripts** in `dotfiles/bin/dmenu/` provide PDF browsing, file search and Zotero import.
 
 ## Kindle
 
@@ -233,7 +232,6 @@ Other sources: `dotfiles/bin/`.
 
 - `slurpshot` and `slurpshot2` capture screenshots with grim and slurp on Sway.
 - `mic_muted.sh` shows the microphone mute status.
-- `countdown.py` runs a countdown.
 
 ### Misc utilities (`misc_utils/`)
 
@@ -244,7 +242,6 @@ Other sources: `dotfiles/bin/`.
 - `insblank.sh` — Insert blank pages into a PDF.
 - `biblatex_check.py` — Check BibLaTeX entries for missing fields.
 - `aurtab.py` — Tab-completion cache generator for `yay`/AUR packages.
-- `palette_generator.sh` — Generate terminal color palettes.
 - `unicode_strip` — Strip non-ASCII characters from text.
 - `tewisay` — Cowsay-style speaking cow (compiled binary).
 - `256color` / `colortest` — Display terminal color charts.
