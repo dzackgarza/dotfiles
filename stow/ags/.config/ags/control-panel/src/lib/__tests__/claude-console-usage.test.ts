@@ -91,7 +91,7 @@ describe("Claude Console balance and failure rendering", () => {
       "$144.57",
     ])
     expect(snapshotFor("positive", "icon").icons[0].tooltip).toBe(
-      "Claude Console\nUsage available",
+      "Claude Console\n• Claude Console credits: $144.57 left: 28%\n• Claude Console API credit (Ultra): $144.56 of $200.00 left, expires 2026-12-19: 28%",
     )
     expect(snapshotFor("positive", "popover").sections[0].texts).toContain(
       "Claude Console credits: $144.57 left",
