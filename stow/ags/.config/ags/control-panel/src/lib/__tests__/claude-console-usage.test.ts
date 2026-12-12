@@ -36,7 +36,7 @@ function request(command: string): Snapshot {
   return snapshotSchema.parse(JSON.parse(output))
 }
 
-beforeAll(() => {beforeAll(() => {
+beforeAll(() => {
   mkdirSync(ARTIFACTS, { recursive: true })
   const output = openSync(LOG, "w")
   application = spawn(
