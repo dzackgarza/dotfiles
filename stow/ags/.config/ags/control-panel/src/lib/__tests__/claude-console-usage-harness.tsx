@@ -186,9 +186,9 @@ app.start({
         })
       }
       if (!target.get_mapped()) {
-        target.connect_after("map", capture)
+        target.connect_after("map", captureWhenMapped)
       } else {
-        capture()
+        captureWhenMapped()
       }
       return false
     }
