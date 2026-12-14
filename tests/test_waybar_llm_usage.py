@@ -312,6 +312,12 @@ class WaybarLlmUsageTest(unittest.TestCase):
         )
         self.assertTrue(payload["tooltip"].endswith("Claude Console credits: $5.00 left"))
 
+        console["rows"] = []
+        console["metadata"]["balance"] = 0
+        payload = module.render_waybar_payload("claude", data)
+        self.assertEqual(payload["text"], "<span color='#aad94c'>8</span>")
+        self.assertTrue(payload["tooltip"].endswith("Claude Console credits: $0.00 left"))
+
     def test_claude_payload_marks_failed_console_balance(self):
         module = load_module()
         data = {
