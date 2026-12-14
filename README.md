@@ -34,6 +34,12 @@ bound to a key can be closed.
 - **AGS** runs [control-panel](stow/ags/.config/ags/control-panel/app.tsx) and
   [window-ram](stow/ags/.config/ags/window-ram/app.tsx). Their logs are
   `~/.local/state/ags/control-panel.log` and `~/.local/state/ags/window-ram.log`.
+- **User logs** use the system `logrotate` executable via `user-logrotate.timer`
+  (every 15 minutes). AGS, Control Plane and OpenCode append-only logs rotate
+  daily or above 25 MiB, with five compressed rotations and a 14-day maximum age
+  for rotated logs. Enable with `systemctl --user enable --now user-logrotate.timer`.
+  Completed Goose CLI logs use the standard user tmpfiles age policy.
+  The configuration lives in the `systemd` Stow package.
 
 ### Other session configurations
 

@@ -1,0 +1,8 @@
+[Unit]
+Description=Rotate user application logs
+
+[Service]
+Type=oneshot
+StateDirectory=logrotate
+ExecStart=/usr/bin/logrotate --state %S/logrotate/status %h/.config/logrotate/user.conf
+ExecStartPost=/usr/bin/systemd-tmpfiles --user --clean %h/.config/user-tmpfiles.d/user-logs.conf
