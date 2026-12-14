@@ -135,9 +135,12 @@ def _console_balance(data: dict) -> tuple[str | None, str] | None:
     snap = consoles[0]
     if snap["status"] != "ok":
         return None, f"Claude Console: {snap['errors'][0]['message']}"
-    if snap["metadata"]["balance"] > 0:
-        return f"<span color='{GREEN}' size='smaller'>$</span>", snap["rows"][0]["identifier"]
-    return None, snap["rows"][0]["identifier"]
+    balance = snap["metadata"]["balance"]
+    tooltip = (snap["rows"][0]["identifier"] if snap["rows"]
+               else f"Claude Console credits: ${balance:.2f} left")
+    if balance > 0:
+        return f"<span color='{GREEN}' size='smaller'>$</span>", tooltip
+    return None, tooltip
 
 
 def render_waybar_payload(slug: str, data: dict) -> dict:
