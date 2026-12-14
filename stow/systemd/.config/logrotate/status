@@ -1,6 +1,0 @@
-logrotate state -- version 2
-"/home/dzack/.local/state/control-plane/logs/control-plane-projects.log" 2026-12-15-2:0:0
-"/home/dzack/.local/state/control-plane/logs/control-plane.log" 2026-12-15-2:32:26
-"/home/dzack/.local/state/ags/control-panel.log" 2026-12-15-2:32:26
-"/home/dzack/.local/state/ags/window-ram.log" 2026-12-15-2:32:26
-"/home/dzack/.local/share/opencode/log/opencode.log" 2026-12-15-2:32:26
