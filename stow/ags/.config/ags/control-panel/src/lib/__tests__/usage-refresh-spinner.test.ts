@@ -147,16 +147,17 @@ describe("usage refresh rendering and lifecycle", () => {
     expect(settled.popoverSpinner?.spinning).toBe(false)
     expect(settled.refreshSensitive).toBe(true)
 
-    const initialUpdated = settled.updatedText
-    execFileSync("sleep", ["1.5"])
-    const ticked = request("snapshot")
-    expect(ticked.updatedText).not.toBe(initialUpdated)
-
     const reopened = request("show-popover")
     expect(reopened.popoverVisible).toBe(true)
     expect(reopened.loading).toBe(true)
     execFileSync("sleep", ["1.2"])
     const duringRefresh = request("snapshot")
     expect(duringRefresh.refreshStatus).toMatch(/^Refreshing… [1-9]\d*s$/)
+
+    const afterReopen = request("await-settled")
+    const initialUpdated = afterReopen.updatedText
+    execFileSync("sleep", ["1.5"])
+    const ticked = request("snapshot")
+    expect(ticked.updatedText).not.toBe(initialUpdated)
   }, 45_000)
 })
