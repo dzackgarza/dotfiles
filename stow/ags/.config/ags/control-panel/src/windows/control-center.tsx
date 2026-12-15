@@ -63,6 +63,9 @@ function getProviderAvail(provider: ProviderSnapshot): ProviderAvail {
       ? "ok"
       : "unavailable"
   }
+  if (provider.rows.length > 0) {
+    return provider.rows.some((r) => !r.is_exhausted) ? "ok" : "unavailable"
+  }
   return "unknown"
 }
 
@@ -90,9 +93,6 @@ function getProviderTooltipText(provider: ProviderSnapshot): string {
         ? ` (resets ${row.time_until_reset})`
         : ""
       parts.push(`• ${row.identifier}: ${Math.round(row.pct_used)}%${resets}`)
-    }
-    if (avail === "unknown") {
-      parts.push(TOOLTIP_AVAILABILITY_TEXT.unknown)
     }
   } else {
     parts.push(TOOLTIP_AVAILABILITY_TEXT[avail])
