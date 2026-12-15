@@ -90,7 +90,7 @@ export function ClaudeUsagePopover({
 }: ClaudeUsagePopoverProps) {
   const { TOP, RIGHT, LEFT, BOTTOM } = Astal.WindowAnchor
   const [now, setNow] = createState(Date.now())
-  interval(1000, () => {
+  interval(500, () => {
     if (visible.peek() || loading.peek()) setNow(Date.now())
     return true
   })
