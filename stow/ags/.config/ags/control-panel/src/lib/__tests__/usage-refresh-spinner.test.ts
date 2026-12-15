@@ -33,6 +33,8 @@ type PanelSnapshot = {
   providerSpinner: SpinnerSnapshot
   popoverSpinner: SpinnerSnapshot
   refreshSensitive: boolean | null
+  updatedText: string | null
+  refreshStatus: string | null
   progressOrientations: number[]
 }
 
@@ -144,5 +146,17 @@ describe("usage refresh rendering and lifecycle", () => {
     expect(settled.popoverSpinner?.visible).toBe(false)
     expect(settled.popoverSpinner?.spinning).toBe(false)
     expect(settled.refreshSensitive).toBe(true)
-  }, 30_000)
+
+    const initialUpdated = settled.updatedText
+    execFileSync("sleep", ["1.5"])
+    const ticked = request("snapshot")
+    expect(ticked.updatedText).not.toBe(initialUpdated)
+
+    const reopened = request("show-popover")
+    expect(reopened.popoverVisible).toBe(true)
+    expect(reopened.loading).toBe(true)
+    execFileSync("sleep", ["1.2"])
+    const duringRefresh = request("snapshot")
+    expect(duringRefresh.refreshStatus).toMatch(/^Refreshing… [1-9]\d*s$/)
+  }, 45_000)
 })

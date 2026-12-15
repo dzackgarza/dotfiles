@@ -87,6 +87,12 @@ app.start({
       const refreshButton = popover
         ? (widgetsByClass(popover, "popover-refresh-btn")[0] ?? null)
         : null
+      const updatedLabel = popover
+        ? (widgetsByClass(popover, "popover-updated-text")[0] ?? null)
+        : null
+      const refreshStatusLabel = popover
+        ? (widgetsByClass(popover, "popover-refresh-status")[0] ?? null)
+        : null
       return JSON.stringify({
         command,
         ready: control.ready.peek(),
@@ -101,6 +107,11 @@ app.start({
         providerSpinner: spinnerSnapshot(providerSpinner),
         popoverSpinner: spinnerSnapshot(popoverSpinner),
         refreshSensitive: refreshButton?.sensitive ?? null,
+        updatedText: updatedLabel instanceof Gtk.Label ? updatedLabel.label : null,
+        refreshStatus:
+          refreshStatusLabel instanceof Gtk.Label
+            ? refreshStatusLabel.label
+            : null,
         progressOrientations: window
           ? widgetsByClass(window, "progress-col").map(
               (widget) => (widget as Gtk.Box).orientation,
