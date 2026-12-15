@@ -1,0 +1,15 @@
+[Unit]
+Description=Google Drive filesystem
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=notify
+ExecStartPre=/usr/bin/mkdir -p %h/mnt/gdrive
+ExecStart=/usr/bin/rclone mount gdrive: %h/mnt/gdrive --vfs-cache-mode writes
+ExecStop=/usr/bin/fusermount3 -u %h/mnt/gdrive
+Restart=on-failure
+RestartSec=15
+
+[Install]
+WantedBy=default.target
