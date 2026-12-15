@@ -158,6 +158,11 @@ describe("usage refresh rendering and lifecycle", () => {
     const initialUpdated = afterReopen.updatedText
     execFileSync("sleep", ["1.6"])
     const ticked = request("snapshot")
+    writeFileSync(
+      `${ARTIFACTS}/ticked.json`,
+      JSON.stringify({ afterReopen, ticked }, null, 2),
+    )
+    expect(ticked.popoverVisible).toBe(true)
     expect(ticked.updatedText).not.toBe(initialUpdated)
   }, 45_000)
 })
