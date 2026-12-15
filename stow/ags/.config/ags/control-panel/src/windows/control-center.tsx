@@ -373,7 +373,10 @@ export function ControlCenterWindow() {
       <AiProviderIcons
         claudeUsageData={control.claudeUsageData}
         loading={control.usageLoading}
-        onClicked={() => setClaudeUsagePopoverVisible(true)}
+        onClicked={() => {
+          setClaudeUsagePopoverVisible(true)
+          void control.refreshUsage()
+        }}
       />
       <SliderRow
         icon="xsi-audio-volume-high-symbolic"

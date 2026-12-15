@@ -1,4 +1,4 @@
-import { type Accessor, createState, For } from "ags"
+import { type Accessor, createComputed, createState, For } from "ags"
 import { Astal, Gdk, Gtk } from "ags/gtk4"
 import app from "ags/gtk4/app"
 import { interval } from "ags/time"
@@ -91,16 +91,19 @@ export function ClaudeUsagePopover({
   const { TOP, RIGHT, LEFT, BOTTOM } = Astal.WindowAnchor
   const [now, setNow] = createState(Date.now())
   interval(1000, () => {
-    if (loading.peek()) setNow(Date.now())
+    if (visible.peek() || loading.peek()) setNow(Date.now())
     return true
   })
-  const refreshStatus = loading((active) => {
-    if (!active) return ""
-    const startedAt = refreshStartedAt.peek()
+  const refreshStatus = createComputed(() => {
+    if (!loading()) return ""
+    const startedAt = refreshStartedAt()
     if (startedAt === null) return "Refreshing…"
     const elapsed = Math.max(0, Math.floor((now() - startedAt) / 1000))
     return `Refreshing… ${elapsed}s`
   })
+  const updatedAgoText = createComputed(() =>
+    formatUpdatedAgo(claudeUsageData().captured_at, new Date(now())),
+  )
 
   const backdrop = (
     <box
@@ -271,9 +274,7 @@ export function ClaudeUsagePopover({
         <label
           class="popover-updated-text"
           xalign={0}
-          label={claudeUsageData((data) =>
-            formatUpdatedAgo(data.captured_at, new Date()),
-          )}
+          label={updatedAgoText}
           hexpand
         />
         <label
@@ -345,7 +346,9 @@ export function ClaudeUsagePopover({
         catcher.add_css_class("ClaudeUsagePopover")
 
         self.connect("notify::visible", () => {
-          catcher.visible = visible.peek()
+          const isVisible = visible.peek()
+          if (isVisible) setNow(Date.now())
+          catcher.visible = isVisible
         })
         self.connect("destroy", () => catcher.destroy())
       }}
