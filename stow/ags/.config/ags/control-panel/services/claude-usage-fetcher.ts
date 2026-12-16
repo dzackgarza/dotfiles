@@ -55,7 +55,10 @@ function formatDollars(value: number): string {
 
 export function getProviderBalance(provider: ProviderSnapshot): string | null {
   if (provider.errors.length > 0) return null
-  if (provider.provider === "claude-console") {
+  if (
+    provider.provider === "claude-console" ||
+    provider.provider === "claude-duet"
+  ) {
     return formatDollars(z.number().parse(provider.metadata.balance))
   }
   if (

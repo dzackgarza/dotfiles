@@ -143,6 +143,26 @@ def _console_balance(data: dict) -> tuple[str | None, str] | None:
     return None, tooltip
 
 
+
+def _duet_summary(data: dict) -> tuple[str | None, str] | None:
+    duets = [p for p in data["providers"] if p["provider"] == "claude-duet"]
+    if not duets:
+        return None
+    snap = duets[0]
+    if snap["status"] != "ok":
+        return None, f"Claude Duet: {snap['errors'][0]['message']}"
+    rows = snap["rows"]
+    if not rows:
+        return None
+    weekly = rows[0]
+    pct = int(round(weekly["pct_used"]))
+    lines = ["Claude Duet"]
+    for r in rows:
+        lines.append(f"  {r['identifier']}: {r['pct_used']:>3}%  resets {r['time_until_reset'] or 'n/a'}")
+    badge = f"<span color='{sev(pct)}' size='smaller'>D{pct}</span>"
+    return badge, "\n".join(lines)
+
+
 def render_waybar_payload(slug: str, data: dict) -> dict:
     snapshots = _active_snapshots(slug, data["providers"])
     if not snapshots:
@@ -158,6 +178,11 @@ def render_waybar_payload(slug: str, data: dict) -> dict:
         if console[0] is not None:
             text += f"<span color='{DIM}'> </span>{console[0]}"
         tooltip += f"\n\n{console[1]}"
+    duet = _duet_summary(data) if slug == "claude" else None
+    if duet is not None:
+        if duet[0] is not None:
+            text += f"<span color='{DIM}'> </span>{duet[0]}"
+        tooltip += f"\n\n{duet[1]}"
     return {"text": text, "tooltip": tooltip, "class": cls}
 
 
@@ -219,7 +244,7 @@ def main():
         open_applicable_usage_pages(sys.argv[2])
         return
     slug = sys.argv[1]
-    providers = ["-p", slug, "-p", "claude-console"] if slug == "claude" else ["-p", slug]
+    providers = ["-p", slug, "-p", "claude-console", "-p", "claude-duet"] if slug == "claude" else ["-p", slug]
     out = subprocess.run(
         [USAGE_LIMITS, "--json", *providers],
         capture_output=True, text=True, timeout=90,

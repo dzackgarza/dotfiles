@@ -3,6 +3,7 @@ export const PROVIDER_ICONS: Record<string, string> = {
   "chatgpt-pro": "openai-symbolic",
   claude: "claude-ai-symbolic",
   "claude-console": "anthropic-symbolic",
+  "claude-duet": "claude-ai-symbolic",
   codex: "codex-symbolic",
   copilot: "copilot-symbolic",
   cursor: "cursor-symbolic",
