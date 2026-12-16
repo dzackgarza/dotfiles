@@ -108,9 +108,6 @@ def _snapshot_payload(slug: str, snap: dict) -> tuple[str, str, int]:
     if spark_rows:
         rendered_items.append(_compact_item(SPARK_ICON, YELLOW, spark_rows))
     worst = max(item[1] for item in rendered_items)
-    for model in models:
-        model_rows = [r for r in rows if r["model"] == model]
-        rendered_items.append(_compact_item("", DIM, model_rows))
     text_items = [item[0] for item in rendered_items]
 
     resets = snap.get("saved_resets")
@@ -118,6 +115,10 @@ def _snapshot_payload(slug: str, snap: dict) -> tuple[str, str, int]:
         color = GREEN if resets["applicable_now_count"] > 0 else DIM
         text_items.append(f"<span color='{color}'>{RESET_ICON}{resets['available_count']}</span>")
     text = f"<span color='{DIM}'> </span>".join(text_items)
+    for model in models:
+        model_rows = [r for r in rows if r["model"] == model]
+        model_text, _ = _compact_item("", DIM, model_rows)
+        text += f"<span color='{DIM}'> | </span>{model_text}"
 
     lines = [f"{snap['display_name']} - {snap.get('account') or '?'}"]
     for r in rows:
@@ -126,6 +127,10 @@ def _snapshot_payload(slug: str, snap: dict) -> tuple[str, str, int]:
         lines.append(f"  Saved resets: {resets['available_count']}")
     tip = "\n".join(lines)
     return text, tip, worst
+
+
+def _dollars(amount: float) -> str:
+    return f"<span color='{GREEN if amount > 0 else RED}'>${round(amount)}</span>"
 
 
 def _console_balance(data: dict) -> tuple[str | None, str] | None:
@@ -138,9 +143,7 @@ def _console_balance(data: dict) -> tuple[str | None, str] | None:
     balance = snap["metadata"]["balance"]
     tooltip = (snap["rows"][0]["identifier"] if snap["rows"]
                else f"Claude Console credits: ${balance:.2f} left")
-    if balance > 0:
-        return f"<span color='{GREEN}' size='smaller'>$</span>", tooltip
-    return None, tooltip
+    return _dollars(balance), tooltip
 
 
 
@@ -154,13 +157,10 @@ def _duet_summary(data: dict) -> tuple[str | None, str] | None:
     rows = snap["rows"]
     if not rows:
         return None
-    weekly = rows[0]
-    pct = int(round(weekly["pct_used"]))
     lines = ["Claude Duet"]
     for r in rows:
         lines.append(f"  {r['identifier']}: {r['pct_used']:>3}%  resets {r['time_until_reset'] or 'n/a'}")
-    badge = f"<span color='{sev(pct)}' size='smaller'>D{pct}</span>"
-    return badge, "\n".join(lines)
+    return _dollars(snap["metadata"]["balance"]), "\n".join(lines)
 
 
 def render_waybar_payload(slug: str, data: dict) -> dict:
@@ -176,12 +176,12 @@ def render_waybar_payload(slug: str, data: dict) -> dict:
     console = _console_balance(data) if slug == "claude" else None
     if console is not None:
         if console[0] is not None:
-            text += f"<span color='{DIM}'> </span>{console[0]}"
+            text += f"<span color='{DIM}'> | </span>{console[0]}"
         tooltip += f"\n\n{console[1]}"
     duet = _duet_summary(data) if slug == "claude" else None
     if duet is not None:
         if duet[0] is not None:
-            text += f"<span color='{DIM}'> </span>{duet[0]}"
+            text += f"<span color='{DIM}'> | </span>{duet[0]}"
         tooltip += f"\n\n{duet[1]}"
     return {"text": text, "tooltip": tooltip, "class": cls}
 
