@@ -262,7 +262,7 @@ class WaybarLlmUsageTest(unittest.TestCase):
         self.assertEqual(payload["text"], "<span color='#aad94c'>8</span>")
         self.assertTrue(payload["tooltip"].endswith("  Saved resets: 0"))
 
-    def test_claude_payload_shows_console_balance_in_tooltip_and_marks_credit(self):
+    def test_claude_payload_text_is_usage_fable_console_duet(self):
         module = load_module()
         data = {
             "providers": [
@@ -272,51 +272,54 @@ class WaybarLlmUsageTest(unittest.TestCase):
                     "status": "ok",
                     "account": "default",
                     "rows": [
-                        {"identifier": "Claude (weekly)", "pct_used": 8,
-                         "reset_at": "2026-11-11T05:00:00Z", "is_exhausted": False,
-                         "time_until_reset": "in 5d 14h", "model": None},
+                        {"identifier": "Claude (weekly)", "pct_used": 5,
+                         "reset_at": "2026-12-23T04:59:59Z", "is_exhausted": False,
+                         "time_until_reset": "in 6d 20h", "model": None},
+                        {"identifier": "Claude (Fable)", "pct_used": 6,
+                         "reset_at": "2026-12-23T04:59:59Z", "is_exhausted": False,
+                         "time_until_reset": "in 6d 20h", "model": "Fable"},
                     ],
+                    "saved_resets": {"available_count": 0, "applicable_now_count": 0, "usage_url": "https://claude.ai/settings/usage"},
                 },
                 {
                     "provider": "claude-console",
                     "display_name": "Claude Console",
                     "status": "ok",
-                    "account": "user@example.com",
+                    "account": "default",
                     "rows": [
-                        {"identifier": "Claude Console credits: -$3.04 left", "pct_used": 100,
-                         "reset_at": None, "is_exhausted": True,
+                        {"identifier": "Claude Console credits: $200.00 left", "pct_used": 0,
+                         "reset_at": None, "is_exhausted": False,
                          "time_until_reset": "", "model": None},
                     ],
-                    "metadata": {"currency": "USD", "balance": -3.04},
+                    "metadata": {"currency": "USD", "balance": 200.0},
+                },
+                {
+                    "provider": "claude-duet",
+                    "display_name": "Claude Duet",
+                    "status": "ok",
+                    "account": "default",
+                    "rows": [
+                        {"identifier": "Claude Duet (Weekly): $431.63 of $500.00 left", "pct_used": 14,
+                         "reset_at": "2026-12-23T05:00:00Z", "is_exhausted": False,
+                         "time_until_reset": "in 6d 20h", "model": None},
+                    ],
+                    "metadata": {"currency": "USD", "balance": 431.626904},
                 },
             ],
         }
 
         payload = module.render_waybar_payload("claude", data)
 
-        self.assertEqual(payload["text"], "<span color='#aad94c'>8</span>")
-        self.assertEqual(payload["class"], "")
-        self.assertTrue(payload["tooltip"].endswith("Claude Console credits: -$3.04 left"))
-
-        console = data["providers"][1]
-        console["metadata"]["balance"] = 5.0
-        console["rows"][0]["identifier"] = "Claude Console credits: $5.00 left"
-
-        payload = module.render_waybar_payload("claude", data)
-
         self.assertEqual(
             payload["text"],
-            "<span color='#aad94c'>8</span>"
-            "<span color='#3e4b59'> </span>"
-            "<span color='#aad94c' size='smaller'>$</span>",
+            "<span color='#aad94c'>5</span>"
+            "<span color='#3e4b59'> | </span>"
+            "<span color='#aad94c'>6</span>"
+            "<span color='#3e4b59'> | </span>"
+            "<span color='#aad94c'>$200</span>"
+            "<span color='#3e4b59'> | </span>"
+            "<span color='#aad94c'>$432</span>",
         )
-        self.assertTrue(payload["tooltip"].endswith("Claude Console credits: $5.00 left"))
-
-        console["rows"] = []
-        console["metadata"]["balance"] = 0
-        payload = module.render_waybar_payload("claude", data)
-        self.assertEqual(payload["text"], "<span color='#aad94c'>8</span>")
-        self.assertTrue(payload["tooltip"].endswith("Claude Console credits: $0.00 left"))
 
     def test_claude_payload_marks_failed_console_balance(self):
         module = load_module()
