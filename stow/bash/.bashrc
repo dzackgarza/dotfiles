@@ -29,3 +29,5 @@ eval "$(atuin init bash)"
 export QWEN_SYSTEM_MD=/home/dzack/ai/opencode/agents/interactive.md
 
 alias tmux-resurrect='tmr'
+# Tmux agent session resurrection aliases
+alias tmux-resurrect='tmr'
