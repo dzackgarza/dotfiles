@@ -34,7 +34,7 @@ bound to a key can be closed.
 - **AGS** runs [control-panel](stow/ags/.config/ags/control-panel/app.tsx) and
   [window-ram](stow/ags/.config/ags/window-ram/app.tsx). Their logs are
   `~/.local/state/ags/control-panel.log` and `~/.local/state/ags/window-ram.log`.
-- **Widget board** is the live background, two phone-shaped panels. The user
+- **Widget board** is the live background, three phone-shaped panels. The user
   unit `widget-board.service` runs it. Its [documentation](https://github.com/dzackgarza/coordinator/blob/main/apps/laptop-board/README.md)
   is in the coordinator repository.
 - **User logs** use the system `logrotate` executable via `user-logrotate.timer`
