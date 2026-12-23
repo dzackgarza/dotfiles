@@ -1,0 +1,14 @@
+[Unit]
+Description=Widget board on workspace 1
+Documentation=file:///home/dzack/Dropbox/repos/coordinator/apps/laptop-board/README.md
+PartOf=graphical-session.target
+After=graphical-session.target
+ConditionEnvironment=HYPRLAND_INSTANCE_SIGNATURE
+
+[Service]
+ExecStart=/usr/bin/quickshell -n -p %h/gitclones/omalauncher-omarchy-plugin/desktop.qml
+Restart=on-failure
+RestartSec=2
+
+[Install]
+WantedBy=graphical-session.target
