@@ -72,7 +72,6 @@ register_bind("F12", scratch_terminal, { description = "Toggle scratch terminal"
 -- Three-finger swipe up runs the same command as F12.
 hl.gesture({ fingers = 3, direction = "up", action = function() hl.dispatch(scratch_terminal) end })
 register_bind(mainMod .. " + F12", hl.dsp.workspace.toggle_special("btop"), { description = "Toggle btop scratchpad" })
-register_bind("F11", hl.dsp.workspace.toggle_special("chromium"), { description = "Toggle Chromium scratchpad" })
 
 -- Change Wallpaper
 register_bind(mainMod .. " + SHIFT + W", hl.dsp.exec_cmd(wallpaperSelect .. " thm1"), { description = "Select wallpaper" })

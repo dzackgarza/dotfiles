@@ -161,7 +161,6 @@ hl.workspace_rule({
 local scratchpad_commands = {
     ["special:kitty-scratch"] = "kitty --class scratch-term -e tmux new-session -A -s scratch",
     ["special:btop"] = "alacritty --title btop -e btop",
-    ["special:chromium"] = "chromium",
 }
 
 hl.on("workspace.created", function(workspace)
