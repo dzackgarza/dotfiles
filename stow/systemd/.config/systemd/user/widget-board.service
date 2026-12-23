@@ -1,9 +1,9 @@
 [Unit]
-Description=Widget board on workspace 1
+Description=Widget board behind the windows
 Documentation=file:///home/dzack/Dropbox/repos/coordinator/apps/laptop-board/README.md
 PartOf=graphical-session.target
 After=graphical-session.target
-ConditionEnvironment=HYPRLAND_INSTANCE_SIGNATURE
+ConditionEnvironment=WAYLAND_DISPLAY
 
 [Service]
 ExecStart=/usr/bin/quickshell -n -p %h/gitclones/omalauncher-omarchy-plugin/desktop.qml
