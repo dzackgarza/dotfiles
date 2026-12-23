@@ -10,8 +10,8 @@ Hyprland loads [hyprland.lua](stow/hypr/.config/hypr/hyprland.lua).
 Use [startup.lua](stow/hypr/.config/hypr/confs/startup.lua) for session programs,
 [keybinds.lua](stow/hypr/.config/hypr/confs/keybinds.lua) for shortcuts and
 [windowrules.lua](stow/hypr/.config/hypr/confs/windowrules.lua) for application placement.
-Hyprland special workspaces provide the Kitty terminal (`F12`), btop in Alacritty
-(`Mod+F12`) and Chromium (`F11`).
+Hyprland special workspaces provide the Kitty terminal (`F12`) and btop in Alacritty
+(`Mod+F12`).
 
 Check the running session before classifying a component. A Stow link shows
 where the configuration lives. A service can start on demand, and an application
