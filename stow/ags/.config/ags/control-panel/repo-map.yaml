@@ -68,7 +68,7 @@ dzackgarza/MsMOA:
   checkout: None
   vault: No vault initialized
 dzackgarza/Notes:
-  checkout: /home/dzack/notes
+  checkout: /home/dzack/gitclones/notes
   vault: No vault initialized
 dzackgarza/Project-Euler:
   checkout: None
