@@ -35,3 +35,6 @@ export ZOTERO_GLOBAL_BIB="$HOME/.pandoc/bib/references.bib"
 
 # Lean 4 Skills — cameronfreer/lean4-skills wrappers (lean4-skills-*)
 export PATH="$HOME/.local/share/lean4-skills/plugins/lean4/bin:${PATH}"
+
+# TLA+ Proof System 1.5.0 (tlapm), installed from the upstream release
+export PATH="$HOME/.local/opt/tlaps/bin:${PATH}"
