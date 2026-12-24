@@ -66,7 +66,7 @@ function rowChildren(row: Gtk.Widget | null): ChildSnapshot[] {
 app.start({
   instanceName,
   css: style,
-  icons: "/home/dzack/dotfiles/stow/ags/.config/ags/control-panel/icons",
+  icons: "/home/dzack/gitclones/dotfiles/stow/ags/.config/ags/control-panel/icons",
   requestHandler(argv, response) {
     const control = getControlCenterService()
     const window = app.get_window("claude-usage")

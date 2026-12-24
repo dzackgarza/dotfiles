@@ -24,7 +24,7 @@ if [[ ! -f "$input" ]]; then
   exit 1
 fi
 
-defaults_path="$HOME/dotfiles/pandoc_defaults.yaml"
+defaults_path="$HOME/gitclones/dotfiles/pandoc_defaults.yaml"
 
 # Determine output location
 filename="${input##*/}"

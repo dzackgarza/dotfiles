@@ -5,4 +5,4 @@ Description=Weekly disk cleanup: package caches, Rust build caches, trash
 Type=oneshot
 Nice=19
 IOSchedulingClass=idle
-ExecStart=/home/dzack/dotfiles/bin/cache-cleanup
+ExecStart=/home/dzack/gitclones/dotfiles/bin/cache-cleanup

@@ -13,8 +13,8 @@ setup_test_environment() {
   touch "$TEST_DIR/home/dzack/dissertation.pdf"
   
   # Create test files in dotfiles directory
-  mkdir -p "$TEST_DIR/home/dzack/dotfiles"
-  touch "$TEST_DIR/home/dzack/dotfiles/"{config,zsh,vim}
+  mkdir -p "$TEST_DIR/home/dzack/gitclones/dotfiles"
+  touch "$TEST_DIR/home/dzack/gitclones/dotfiles/"{config,zsh,vim}
   
   # Create a test fzf_input.txt with scores
   # Using relative paths from the test home directory
@@ -159,10 +159,10 @@ main() {
   test_filtering "$HOME" "Search for 'doc'" "" "docu" || return 1
   
   # Test 4: Filter from dotfiles directory - expect 0 results (no subdirectories in our test data)
-  test_filtering "$HOME/dotfiles" "Filter from dotfiles" 0 "" || return 1
+  test_filtering "$HOME/gitclones/dotfiles" "Filter from dotfiles" 0 "" || return 1
   
   # Test 5: Search for 'zsh' in dotfiles
-  test_filtering "$HOME/dotfiles" "Search for 'zsh'" "" "zsh" || return 1
+  test_filtering "$HOME/gitclones/dotfiles" "Search for 'zsh'" "" "zsh" || return 1
   
   # Restore HOME
   export HOME="$OLD_HOME"

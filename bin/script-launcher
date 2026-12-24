@@ -10,7 +10,7 @@ cleanup() {
 trap cleanup EXIT
 
 # Configuration
-SCRIPTS_DIR="${HOME}/dotfiles/bin/launcher"
+SCRIPTS_DIR="${HOME}/gitclones/dotfiles/bin/launcher"
 THEME="${1:-catppuccin}"  # Default to catppuccin if no theme specified
 
 # Function to extract docstring from script

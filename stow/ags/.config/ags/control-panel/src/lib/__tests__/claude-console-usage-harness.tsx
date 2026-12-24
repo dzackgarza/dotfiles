@@ -62,7 +62,7 @@ function saveTexture(root: Gtk.Window, path: string): void {
 app.start({
   instanceName,
   css: style,
-  icons: "/home/dzack/dotfiles/stow/ags/.config/ags/control-panel/icons",
+  icons: "/home/dzack/gitclones/dotfiles/stow/ags/.config/ags/control-panel/icons",
   main() {
     const [data, setData] = createState(
       claudeUsageFromJson(JSON.stringify(CASES.positive)),

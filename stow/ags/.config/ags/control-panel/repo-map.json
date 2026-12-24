@@ -248,7 +248,7 @@
     "vault": "No vault initialized"
   },
   "dzackgarza/dotfiles": {
-    "checkout": "/home/dzack/dotfiles",
+    "checkout": "/home/dzack/gitclones/dotfiles",
     "vault": "No vault initialized"
   },
   "dzackgarza/drivetimemaps": {

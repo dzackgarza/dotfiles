@@ -2,7 +2,7 @@
 # llm-rofi - Browse prompt templates using rofi menu
 # Displays first line of each template, then shows full template when selected
 
-TEMPLATES_FILE="$HOME/dotfiles/llm/prompt-templates.txt"
+TEMPLATES_FILE="$HOME/gitclones/dotfiles/llm/prompt-templates.txt"
 
 if [ ! -f "$TEMPLATES_FILE" ]; then
     echo "Error: Prompt templates file not found at $TEMPLATES_FILE"

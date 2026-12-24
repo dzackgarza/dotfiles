@@ -6,7 +6,7 @@ import unittest
 from pathlib import Path
 
 
-CONTROL_PANEL = Path("/home/dzack/dotfiles/stow/ags/.config/ags/control-panel")
+CONTROL_PANEL = Path("/home/dzack/gitclones/dotfiles/stow/ags/.config/ags/control-panel")
 
 
 class ControlPanelStyleTests(unittest.TestCase):

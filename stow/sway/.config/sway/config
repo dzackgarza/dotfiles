@@ -69,11 +69,11 @@ bindsym $mod+Shift+M exec slurp | grim -g - - > /tmp/mathpix_temp.png && mathpix
 
 # Kill focused window
 bindsym $mod+w kill
-bindsym $mod+shift+w exec /home/dzack/dotfiles/bin/wkill
+bindsym $mod+shift+w exec /home/dzack/gitclones/dotfiles/bin/wkill
 
 # Start your launcher
 bindsym $mod+d exec $menu
-bindsym $mod+a exec /home/dzack/dotfiles/bin/dmenu/dmenuAllPDFs.sh
+bindsym $mod+a exec /home/dzack/gitclones/dotfiles/bin/dmenu/dmenuAllPDFs.sh
 
 # PrintScr
 bindsym Print exec grim -g "$(slurp)" - | wl-copy
@@ -261,8 +261,8 @@ exec /usr/lib/polkit-gnome/polkit-gnome-authentication-agent-1
 unbindsym $mod+s
 
 # Hold-to-talk speech-to-text with $mod+s
-bindsym --no-repeat $mod+s         exec /home/dzack/dotfiles/bin/stt
-bindsym --no-repeat --release $mod+s exec pkill -f "/home/dzack/dotfiles/bin/stt"
+bindsym --no-repeat $mod+s         exec /home/dzack/gitclones/dotfiles/bin/stt
+bindsym --no-repeat --release $mod+s exec pkill -f "/home/dzack/gitclones/dotfiles/bin/stt"
 
 
 # Show the scratchpad if it exists, otherwise launch it
@@ -275,13 +275,13 @@ for_window [title="Scratchpad"] move to scratchpad, resize set width 1600 px hei
 # Add this to your sway config file (~/.config/sway/config)
 
 # Template injection launcher (adjust the path to your script)
-# bindsym $mod+z exec /home/dzack/dotfiles/bin/llm-query.sh
+# bindsym $mod+z exec /home/dzack/gitclones/dotfiles/bin/llm-query.sh
 
 # Add this to your sway config file (~/.config/sway/config)
 
 # Template injection launcher
-#bindsym $mod+z exec kitty --class=floating-term -o close_on_child_death=yes -e bash -c '/home/dzack/dotfiles/bin/llm-query.sh catppuccin'
-bindsym $mod+z exec kitty --class=floating-term -o allow_remote_control=yes -o close_on_child_death=yes -e bash -c '/home/dzack/dotfiles/bin/script-launcher'
+#bindsym $mod+z exec kitty --class=floating-term -o close_on_child_death=yes -e bash -c '/home/dzack/gitclones/dotfiles/bin/llm-query.sh catppuccin'
+bindsym $mod+z exec kitty --class=floating-term -o allow_remote_control=yes -o close_on_child_death=yes -e bash -c '/home/dzack/gitclones/dotfiles/bin/script-launcher'
 
 # Make the terminal float and center it
 for_window [app_id="floating-term"] floating enable, resize set 1000 600, move position center

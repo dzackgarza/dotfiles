@@ -6,7 +6,7 @@ from pathlib import Path
 import yaml
 
 
-DOTFILES = Path('/home/dzack/dotfiles')
+DOTFILES = Path('/home/dzack/gitclones/dotfiles')
 
 
 def load_module(name: str, relative: str):

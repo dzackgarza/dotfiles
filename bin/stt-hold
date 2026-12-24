@@ -1,7 +1,7 @@
 #!/bin/bash
-# Save this as: /home/dzack/dotfiles/bin/stt-hold
+# Save this as: /home/dzack/gitclones/dotfiles/bin/stt-hold
 
-STT_SCRIPT="/home/dzack/dotfiles/bin/stt"
+STT_SCRIPT="/home/dzack/gitclones/dotfiles/bin/stt"
 PID_FILE="/tmp/stt_hold.pid"
 
 # Function to start STT

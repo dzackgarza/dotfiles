@@ -29,7 +29,7 @@ of the global workflow or Frontier extension is required.
 ### D1. Stow packages are the configuration source
 
 Application configuration lives in GNU Stow packages under
-`stow/<app>/`, mirrored into `$HOME` by `stow -d ~/dotfiles/stow -t ~ <app>`;
+`stow/<app>/`, mirrored into `$HOME` by `stow -d ~/gitclones/dotfiles/stow -t ~ <app>`;
 other executables live under `bin/` [RM]. A configuration change is made in
 the package, never in the stowed target.
 

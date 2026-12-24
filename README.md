@@ -1,7 +1,7 @@
 # Component Catalog
 
 Config sources: GNU Stow packages in `dotfiles/stow/<app>/.config/<app>/`, symlinked to
-`~/.config/<app>/` by `stow -d ~/dotfiles/stow -t ~ <app>` (all: `cd ~/dotfiles/stow && stow -t ~ */`).
+`~/.config/<app>/` by `stow -d ~/gitclones/dotfiles/stow -t ~ <app>` (all: `cd ~/gitclones/dotfiles/stow && stow -t ~ */`).
 Other sources: `dotfiles/bin/`.
 
 ## Desktop session

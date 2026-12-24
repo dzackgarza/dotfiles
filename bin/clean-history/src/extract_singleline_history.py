@@ -1,7 +1,7 @@
 import re
 
-input_file = '/home/dzack/dotfiles/bin/zsh_history_testcopy'
-output_file = '/home/dzack/dotfiles/bin/zsh_history_testcopy_extracted'
+input_file = '/home/dzack/gitclones/dotfiles/bin/zsh_history_testcopy'
+output_file = '/home/dzack/gitclones/dotfiles/bin/zsh_history_testcopy_extracted'
 
 # List of trivial/noisy commands to ignore (configurable)
 NOISE = {'ls', 'pwd', 'exit', 'clear', 'history'}

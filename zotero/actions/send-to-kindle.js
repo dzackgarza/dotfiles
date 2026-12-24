@@ -13,7 +13,7 @@
 // The plugin dispatches a menu or shortcut trigger twice: once with `items` set to
 // the whole selection, then once per item with `items` empty. Only the first
 // dispatch does work here, so each selected PDF is sent once.
-const KINDLE_SEND = "/home/dzack/dotfiles/bin/kindle-send";
+const KINDLE_SEND = "/home/dzack/gitclones/dotfiles/bin/kindle-send";
 
 if (!items || !items.length) {
   return;

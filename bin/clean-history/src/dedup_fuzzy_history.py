@@ -1,8 +1,8 @@
 import re
 from rapidfuzz import fuzz
 
-input_file = '/home/dzack/dotfiles/bin/zsh_history_testcopy_extracted'
-output_file = '/home/dzack/dotfiles/bin/zsh_history_testcopy_deduped'
+input_file = '/home/dzack/gitclones/dotfiles/bin/zsh_history_testcopy_extracted'
+output_file = '/home/dzack/gitclones/dotfiles/bin/zsh_history_testcopy_deduped'
 SIMILARITY_THRESHOLD = 90
 
 entries = []

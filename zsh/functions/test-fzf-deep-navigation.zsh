@@ -13,7 +13,7 @@ create_test_file() {
 989	/home/dzack
 983	/home/dzack/notes
 981	/home/dzack/Dropbox
-980	/home/dzack/dotfiles
+980	/home/dzack/gitclones/dotfiles
 975	/home/dzack/Downloads
 970	/home/dzack/Documents
 965	/home/dzack/Pictures
@@ -41,10 +41,10 @@ test_cd_subdir() {
   echo "----------------------"
   
   # Mock the fzf command
-  alias fzf="mock_fzf '/home/dzack/dotfiles'"
+  alias fzf="mock_fzf '/home/dzack/gitclones/dotfiles'"
   
   # Test the function
-  echo "Expected selection: /home/dzack/dotfiles"
+  echo "Expected selection: /home/dzack/gitclones/dotfiles"
   _fzf_cd_subdir
   
   # Verify the current directory changed

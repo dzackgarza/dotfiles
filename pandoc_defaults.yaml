@@ -5,8 +5,8 @@ toc: true
 number-sections: true
 output-file: default.pdf
 filters:
-  - /home/dzack/dotfiles/include-files.lua
-  - /home/dzack/dotfiles/insert-section-id.lua
+  - /home/dzack/gitclones/dotfiles/include-files.lua
+  - /home/dzack/gitclones/dotfiles/insert-section-id.lua
 
 variables:
   fontsize: 11pt

@@ -19,7 +19,7 @@ export EDITOR="echo"
 export VISUAL="echo"
 alias git-pull-fast="git pull --no-edit --strategy-option=theirs"
 alias git-merge-fast="git merge --no-edit --strategy-option=theirs"
-export PATH="$HOME/dotfiles/bin/llm-scripts:$PATH"
+export PATH="$HOME/gitclones/dotfiles/bin/llm-scripts:$PATH"
 
 source "$HOME/.shinit"
 

@@ -1,6 +1,6 @@
 path=(~/.local/bin $path)
 source ~/.pathrc
-source ~/dotfiles/zsh/nvm-env.zsh
+source ~/gitclones/dotfiles/zsh/nvm-env.zsh
 
 if [[ -z "$WAYLAND_DISPLAY" && "${XDG_VTNR:-}" == "1" ]] && command -v Hyprland >/dev/null; then
     exec start-hyprland

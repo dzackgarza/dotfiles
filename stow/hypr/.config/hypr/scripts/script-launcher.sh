@@ -35,6 +35,6 @@ case "$choice" in
         $HOME/.config/hypr/scripts/theme_select.sh
         ;;
     "Open All PDFs Menu")
-        $HOME/dotfiles/bin/dmenu/dmenuAllPDFs.sh
+        $HOME/gitclones/dotfiles/bin/dmenu/dmenuAllPDFs.sh
         ;;
 esac

@@ -54,4 +54,4 @@ echo "✅ Widget binding explained"
 
 echo "\n🎉 All tests completed successfully!"
 echo "To use this in your shell, add this to your .zshrc:"
-echo "source ~/dotfiles/zsh/functions/fzf-z-jump.zsh"
+echo "source ~/gitclones/dotfiles/zsh/functions/fzf-z-jump.zsh"
