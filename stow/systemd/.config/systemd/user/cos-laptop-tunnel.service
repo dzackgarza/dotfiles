@@ -1,0 +1,8 @@
+[Unit]
+Description=Cloudflare tunnel for Chat On Steroids on the laptop
+[Service]
+ExecStart=/usr/bin/cloudflared tunnel --config /home/dzack/.cloudflared/cos-laptop.yml run
+Restart=always
+RestartSec=5
+[Install]
+WantedBy=default.target
