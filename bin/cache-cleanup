@@ -21,8 +21,7 @@ for m in \
 	/home/dzack/gitclones/math-pdf-reader/Cargo.toml \
 	/home/dzack/gitclones/math-pdf-reader/desktop/src-tauri/Cargo.toml \
 	/home/dzack/gitclones/visual-tikz-editor/src-tauri/Cargo.toml \
-	/home/dzack/gitclones/agent-memory/Cargo.toml \
-	/home/dzack/gitclones/paru/src/paru-2.1.0/Cargo.toml; do
+	/home/dzack/gitclones/agent-memory/Cargo.toml; do
 	run cargo clean --manifest-path "$m"
 done
 run trash-empty -f

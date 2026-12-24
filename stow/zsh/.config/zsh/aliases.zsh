@@ -13,7 +13,6 @@ alias re='rg --smart-case --no-heading --color=auto -C 2'
 alias diff='diff --color=auto'
 
 alias yay='yay --noconfirm'
-alias paru='paru --color always'
 alias ping='grc ping'
 alias qutebrowser='qutebrowser --restore mysession'
 alias latexmk='latexmk -gg -pdf'
