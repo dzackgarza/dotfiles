@@ -6,8 +6,8 @@ source ~/.atuin/bin/env
 path=(
     ~/.npm-global/bin ~/.claude/bin ~/.opencode/bin
     ~/.sage/local/bin "$PAPERSPACE_INSTALL/bin" "$PNPM_HOME" "$CARGO_HOME/bin"
-    ~/.cabal/bin ~/bin ~/.jenv/bin ~/anaconda3/bin ~/anaconda/bin
-    "${DOTFILES_ROOT:-$HOME/dotfiles}/bin" ~/go/bin ~/dotfiles/bin/llm-scripts ~/perl5/bin
+    ~/.cabal/bin ~/.jenv/bin ~/anaconda3/bin ~/anaconda/bin
+    "${DOTFILES_ROOT:-$HOME/dotfiles}/bin" ~/dotfiles/bin/llm-scripts
     $path ~/.lmstudio/bin
 )
 

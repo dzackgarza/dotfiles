@@ -17,7 +17,7 @@
 # ---------------------------------------------------------------------------
 
 # TeX search paths (includes Pandoc custom resources and figures). Figures live
-# under ~/.pandoc/figures (rendered/, tikz/, tikzcd/); ~/figures is empty.
+# under ~/.pandoc/figures (rendered/, tikz/, tikzcd/).
 export TEXINPUTS=".:$HOME/.pandoc/figures//:$HOME/.pandoc/templates//:$HOME/.pandoc/styles//:$HOME/.pandoc/styles/macros//:$HOME/.pandoc/lib//:$HOME/.pandoc/preambles//:$HOME/.pandoc/config//:"
 
 # Pandoc resource search path for images/figures. Unlike TEXINPUTS, pandoc's
