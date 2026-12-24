@@ -273,5 +273,3 @@ to toggle Do Not Disturb. Query the current setting with `swaync-client -D`.
 - `update-max-upload` — Update max upload size for Waybar display.
 - `watch-changes` — Watch directory for changes and run a command.
 - `wkill` — Select a Sway window with slurp and close it with swaymsg.
-- `xpand-paper` — Expand/compile a paper from Markdown sources.
-- `xpandlatex` / `xpandlatex-new` — Expand LaTeX macros/includes into single file.
