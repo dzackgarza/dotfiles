@@ -138,6 +138,10 @@ for i = 1, 10 do
     register_bind(mainMod .. " + SHIFT + " .. key, hs.dsp.window.move({ workspace = i, follow = true }), { description = "Move window to workspace " .. i })
 end
 
+-- Mouse: hold SUPER and drag with left button to move, right button to resize
+register_bind(mainMod .. " + mouse:272", hl.dsp.window.drag(), { mouse = true, description = "Drag window with mouse" })
+register_bind(mainMod .. " + mouse:273", hl.dsp.window.resize(), { mouse = true, description = "Resize window with mouse" })
+
 -- Resize submap (similar to i3 resize mode)
 register_bind(mainMod .. " + R", hl.dsp.submap("resize"), { description = "Enter layout resize mode" })
 hl.define_submap("resize", function()
