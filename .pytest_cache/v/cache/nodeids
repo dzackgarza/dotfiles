@@ -1,0 +1,3 @@
+[
+  "tests/test_starship_mount.py::MountedPrompt::test_git_stays_local"
+]
