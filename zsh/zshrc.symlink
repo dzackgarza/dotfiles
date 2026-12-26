@@ -16,6 +16,17 @@ source ~/.config/zsh/aliases.zsh
 
 eval "$(zoxide init zsh)"
 eval "$(starship init zsh)"
+typeset -g starship_local_prompt=$PROMPT
+function starship_mount_prompt() {
+    if [[ $(findmnt -nro TARGET -T .) == / ]]; then
+        PROMPT=$starship_local_prompt
+    else
+        PROMPT=${starship_local_prompt/ prompt / prompt --profile mounted }
+    fi
+}
+autoload -Uz add-zsh-hook
+add-zsh-hook chpwd starship_mount_prompt
+starship_mount_prompt
 eval "$(direnv hook zsh)"
 # Tmux agent session resurrection aliases
 alias tmux-resurrect='tmr'

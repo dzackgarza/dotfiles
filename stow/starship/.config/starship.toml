@@ -24,6 +24,13 @@ $character"""
 # Disable right_format since we're using $fill for alignment
 right_format = ""
 
+[profiles]
+mounted = """
+[┌─](bold 665c54)\
+$username$hostname$directory$python$nodejs$rust$docker_context\
+$fill$cmd_duration$jobs$time[─┐](bold 665c54)\
+$line_break[└─](bold 665c54)$character"""
+
 # Fill space between left and right sections
 [fill]
 symbol = " "
