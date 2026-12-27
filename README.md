@@ -17,11 +17,6 @@ Check the running session before classifying a component. A Stow link shows
 where the configuration lives. A service can start on demand, and an application
 bound to a key can be closed.
 
-The [desktop portal](stow/systemd/.config/systemd/user/xdg-desktop-portal.service.d/display.conf)
-starts on demand once the user service manager has `WAYLAND_DISPLAY` or `DISPLAY`.
-If it starts earlier, selecting a player in **Open With** can launch a process
-without a window. The player inherits the portal's display settings.
-
 | Question | Live check |
 | --- | --- |
 | Which clients and bindings does Hyprland see? | `hyprctl clients`, `hyprctl binds` |
@@ -29,6 +24,42 @@ without a window. The player inherits the portal's display settings.
 | Which unit starts a service? | `systemctl --user status UNIT` for user units, `systemctl status UNIT` for system units |
 | Which bar layout and stylesheet are selected? | `readlink -f ~/.config/waybar/{config,style.css}` |
 | Which AGS instances are running? | `ags list` |
+
+### Open With starts a player without a window
+
+If VLC or mpv works from a desktop terminal but has no window after **Open With**,
+check the display that the player inherits from the portal. The chooser can
+still appear because its GTK helper runs in a separate process.
+
+```sh
+unit=xdg-desktop-portal.service
+systemctl --user show "$unit" -p MainPID -p DropInPaths -p ConditionResult
+printf '%s\n' 'User service manager'
+systemctl --user show-environment | grep -E '^(WAYLAND_DISPLAY|DISPLAY|XDG_CURRENT_DESKTOP)='
+pid=$(systemctl --user show "$unit" -p MainPID --value)
+if [ "$pid" -gt 0 ]; then
+    printf '%s\n' 'Running portal'
+    tr '\0' '\n' < "/proc/$pid/environ" | grep -E '^(WAYLAND_DISPLAY|DISPLAY|XDG_CURRENT_DESKTOP)='
+fi
+```
+
+On Hyprland, [startup.lua](stow/hypr/.config/hypr/confs/startup.lua) exports the
+display to D-Bus and systemd. An earlier portal keeps its old environment.
+In the affected session, the GTK helper logged `cannot open display` and
+recovered after login. The main portal still lacked both display variables.
+The [startup conditions](stow/systemd/.config/systemd/user/xdg-desktop-portal.service.d/display.conf)
+allow activation with either Wayland or X11. The [regression test](tests/test_desktop_portal.py)
+covers each display alone, both together and neither.
+
+If the manager lacks a display, check the graphical session export first.
+If `MainPID` is zero, reopen the chooser after that export and check again.
+If only the portal lacks a display, check `systemctl --user status "$unit"`
+for running children and `busctl --user tree org.freedesktop.portal.Desktop`
+for active sessions. Once those clients are idle, run
+`systemctl --user restart "$unit"`. Reopen the same file through the original
+chooser. Check for a visible player in `hyprctl clients` and active speaker
+outputs in `wpctl status` during playback. Both players worked with the existing
+file associations after a portal restart.
 
 ### Bar and widgets
 
