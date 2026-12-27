@@ -1,14 +1,15 @@
 [Unit]
 Description=Widget board behind the windows
-Documentation=file:///home/dzack/Dropbox/repos/coordinator/apps/laptop-board/README.md
+Documentation=file:///home/dzack/coordinator/apps/laptop-board/README.md
 PartOf=graphical-session.target
-After=graphical-session.target
+Wants=coordinator-rack.service
+After=graphical-session.target coordinator-rack.service
 ConditionEnvironment=WAYLAND_DISPLAY
 
 [Service]
-ExecStart=/usr/bin/quickshell -n -p %h/gitclones/omalauncher-omarchy-plugin/desktop.qml
+ExecStart=/usr/bin/python3 -u %h/coordinator/apps/laptop-board/board.py
 Restart=on-failure
-RestartSec=2
+RestartSec=10
 
 [Install]
 WantedBy=graphical-session.target
