@@ -17,6 +17,11 @@ Check the running session before classifying a component. A Stow link shows
 where the configuration lives. A service can start on demand, and an application
 bound to a key can be closed.
 
+The [desktop portal](stow/systemd/.config/systemd/user/xdg-desktop-portal.service.d/display.conf)
+starts on demand once the user service manager has `WAYLAND_DISPLAY` or `DISPLAY`.
+If it starts earlier, selecting a player in **Open With** can launch a process
+without a window. The player inherits the portal's display settings.
+
 | Question | Live check |
 | --- | --- |
 | Which clients and bindings does Hyprland see? | `hyprctl clients`, `hyprctl binds` |
