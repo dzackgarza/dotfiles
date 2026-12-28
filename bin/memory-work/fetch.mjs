@@ -150,13 +150,20 @@ try{
  for(const archived of [false,true])for await(const t of pagesOf('thread/list',{archived})){
  if(!t.ephemeral&&t.source?.custom==='codex-cloud-agent')threads.set(t.id,t)
  }
- console.log('listed',threads.size);
+ const stats = {listed:threads.size, fetched:0, cached:0, empty:0, failed:0};
  const queue=[...threads.values()];
  async function worker(){
  while(queue.length){
  const t=queue.shift();
- try{await capture(t)}catch(e){console.error('capture failed',t.id,e.message.slice(0,80));process.exitCode=1}
+ try {
+   stats[await capture(t)]++;
+ } catch(e) {
+   console.error('capture failed',t.id,e.message.slice(0,80));
+   stats.failed++;
+   process.exitCode=1;
  }
  }
- await Promise.all([worker(),worker(),worker()])
+ }
+ await Promise.all([worker(),worker(),worker()]);
+ console.log('Work coverage', JSON.stringify(stats));
 }finally{socket.close()}
