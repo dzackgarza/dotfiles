@@ -541,7 +541,45 @@ Item {
         implicitWidth: visualiser.width
         implicitHeight: visualiser.height
 
+        Column {
+            visible: Players.phone
+            anchors.fill: parent
+            anchors.margins: Appearance.padding.large
+            spacing: Appearance.spacing.normal
+
+            StyledText {
+                text: qsTr("Recent phone plays")
+                color: Colours.palette.m3primary
+                font.pointSize: Appearance.font.size.normal
+            }
+
+            ListView {
+                width: parent.width
+                height: parent.height - y
+                clip: true
+                spacing: Appearance.spacing.small
+                model: Players.phone ? PhoneMedia.recent : []
+                delegate: Column {
+                    required property var modelData
+                    width: ListView.view.width
+                    StyledText {
+                        width: parent.width
+                        elide: Text.ElideRight
+                        text: parent.modelData.title
+                        font.pointSize: Appearance.font.size.small
+                    }
+                    StyledText {
+                        width: parent.width
+                        elide: Text.ElideRight
+                        text: PhoneMedia.stamp(parent.modelData.ts) + "  ·  " + (parent.modelData.artist || "")
+                        color: Colours.palette.m3onSurfaceVariant
+                    }
+                }
+            }
+        }
+
         AnimatedImage {
+            visible: !Players.phone
             anchors.centerIn: parent
 
             width: visualiser.width * 0.75

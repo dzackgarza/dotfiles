@@ -75,13 +75,17 @@ file associations after a portal restart.
 - **Media** shows laptop players and a read-only Phone source. Click the
   phone icon on the rail or choose Phone in the Media player selector.
   [PhoneMedia](stow/quickshell/.config/quickshell/services/PhoneMedia.qml)
-  reads the Pixel's `android.media` updates through Coordinator's Pip feed.
-  It ignores cached playback flags when the phone widget disconnects. The
-  [reader](stow/quickshell/.config/quickshell/scripts/phone_media.py)
-  checks the latest YouTube Music event through the Oma SSH tunnel on startup
-  and while viewing the dashboard without a live feed. “Last played” shows
-  the observation time, not a claim that playback is continuing. An active
-  laptop player takes priority unless you select a source manually.
+  follows the Pixel's YouTube Music events and sessions in `live_plays.db`.
+  The [reader](stow/quickshell/.config/quickshell/scripts/phone_media.py)
+  watches the phone and rack replica through Coordinator's SSH tunnels.
+  It also reads Android plays from the hourly `ytmusic.db` history on rack.
+  The readers stay active when the dashboard closes. They check file changes
+  every two seconds and reconnect after a tunnel failure.
+  Recent phone plays shows session starts. Last played gives the latest
+  playback observation. Between events the progress estimate uses the
+  recorded position, speed and duration. A history entry alone never starts
+  the playing indicator. A playing laptop source has priority unless you
+  choose another player manually.
 - **Controls** opens from the rail's sliders icon. It includes Wi-Fi, Bluetooth,
   power, screen and keyboard brightness, volume, microphone, lid handling,
   notifications and package status. The disk arrows open `iostat` on left-click
