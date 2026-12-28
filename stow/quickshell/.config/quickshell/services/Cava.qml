@@ -11,8 +11,8 @@ Singleton {
     property int refCount
 
     Process {
-        running: true
-        command: ["sh", "-c", `printf '[general]\nframerate=60\nbars=${Config.dashboard.visualiserBars}\n[output]\nchannels=mono\nmethod=raw\nraw_target=/dev/stdout\ndata_format=ascii\nascii_max_range=100' | cava -p /dev/stdin`]
+        running: root.refCount > 0 && (Players.active?.isPlaying ?? false)
+        command: ["sh", "-c", `printf '[general]\nframerate=60\nbars=${Config.dashboard.visualiserBars}\n[output]\nchannels=mono\nmethod=raw\nraw_target=/dev/stdout\ndata_format=ascii\nascii_max_range=100' | "$HOME/.local/share/quickshell-port/usr/bin/cava" -p /dev/stdin`]
         stdout: SplitParser {
             onRead: data => {
                 if (root.refCount)

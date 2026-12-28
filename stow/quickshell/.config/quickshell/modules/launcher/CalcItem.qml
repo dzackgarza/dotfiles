@@ -12,8 +12,11 @@ Item {
     required property var list
     readonly property string math: list.search.text.slice(`${Config.launcher.actionPrefix}calc `.length)
 
+    readonly property string prefix: Quickshell.env("HOME") + "/.local/share/quickshell-port/usr"
+    readonly property string executable: prefix + "/bin/qalc"
+
     function onClicked(): void {
-        Quickshell.execDetached(["sh", "-c", `qalc -t -m 100 '${root.math}' | wl-copy`]);
+        Quickshell.clipboardText = binding.value ?? "";
         root.list.visibilities.launcher = false;
     }
 
@@ -24,7 +27,7 @@ Item {
 
     onMathChanged: {
         if (math) {
-            qalcProc.command = ["qalc", "-m", "100", math];
+            qalcProc.command = [root.executable, "-t", "-m", "100", math];
             qalcProc.running = true;
         }
     }
@@ -47,6 +50,7 @@ Item {
 
     Process {
         id: qalcProc
+        environment: ({ LD_LIBRARY_PATH: root.prefix + "/lib", QALCULATE_DEFINITIONS_DIR: root.prefix + "/share/qalculate" })
 
         stdout: StdioCollector {
             onStreamFinished: binding.value = text.trim()
@@ -111,7 +115,8 @@ Item {
                 color: Colours.palette.m3onTertiary
 
                 function onClicked(): void {
-                    Quickshell.execDetached(["app2unit", "--", "foot", "fish", "-C", `exec qalc -i '${root.math}'`]);
+                    Quickshell.execDetached(["kitty", "-e", "env", "LD_LIBRARY_PATH=" + root.prefix + "/lib",
+                        "QALCULATE_DEFINITIONS_DIR=" + root.prefix + "/share/qalculate", root.executable, "-i", root.math]);
                     root.list.visibilities.launcher = false;
                 }
             }

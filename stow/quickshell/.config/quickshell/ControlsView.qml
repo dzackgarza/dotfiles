@@ -2,7 +2,7 @@ import QtQuick
 import QtQuick.Layouts
 import Quickshell
 import Quickshell.Bluetooth as BlueZ
-import Quickshell.Networking
+import Quickshell.Networking as NM
 import Quickshell.Services.UPower
 import "root:/services"
 import "root:/widgets"
@@ -63,9 +63,9 @@ ColumnLayout {
             Tile {
                 glyph: selected ? "wifi" : "wifi_off"
                 title: "Wi-Fi"
-                selected: Networking.wifiEnabled
+                selected: NM.Networking.wifiEnabled
                 detail: selected ? Network.active?.ssid || "Disconnected" : "Off"
-                onTapped: Networking.wifiEnabled = !Networking.wifiEnabled
+                onTapped: NM.Networking.wifiEnabled = !NM.Networking.wifiEnabled
             }
             Tile {
                 glyph: selected ? "bluetooth" : "bluetooth_disabled"
