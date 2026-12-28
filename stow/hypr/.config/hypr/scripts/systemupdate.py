@@ -15,7 +15,7 @@ def state_path():
     state_home = Path(
         os.environ.get("XDG_STATE_HOME", str(Path.home() / ".local" / "state"))
     )
-    return state_home / "ags" / "package-updates.json"
+    return state_home / "quickshell" / "package-updates.json"
 
 
 def read_state():
