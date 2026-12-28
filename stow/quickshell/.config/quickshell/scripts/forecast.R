@@ -3,21 +3,16 @@
 suppressPackageStartupMessages({
   library(forecast)
   library(jsonlite)
-  library(readr)
   library(dplyr)
   library(tidyr)
   library(lubridate)
 })
 
 args <- commandArgs(trailingOnly = TRUE)
-input_path <- args[[1]]
-output_path <- args[[2]]
-range_seconds <- as.numeric(args[[3]])
-
-history <- read_csv(input_path, show_col_types = FALSE) |>
-  mutate(timestamp = as.POSIXct(timestamp, origin = "1970-01-01", tz = Sys.timezone())) |>
-  arrange(timestamp)
-
+range_seconds <- as.numeric(args[[1]])
+samples <- fromJSON(args[[2]])
+history <- tibble(timestamp = as.POSIXct(samples[,1], origin = "1970-01-01", tz = Sys.timezone()),
+                  percentage = samples[,2]) |> arrange(timestamp)
 if (nrow(history) < 2) {
   stop("UPower returned too little history for analysis")
 }
@@ -83,6 +78,6 @@ series <- function(frame, cols) {
   frame$timestamp <- as.numeric(frame$timestamp)
   unname(as.matrix(frame[, c("timestamp", cols)]))
 }
-write_json(list(smooth=series(smooth_grid, "percentage"),
+cat(toJSON(list(smooth=series(smooth_grid, "percentage"),
                 forecast=series(forecast_points, c("percentage", "lower", "upper"))),
-           output_path, digits=4, na="null")
+           digits=4, na="null"))
