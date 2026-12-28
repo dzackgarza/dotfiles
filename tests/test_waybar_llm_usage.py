@@ -321,6 +321,26 @@ class WaybarLlmUsageTest(unittest.TestCase):
             "<span color='#aad94c'>$432</span>",
         )
 
+    def test_claude_rate_limit_keeps_duet_and_explains_failures(self):
+        module = load_module()
+        data = {"providers": [
+            {"provider": "claude", "status": "rate_limited", "rows": [],
+             "errors": [{"type": "httperror", "message": "429 Too Many Requests"}]},
+            {"provider": "claude-console", "status": "error", "rows": [],
+             "errors": [{"type": "httperror", "message": "403 Forbidden"}]},
+            {"provider": "claude-duet", "status": "ok", "metadata": {"balance": 0},
+             "rows": [{"identifier": "Claude Duet (Weekly)", "pct_used": 100,
+                       "time_until_reset": "in 1d"}]},
+        ]}
+
+        payload = module.render_waybar_payload("claude", data)
+
+        self.assertEqual(re.sub("<[^>]+>", "", payload["text"]), "429 | $0")
+        self.assertEqual(payload["class"], "critical")
+        self.assertIn("429 Too Many Requests", payload["tooltip"])
+        self.assertIn("403 Forbidden", payload["tooltip"])
+        self.assertIn("Claude Duet (Weekly)", payload["tooltip"])
+
     def test_claude_payload_marks_failed_console_balance(self):
         module = load_module()
         data = {
