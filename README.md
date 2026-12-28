@@ -104,6 +104,22 @@ file associations after a portal restart.
   Completed Goose CLI logs use the standard user tmpfiles age policy.
   The configuration lives in the `systemd` Stow package.
 
+#### Native Quickshell port
+
+The port can replace Waybar and both AGS instances in one cutover. The bar can
+be offline during development. Preserve the interactions in `full-top` and the
+panels, including the focused window's process-tree CPU and memory readout.
+The bar and control center should share one usage model and one source of
+notification state. A native notification center would replace SwayNC and its
+client calls together.
+
+[Caelestia's bar](https://github.com/caelestia-dots/shell/blob/d7c301193da93492cb016e5e591cff1c64150c0a/modules/bar/Bar.qml#L13-L187)
+uses a column and a fixed set of entry types. A horizontal bar with custom
+quota and I/O displays needs QML. [Quickshell](https://quickshell.org/docs/v0.3.2/)
+provides the desktop service bindings and [panel positioning](https://quickshell.org/docs/v0.3.2/types/Quickshell/PanelWindow/).
+The provider rules, repository actions and battery history still need dedicated
+models and views. Resource use needs measurement on the laptop.
+
 ### Other session configurations
 
 The [Sway configuration](stow/sway/.config/sway/config) and Sway-specific
