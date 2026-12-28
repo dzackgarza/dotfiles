@@ -1,0 +1,8 @@
+[project]
+name = "shell-palette"
+version = "0.1.0"
+requires-python = ">=3.13"
+dependencies = ["caelestia", "materialyoucolor<3"]
+
+[tool.uv.sources]
+caelestia = { git = "https://github.com/caelestia-dots/cli", rev = "f16ec8f54e3dd60a47a73aaab75d0ad64e5025f6" }
