@@ -27,7 +27,7 @@ PanelWindow {
             anchors.centerIn: parent
             text: Theme.bytes(badge.m.rss ?? 0)+" GB   "+(badge.m.load == null ? "…" : Math.round(badge.m.load)+"%")
             color: Theme.subtle
-            font.pixelSize: 11
+            font.pointSize: 9
         }
     }
 }

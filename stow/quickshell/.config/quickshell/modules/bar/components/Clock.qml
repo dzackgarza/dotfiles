@@ -10,16 +10,12 @@ Column {
     property color colour: Colours.palette.m3tertiary
 
     spacing: Appearance.spacing.small
-    MouseArea {
-        anchors.fill: parent
-        z: 1
-        acceptedButtons: Qt.LeftButton | Qt.RightButton
-        onClicked: e => {
-            if (e.button === Qt.LeftButton) Laptop.Desktop.launch(["gnome-calendar"])
-            else { Laptop.Desktop.month=0; Laptop.Desktop.toggle("dashboard") }
-        }
-        onWheel: e => { Laptop.Desktop.month-=Math.sign(e.angleDelta.y); Laptop.Desktop.open("dashboard") }
+    TapHandler { onTapped: Laptop.Desktop.launch(["gnome-calendar"]) }
+    TapHandler {
+        acceptedButtons: Qt.RightButton
+        onTapped: { Laptop.Desktop.month=0; Laptop.Desktop.toggle("dashboard") }
     }
+    WheelHandler { onWheel: e => { Laptop.Desktop.month-=Math.sign(e.angleDelta.y); Laptop.Desktop.open("dashboard") } }
 
     MaterialIcon {
         id: icon

@@ -44,7 +44,7 @@ StyledRect {
             anchors.bottomMargin: 2
             text: entry.value
             color: entry.ink
-            font.pixelSize: 11
+            font.pointSize: 8
             font.weight: 600
         }
         Item {

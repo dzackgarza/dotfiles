@@ -5,7 +5,7 @@ import QtQuick.Controls as Controls
 StyledRect {
     id: root
     property alias text: caption.text
-    property alias size: caption.font.pixelSize
+    property alias size: caption.font.pointSize
     property alias ink: caption.color
     property string tip: ""
     property int pad: 9

@@ -37,7 +37,7 @@ ColumnLayout {
                     Layout.fillWidth: true
                     Label {
                         Layout.fillWidth: true
-                        font.pixelSize: 17
+                        font.pointSize: 13
                         font.weight: 600
                         text: provider.p.display_name + (provider.p.account && provider.p.account!=="default" ? "   "+provider.p.account : "")
                     }

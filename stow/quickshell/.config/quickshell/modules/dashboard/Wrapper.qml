@@ -55,7 +55,7 @@ Item {
     Loader {
         id: content
 
-        Component.onCompleted: active = Qt.binding(() => root.visibilities.dashboard || root.visible)
+        active: root.visibilities.dashboard || root.height > 0
 
         anchors.horizontalCenter: parent.horizontalCenter
         anchors.bottom: parent.bottom

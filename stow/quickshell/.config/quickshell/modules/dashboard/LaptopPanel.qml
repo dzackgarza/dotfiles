@@ -5,7 +5,7 @@ Flickable {
     id: panel
     required property string viewName
     implicitWidth: 830
-    implicitHeight: Math.min(680, Math.max(160, page.implicitHeight))
+    implicitHeight: Math.min(680, Math.max(160, page.item?.implicitHeight ?? 0))
     contentHeight: page.implicitHeight
     flickableDirection: Flickable.VerticalFlick
     boundsBehavior: Flickable.StopAtBounds
