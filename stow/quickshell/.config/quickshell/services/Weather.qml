@@ -16,11 +16,7 @@ Singleton {
     function reload(): void {
         if (Config.dashboard.weatherLocation)
             loc = Config.dashboard.weatherLocation;
-        else if (!loc || timer.elapsed() > 900)
-            Requests.get("https://ipinfo.io/json", text => {
-                loc = JSON.parse(text).loc ?? "";
-                timer.restart();
-            });
+        else description = "Set a weather location";
     }
 
     onLocChanged: Requests.get(`https://wttr.in/${loc}?format=j1`, text => {
