@@ -4,7 +4,7 @@
 Usage: llm-usage.py <provider-slug>
        llm-usage.py --watch claude
        llm-usage.py --open <provider-slug>
-Consumes the usage-limits `--json` contract and emits one waybar JSON line.
+Consumes the usage-limits `--json` contract and emits a Waybar JSON line per update.
 `--open` opens the usage page of each account whose saved reset applies now.
 """
 import json
@@ -281,35 +281,38 @@ def board_usage():
             yield data
 
 
+def usage_updates(slug: str):
+    if slug == "claude":
+        try:
+            from websockets.exceptions import WebSocketException
+        except ImportError:
+            print("WebSocket client unavailable, collecting locally", file=sys.stderr)
+        else:
+            try:
+                yield from board_usage()
+            except (OSError, WebSocketException, ValueError, KeyError, ImportError) as exc:
+                print(f"Usage board unavailable ({type(exc).__name__}), collecting locally", file=sys.stderr)
+    # Waybar restarts the watcher after this single local reading.
+    yield local_usage(slug)
+
+
 def main():
     slug = sys.argv[-1]
-    opening = sys.argv[1] == "--open"
-
-    def display(data):
-        if opening:
-            for url in applicable_usage_urls(slug, data):
-                subprocess.Popen(["xdg-open", url], start_new_session=True)
-            return
-        maybe_touch_fresh_window(slug, data)
-        print(json.dumps(render_waybar_payload(slug, data)), flush=True)
-
-    if slug == "claude":
-        from websockets.exceptions import WebSocketException
-
-        try:
-            for data in board_usage():
-                display(data)
-                if sys.argv[1] != "--watch":
-                    return
-        except (OSError, WebSocketException, ValueError, KeyError) as exc:
-            print(f"Usage board unavailable ({type(exc).__name__}), collecting locally", file=sys.stderr)
-
     try:
-        display(local_usage(slug))
+        for data in usage_updates(slug):
+            if sys.argv[1] == "--open":
+                for url in applicable_usage_urls(slug, data):
+                    subprocess.Popen(["xdg-open", url], start_new_session=True)
+                return
+            maybe_touch_fresh_window(slug, data)
+            print(json.dumps(render_waybar_payload(slug, data)), flush=True)
+            if sys.argv[1] != "--watch":
+                return
     except (OSError, subprocess.SubprocessError, ValueError) as exc:
-        if not opening:
-            detail = exc.stderr.strip() if isinstance(exc, subprocess.CalledProcessError) else str(exc)
-            print(json.dumps({"text": "err", "tooltip": detail, "class": "critical"}))
+        if sys.argv[1] == "--open":
+            raise
+        detail = exc.stderr.strip() if isinstance(exc, subprocess.CalledProcessError) else str(exc)
+        print(json.dumps({"text": "err", "tooltip": detail, "class": "critical"}))
 
 
 if __name__ == "__main__":

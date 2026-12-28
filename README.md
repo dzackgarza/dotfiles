@@ -67,6 +67,13 @@ file associations after a portal restart.
   [full-top.css](stow/waybar/.config/waybar/style/full-top.css). Workspaces and
   media controls sit on the left, the clock in the center, and system indicators,
   notifications, usage controls and the tray on the right.
+  The [Claude module](stow/waybar/.config/waybar/scripts/llm-usage.py) uses
+  Python `websockets` to subscribe to the same Usage feed as the widget board.
+  It shows the main quota or reset countdown, model usage, Console balance
+  and Duet balance. Hover for individual failures. When the feed is unavailable
+  or more than six minutes old, it runs `~/.local/bin/usage-limits` locally
+  and reconnects after one minute. Install the local collector with
+  `uv tool install git+https://github.com/dzackgarza/usage-limits`.
 - **AGS** runs [control-panel](stow/ags/.config/ags/control-panel/app.tsx) and
   [window-ram](stow/ags/.config/ags/window-ram/app.tsx). Their logs are
   `~/.local/state/ags/control-panel.log` and `~/.local/state/ags/window-ram.log`.
