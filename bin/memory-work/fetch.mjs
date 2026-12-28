@@ -4,13 +4,23 @@ import os from 'node:os';
 process.umask(0o077);
 const dir=path.join(os.homedir(),'.local/share/agent-transcripts/codex-work/data');
 fs.mkdirSync(dir,{recursive:true,mode:0o700});
-const pages=await (await fetch('http://127.0.0.1:9222/json/list')).json();
+// No login or cookie handling. Use only an already-open durable Work page.
+const response = await fetch('http://127.0.0.1:9222/json/list', {signal: AbortSignal.timeout(5000)})
+  .catch(error => {
+    if (error.cause?.code !== 'ECONNREFUSED') throw error;
+    console.log("Chromium offline, retrying on the next timer");
+    process.exit(0);
+  });
+const pages = await response.json();
 const tab=pages.find(p=>{
  if(p.type!=='page'||(process.env.WORK_TAB&&p.id!==process.env.WORK_TAB))return false;
  const u=new URL(p.url);
  return u.origin==='https://chatgpt.com'&&/^\/local\/[0-9a-f-]{36}$/.test(u.pathname)&&u.searchParams.get("hostId")==="durable";
 });
-if(!tab)throw Error('No open durable Work tab');
+if (!tab) {
+  console.log("No open durable Work tab, retrying on the next timer");
+  process.exit(0);
+}
 const socket=new WebSocket(tab.webSocketDebuggerUrl);
 let seq=0,handlers=new Map();
 await new Promise((ok,no)=>{socket.onopen=ok;socket.onerror=no})
@@ -91,7 +101,11 @@ async function capture(t){
  const stamp=dest+'.stamp';
  const version=String(t.updatedAt);
  const idle=t.status?.type==='idle';
- if(idle&&fs.existsSync(dest)&&fs.existsSync(stamp)&&fs.readFileSync(stamp,'utf8')===version)return;
+ if (idle && fs.existsSync(stamp) && Date.now()-fs.statSync(stamp).mtimeMs < 86400000) {
+   const cached = fs.readFileSync(stamp,'utf8');
+   if (cached === version && fs.existsSync(dest)) return 'cached';
+   if (cached === 'empty:'+version && !fs.existsSync(dest)) return 'empty';
+ }
  const previous=new Map();
  if(fs.existsSync(dest)){
   let current;
@@ -104,7 +118,11 @@ async function capture(t){
  }
  const turns=[];
  for await(const {items,itemsView,metadata,...turn} of pagesOf('thread/turns/list',{threadId,sortDirection:'asc'}))turns.push(turn);
- if(!turns.length){console.log('empty',threadId);return}
+ if (!turns.length) {
+   if (previous.size) throw Error("previously recorded turns missing");
+   if (idle) fs.writeFileSync(stamp,'empty:'+version);
+   return 'empty';
+ }
  const seen=new Set(turns.map(t=>t.id));
  if(seen.size!==turns.length||[...previous.keys()].some(key=>!seen.has(key)))throw Error('turn coverage regressed');
  const tmp=dest+'.partial';
@@ -125,7 +143,7 @@ async function capture(t){
  if(!count)throw Error("no items");
  fs.renameSync(tmp,dest);
  fs.writeFileSync(stamp,idle&&!turns.some(t=>t.status==='inProgress')?version:'');
- console.log('fetched',threadId,turns.length,count)
+ return 'fetched';
 }
 try{
  const threads=new Map();
