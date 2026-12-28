@@ -10,7 +10,7 @@ Singleton {
     property real bpm
 
     Process {
-        running: ["media", "dashboard"].includes(Laptop.Desktop.page) && (Players.active?.isPlaying ?? false)
+        running: !Players.phone && ["media", "dashboard"].includes(Laptop.Desktop.page) && (Players.active?.isPlaying ?? false)
         command: ["python3", "-B", Quickshell.shellPath("scripts/beat.py")]
         onExited: root.bpm = 0
         stdout: SplitParser {

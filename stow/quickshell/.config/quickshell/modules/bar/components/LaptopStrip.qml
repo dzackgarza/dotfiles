@@ -63,12 +63,12 @@ StyledRect {
         spacing: 2
         Entry {
             visible: !!Players.active
-            glyph: Players.active?.isPlaying ? "pause" : "play_arrow"
-            tip: [Players.active?.identity,Players.active?.trackArtist,Players.active?.trackTitle].filter(Boolean).join("\n")
-            TapHandler { onTapped: Players.active?.togglePlaying() }
-            TapHandler { acceptedButtons: Qt.MiddleButton; onTapped: Players.active?.previous() }
-            TapHandler { acceptedButtons: Qt.RightButton; onTapped: Players.active?.next() }
-            WheelHandler { onWheel: e=>Laptop.Desktop.volume(Math.sign(e.angleDelta.y)*0.05) }
+            glyph: Players.phone ? "smartphone" : Players.active?.isPlaying ? "pause" : "play_arrow"
+            tip: [Players.phone ? "Phone · " + PhoneMedia.status : Players.active?.identity,Players.active?.trackArtist,Players.active?.trackTitle].filter(Boolean).join("\n")
+            TapHandler { onTapped: Players.phone ? Laptop.Desktop.toggle("media") : Players.active?.togglePlaying() }
+            TapHandler { acceptedButtons: Qt.MiddleButton; onTapped: if (!Players.phone) Players.active?.previous() }
+            TapHandler { acceptedButtons: Qt.RightButton; onTapped: if (!Players.phone) Players.active?.next() }
+            WheelHandler { enabled: !Players.phone; onWheel: e=>Laptop.Desktop.volume(Math.sign(e.angleDelta.y)*0.05) }
         }
         Entry {
             glyph: "tune"

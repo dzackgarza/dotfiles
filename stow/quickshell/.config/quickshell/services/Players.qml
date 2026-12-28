@@ -8,9 +8,13 @@ import Quickshell.Services.Mpris
 Singleton {
     id: root
 
-    readonly property list<MprisPlayer> list: Mpris.players.values.filter(p=>p.ready && p.identity && p.identity !== 'playerctld')
-    readonly property MprisPlayer active: manualActive ?? list.find(p => p.identity === "Spotify") ?? list[0] ?? null
-    property MprisPlayer manualActive
+    readonly property list<MprisPlayer> localPlayers: Mpris.players.values.filter(p => p.ready && p.identity && p.identity !== "playerctld")
+    readonly property var list: PhoneMedia.trackTitle ? [...localPlayers, PhoneMedia] : [...localPlayers]
+    property var manualActive: null
+    readonly property var active: manualActive ?? list.find(p => p.isPlaying)
+        ?? localPlayers.find(p => p.identity === "Spotify") ?? list[0] ?? null
+    readonly property bool phone: active === PhoneMedia
+    onListChanged: if (manualActive && !list.includes(manualActive)) manualActive = null
 
     CustomShortcut {
         name: "mediaToggle"
@@ -45,7 +49,7 @@ Singleton {
     CustomShortcut {
         name: "mediaStop"
         description: "Stop media playback"
-        onPressed: root.active?.stop()
+        onPressed: { if (!root.phone) root.active?.stop() }
     }
 
     IpcHandler {
@@ -91,7 +95,7 @@ Singleton {
         }
 
         function stop(): void {
-            root.active?.stop();
+            if (!root.phone) root.active?.stop();
         }
     }
 }

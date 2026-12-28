@@ -27,7 +27,7 @@ Item {
     }
 
     Timer {
-        running: Laptop.Desktop.page === "dashboard" && (Players.active?.isPlaying ?? false)
+        running: !Players.phone && Laptop.Desktop.page === "dashboard" && (Players.active?.isPlaying ?? false)
         interval: Config.dashboard.mediaUpdateInterval
         triggeredOnStart: true
         repeat: true
@@ -102,7 +102,7 @@ Item {
             anchors.centerIn: parent
 
             grade: 200
-            text: "art_track"
+            text: Players.phone ? "smartphone" : "art_track"
             color: Colours.palette.m3onSurfaceVariant
             font.pointSize: (parent.width * 0.4) || 1
         }
@@ -146,7 +146,7 @@ Item {
 
         animate: true
         horizontalAlignment: Text.AlignHCenter
-        text: Players.active?.trackAlbum || ""
+        text: Players.phone ? PhoneMedia.status : Players.active?.trackAlbum || ""
         color: Colours.palette.m3outline
         font.pointSize: Appearance.font.size.small
 
@@ -172,6 +172,7 @@ Item {
 
     Row {
         id: controls
+        visible: !Players.phone
 
         anchors.top: artist.bottom
         anchors.horizontalCenter: parent.horizontalCenter
@@ -218,7 +219,7 @@ Item {
         anchors.bottomMargin: Appearance.padding.large
         anchors.margins: Appearance.padding.large * 2
 
-        playing: Laptop.Desktop.page === "dashboard" && (Players.active?.isPlaying ?? false)
+        playing: !Players.phone && Laptop.Desktop.page === "dashboard" && (Players.active?.isPlaying ?? false)
         speed: BeatDetector.bpm / 300
         source: Paths.expandTilde(Config.paths.mediaGif)
         asynchronous: true

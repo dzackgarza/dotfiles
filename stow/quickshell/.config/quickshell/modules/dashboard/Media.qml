@@ -41,7 +41,7 @@ Item {
     }
 
     Timer {
-        running: Laptop.Desktop.page === "media" && (Players.active?.isPlaying ?? false)
+        running: !Players.phone && Laptop.Desktop.page === "media" && (Players.active?.isPlaying ?? false)
         interval: Config.dashboard.mediaUpdateInterval
         triggeredOnStart: true
         repeat: true
@@ -129,7 +129,7 @@ Item {
             anchors.centerIn: parent
 
             grade: 200
-            text: "art_track"
+            text: Players.phone ? "smartphone" : "art_track"
             color: Colours.palette.m3onSurfaceVariant
             font.pointSize: (parent.width * 0.4) || 1
         }
@@ -167,7 +167,7 @@ Item {
         ElideText {
             id: album
 
-            label: Players.active?.trackAlbum || ""
+            label: Players.phone ? [PhoneMedia.track?.app, PhoneMedia.trackAlbum].filter(Boolean).join(" · ") : Players.active?.trackAlbum || ""
             color: Colours.palette.m3outline
             font.pointSize: Appearance.font.size.small
         }
@@ -179,8 +179,16 @@ Item {
             color: Colours.palette.m3secondary
         }
 
+        StyledText {
+            Layout.alignment: Qt.AlignHCenter
+            visible: Players.phone
+            text: PhoneMedia.status
+            color: Colours.palette.m3tertiary
+        }
+
         RowLayout {
             id: controls
+            visible: !Players.phone
 
             Layout.alignment: Qt.AlignHCenter
             Layout.topMargin: Appearance.spacing.small
@@ -219,6 +227,7 @@ Item {
 
         Slider {
             id: slider
+            enabled: !Players.phone
 
             implicitWidth: controls.implicitWidth * 1.5
             implicitHeight: Appearance.padding.normal * 3
@@ -392,7 +401,7 @@ Item {
                                 Row {
                                     id: player
 
-                                    required property MprisPlayer modelData
+                                    required property var modelData
 
                                     anchors.horizontalCenter: parent.horizontalCenter
                                     spacing: Appearance.spacing.small
@@ -400,7 +409,7 @@ Item {
                                     IconImage {
                                         id: playerIcon
 
-                                        source: Icons.getAppIcon(player.modelData.identity, "image-missing")
+                                        source: player.modelData === PhoneMedia ? Quickshell.iconPath("phone") : Icons.getAppIcon(player.modelData.identity, "image-missing")
                                         implicitSize: Math.round(identity.implicitHeight * 0.9)
                                     }
 
@@ -457,7 +466,7 @@ Item {
                                 IconImage {
                                     id: currentIcon
 
-                                    source: Players.active ? Icons.getAppIcon(Players.active.identity, "multimedia-player") : Quickshell.iconPath("multimedia-player")
+                                    source: Players.phone ? Quickshell.iconPath("phone") : Players.active ? Icons.getAppIcon(Players.active.identity, "multimedia-player") : Quickshell.iconPath("multimedia-player")
                                     implicitSize: Math.round(currentIdentity.implicitHeight * 0.9)
                                 }
 
@@ -523,7 +532,7 @@ Item {
             width: visualiser.width * 0.75
             height: visualiser.height * 0.75
 
-            playing: Laptop.Desktop.page === "media" && (Players.active?.isPlaying ?? false)
+            playing: !Players.phone && Laptop.Desktop.page === "media" && (Players.active?.isPlaying ?? false)
             speed: BeatDetector.bpm / 300
             source: Paths.expandTilde(Config.paths.mediaGif)
             asynchronous: true
