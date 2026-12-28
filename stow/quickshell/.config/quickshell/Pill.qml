@@ -22,7 +22,7 @@ StyledRect {
     implicitWidth: caption.implicitWidth + pad * 2
     radius: Math.min(height / 2, 11)
     opacity: enabled ? 1 : 0.45
-    color: hit.pressed ? Theme.edge : hit.containsMouse ? Theme.raised : active ? "#35534b" : fill
+    color: hit.pressed ? Theme.edge : hit.containsMouse ? Theme.raised : active ? Theme.raised : fill
     Behavior on color { ColorAnimation { duration: 95 } }
     Label {
         id: caption

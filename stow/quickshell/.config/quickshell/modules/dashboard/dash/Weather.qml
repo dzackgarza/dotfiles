@@ -49,7 +49,7 @@ Item {
             anchors.horizontalCenter: parent.horizontalCenter
 
             animate: true
-            text: Laptop.Desktop.power + "   " + Laptop.Desktop.eta
+            text: Laptop.Desktop.eta || Laptop.Desktop.power
 
             elide: Text.ElideRight
             width: Math.min(implicitWidth, root.parent.width - icon.implicitWidth - info.anchors.leftMargin - Appearance.padding.large * 2)

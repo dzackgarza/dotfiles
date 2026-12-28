@@ -2,6 +2,7 @@ pragma Singleton
 import QtQuick
 import Quickshell
 import Quickshell.Io
+import "root:/config"
 
 Singleton {
     id: root
@@ -82,7 +83,11 @@ Singleton {
     component Feed: Process {
         id: job
         required property string group
-        command: ["python3","-B",Desktop.scripts+"usage.py",group]
+        command: ["python3","-B",Desktop.scripts+"usage.py",group].concat(Config.autoStartUsageWindows ? ["--start-windows"] : [])
+        readonly property Connections settings: Connections {
+            target: Config
+            function onAutoStartUsageWindowsChanged() { if (job.running) job.running = false }
+        }
         stdout: SplitParser {
             onRead: line => {
                 root.readings = Object.assign({},root.readings,{[job.group]:JSON.parse(line)})
@@ -90,7 +95,7 @@ Singleton {
             }
         }
         onExited: code => {
-            if (code) root.errors = Object.assign({},root.errors,{[group]:group + " · collection failed ("+code+")"})
+            if (code > 0) root.errors = Object.assign({},root.errors,{[group]:group + " · collection failed ("+code+")"})
         }
     }
     Variants {

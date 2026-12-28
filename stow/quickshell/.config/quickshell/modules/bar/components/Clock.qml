@@ -2,6 +2,7 @@ import "root:/widgets"
 import "root:/services"
 import "root:/config"
 import QtQuick
+import QtQuick.Controls as Controls
 import "root:/" as Laptop
 
 Column {
@@ -10,12 +11,15 @@ Column {
     property color colour: Colours.palette.m3tertiary
 
     spacing: Appearance.spacing.small
+    HoverHandler { id: hover }
+    Controls.ToolTip.visible: hover.hovered
+    Controls.ToolTip.text: Time.format("dddd, MMMM d yyyy  hh:mm t")
     TapHandler { onTapped: Laptop.Desktop.launch(["gnome-calendar"]) }
     TapHandler {
         acceptedButtons: Qt.RightButton
-        onTapped: { Laptop.Desktop.month=0; Laptop.Desktop.toggle("dashboard") }
+        onTapped: { Laptop.Desktop.open("dashboard"); Laptop.Desktop.yearView = !Laptop.Desktop.yearView }
     }
-    WheelHandler { onWheel: e => { Laptop.Desktop.month-=Math.sign(e.angleDelta.y); Laptop.Desktop.open("dashboard") } }
+    WheelHandler { onWheel: e => { Laptop.Desktop.month-=Math.sign(e.angleDelta.y)*(Laptop.Desktop.yearView ? 12 : 1); Laptop.Desktop.open("dashboard") } }
 
     MaterialIcon {
         id: icon

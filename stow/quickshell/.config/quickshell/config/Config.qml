@@ -7,6 +7,7 @@ import Quickshell.Io
 Singleton {
     id: root
 
+    property alias autoStartUsageWindows: adapter.autoStartUsageWindows
     property alias bar: adapter.bar
     property alias border: adapter.border
     property alias dashboard: adapter.dashboard
@@ -27,6 +28,7 @@ Singleton {
         JsonAdapter {
             id: adapter
 
+            property bool autoStartUsageWindows: false
             property JsonObject bar: BarConfig {}
             property JsonObject border: BorderConfig {}
             property JsonObject dashboard: DashboardConfig {}

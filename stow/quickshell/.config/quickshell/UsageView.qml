@@ -13,6 +13,12 @@ ColumnLayout {
             text: Usage.readings.claude?.cache || (Usage.refreshing ? "Refreshing accounts…" : "Account limits and reset times")
             color: Theme.subtle
         }
+        Pill {
+            text: Config.autoStartUsageWindows ? "Auto-start on" : "Auto-start off"
+            active: Config.autoStartUsageWindows
+            tip: "Send one minimal Claude or Codex request at a fresh reset to start its five-hour window. Uses quota."
+            onClicked: Config.autoStartUsageWindows = !Config.autoStartUsageWindows
+        }
         Pill { text: "Refresh"; enabled: !Usage.refreshing; onClicked: Usage.refresh() }
     }
     Label {

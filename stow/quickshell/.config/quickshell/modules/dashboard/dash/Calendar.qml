@@ -12,19 +12,27 @@ Column {
 
     anchors.left: parent.left
     anchors.right: parent.right
-    padding: Appearance.padding.large
+    property int indexInYear: -1
+    readonly property bool compact: indexInYear >= 0
+    padding: compact ? Appearance.padding.small : Appearance.padding.large
     spacing: Appearance.spacing.small
 
     StyledText {
-        visible: Laptop.Desktop.month !== 0
+        visible: root.compact || Laptop.Desktop.month !== 0
         anchors.horizontalCenter: parent.horizontalCenter
-        text: Qt.formatDate(grid.shown, "MMMM yyyy")
+        text: Qt.formatDate(new Date(grid.year, grid.month, 1), "MMMM yyyy")
         color: Colours.palette.m3primary
-        TapHandler { onTapped: Laptop.Desktop.month = 0 }
+        TapHandler {
+            onTapped: {
+                Laptop.Desktop.month = root.compact ? (grid.year - Time.date.getFullYear()) * 12 + grid.month - Time.date.getMonth() : 0
+                Laptop.Desktop.yearView = false
+            }
+        }
     }
 
     DayOfWeekRow {
         id: days
+        visible: !root.compact
 
         anchors.left: parent.left
         anchors.right: parent.right
@@ -43,16 +51,16 @@ Column {
     MonthGrid {
         id: grid
         readonly property date shown: new Date(Time.date.getFullYear(), Time.date.getMonth()+Laptop.Desktop.month, 1)
-        month: shown.getMonth()
+        month: root.compact ? root.indexInYear : shown.getMonth()
         year: shown.getFullYear()
         onClicked: date => Laptop.Desktop.launch(["gnome-calendar","--date",Qt.formatDate(date,"yyyy-MM-dd")])
-        WheelHandler { onWheel: event => Laptop.Desktop.month -= Math.sign(event.angleDelta.y) }
+        WheelHandler { onWheel: event => Laptop.Desktop.month -= Math.sign(event.angleDelta.y) * (root.compact ? 12 : 1) }
 
         anchors.left: parent.left
         anchors.right: parent.right
         anchors.margins: parent.padding
 
-        spacing: 3
+        spacing: root.compact ? 1 : 3
 
         delegate: Item {
             id: day
@@ -60,7 +68,7 @@ Column {
             required property var model
 
             implicitWidth: implicitHeight
-            implicitHeight: text.implicitHeight + Appearance.padding.small * 2
+            implicitHeight: text.implicitHeight + (root.compact ? 2 : Appearance.padding.small * 2)
 
             StyledRect {
                 anchors.centerIn: parent
@@ -77,6 +85,7 @@ Column {
                     anchors.centerIn: parent
 
                     horizontalAlignment: Text.AlignHCenter
+                    font.pointSize: root.compact ? Appearance.font.size.small : Appearance.font.size.normal
                     text: Qt.formatDate(day.model.date, "d")
                     color: day.model.today ? Colours.palette.m3onPrimary : day.model.month === grid.month ? Colours.palette.m3onSurfaceVariant : Colours.palette.m3outline
                 }

@@ -3,6 +3,8 @@ pragma ComponentBehavior: Bound
 import "root:/widgets"
 import "root:/services"
 import "root:/config"
+import "root:/" as Laptop
+import "dash" as DashWidgets
 import Quickshell
 import Quickshell.Widgets
 import QtQuick
@@ -85,8 +87,28 @@ Item {
                 id: row
 
                 Pane {
-                    sourceComponent: Dash {
-                        visibilities: root.visibilities
+                    sourceComponent: Laptop.Desktop.yearView ? yearGrid : home
+
+                    Component {
+                        id: home
+                        Dash { visibilities: root.visibilities }
+                    }
+                    Component {
+                        id: yearGrid
+                        GridLayout {
+                            columns: 3
+                            Repeater {
+                                model: 12
+                                StyledRect {
+                                    required property int index
+                                    Layout.preferredWidth: 265
+                                    Layout.preferredHeight: month.implicitHeight
+                                    radius: Appearance.rounding.normal
+                                    color: Colours.palette.m3surfaceContainer
+                                    DashWidgets.Calendar { id: month; indexInYear: parent.index }
+                                }
+                            }
+                        }
                     }
                 }
 
@@ -135,10 +157,6 @@ Item {
     component Pane: Loader {
         Layout.alignment: Qt.AlignTop
 
-        Component.onCompleted: active = Qt.binding(() => {
-            const vx = Math.floor(view.visibleArea.xPosition * view.contentWidth);
-            const vex = Math.floor(vx + view.visibleArea.widthRatio * view.contentWidth);
-            return (vx >= x && vx <= x + implicitWidth) || (vex >= x && vex <= x + implicitWidth);
-        })
+        // The dashboard loader owns the lifetime. Keep page widths stable during a swipe.
     }
 }

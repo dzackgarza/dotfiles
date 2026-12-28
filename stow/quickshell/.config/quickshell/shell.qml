@@ -17,6 +17,7 @@ ShellRoot {
         target: "desktop"
         function open(page: string): void { Desktop.open(page) }
         function toggle(page: string): void { Desktop.toggle(page) }
+        function calendar(year: bool): void { Desktop.open("dashboard"); Desktop.yearView = year }
         function close(): void { Desktop.close() }
         function quiet(): void { Shell.Notifs.quiet = !Shell.Notifs.quiet }
         function status(): string {

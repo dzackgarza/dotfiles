@@ -8,7 +8,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from urllib.parse import urljoin, urlsplit
 
-USAGE_LIMITS = "/home/dzack/gitclones/usage-limits/.venv/bin/usage-limits"
+USAGE_LIMITS = Path.home() / "gitclones/usage-limits/.venv/bin/usage-limits"
 USAGE_BOARD = Path.home() / ".local/share/widget-board/data/nw-releases/usage/package.json"
 CLAUDE_FEEDS = ("claude", "claude-console", "claude-duet")
 
@@ -112,6 +112,29 @@ def usage_updates(slug: str):
     yield claude_reading(None, rack_usage())
 
 
+def start_window(slug, data):
+    """Only run on an explicit opt-in, against a fresh main account reading."""
+    commands = {
+        "claude": ["claude", "-p", "Reply with exactly: Ok"],
+        "codex": ["codex", "exec", "--skip-git-repo-check", "-s", "read-only", "Reply with exactly: Ok"],
+    }
+    if slug not in commands or data.get("cache_note"):
+        return
+    if not any(not row["is_exhausted"] and row["pct_used"] == 0
+               and "spark" not in row["identifier"].lower()
+               and not row["identifier"].startswith("Claude (API Spend")
+               for account in _active_snapshots(slug, data["providers"]) for row in account["rows"]):
+        return
+    state = Path(os.environ.get("XDG_CACHE_HOME", Path.home() / ".cache")) / "quickshell/usage"
+    state.mkdir(parents=True, exist_ok=True)
+    marker = state / f"{slug}.touched"
+    if marker.exists() and time.time() - marker.stat().st_mtime < 4.5 * 3600:
+        return
+    marker.touch()
+    subprocess.Popen(["notify-send", "LLM window reset", f"Starting the {slug} usage window"])
+    subprocess.Popen(["timeout", "45", *commands[slug]], cwd=Path.home(),
+                     stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+
 
 def emit(data):
     # Never expose provider credentials or the board subscription token to QML.
@@ -135,3 +158,5 @@ if __name__ == "__main__":
     else:
         for snapshot in usage_updates(slug):
             emit(snapshot)
+            if "--start-windows" in sys.argv:
+                start_window(slug, snapshot)
