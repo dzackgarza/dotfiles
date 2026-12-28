@@ -2,6 +2,7 @@ pragma Singleton
 
 import "root:/utils/scripts/fuzzysort.js" as Fuzzy
 import "root:/config"
+import "root:/services"
 import Quickshell
 import Quickshell.Io
 import QtQuick
@@ -33,7 +34,7 @@ Singleton {
         id: getSchemes
 
         running: true
-        command: ["caelestia", "scheme", "list"]
+        command: [Colours.paletteBin + "caelestia", "scheme", "list"]
         stdout: StdioCollector {
             onStreamFinished: {
                 const schemeData = JSON.parse(text);
@@ -61,7 +62,7 @@ Singleton {
 
         function onClicked(list: AppList): void {
             list.visibilities.launcher = false;
-            Quickshell.execDetached(["caelestia", "scheme", "set", "-n", name, "-f", flavour]);
+            Quickshell.execDetached([...Colours.generator, "scheme", name, flavour]);
         }
     }
 }

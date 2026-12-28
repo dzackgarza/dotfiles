@@ -1,5 +1,6 @@
 pragma Singleton
 
+import "root:/" as Laptop
 import Quickshell
 import Quickshell.Io
 import QtQuick
@@ -7,20 +8,18 @@ import QtQuick
 Singleton {
     id: root
 
-    property real cpuPerc
+    readonly property var sample: Laptop.Desktop.metrics
+    readonly property real cpuPerc: (sample.cpu ?? 0) / 100
     property real cpuTemp
     property string gpuType: "NONE"
     property real gpuPerc
     property real gpuTemp
-    property real memUsed
-    property real memTotal
+    readonly property real memUsed: (sample.memory?.[0] ?? 0) / 1024
+    readonly property real memTotal: (sample.memory?.[1] ?? 0) / 1024
     readonly property real memPerc: memTotal > 0 ? memUsed / memTotal : 0
-    property real storageUsed
-    property real storageTotal
+    readonly property real storageUsed: storageTotal - (sample.disk?.[0] ?? 0) / 1024
+    readonly property real storageTotal: (sample.disk?.[1] ?? 0) / 1024
     property real storagePerc: storageTotal > 0 ? storageUsed / storageTotal : 0
-
-    property real lastCpuIdle
-    property real lastCpuTotal
 
     property int refCount
 
@@ -56,85 +55,8 @@ Singleton {
         repeat: true
         triggeredOnStart: true
         onTriggered: {
-            stat.reload();
-            meminfo.reload();
-            storage.running = true;
             gpuUsage.running = true;
             sensors.running = true;
-        }
-    }
-
-    FileView {
-        id: stat
-
-        path: "/proc/stat"
-        onLoaded: {
-            const data = text().match(/^cpu\s+(\d+)\s+(\d+)\s+(\d+)\s+(\d+)\s+(\d+)\s+(\d+)\s+(\d+)/);
-            if (data) {
-                const stats = data.slice(1).map(n => parseInt(n, 10));
-                const total = stats.reduce((a, b) => a + b, 0);
-                const idle = stats[3] + (stats[4] ?? 0);
-
-                const totalDiff = total - root.lastCpuTotal;
-                const idleDiff = idle - root.lastCpuIdle;
-                root.cpuPerc = totalDiff > 0 ? (1 - idleDiff / totalDiff) : 0;
-
-                root.lastCpuTotal = total;
-                root.lastCpuIdle = idle;
-            }
-        }
-    }
-
-    FileView {
-        id: meminfo
-
-        path: "/proc/meminfo"
-        onLoaded: {
-            const data = text();
-            root.memTotal = parseInt(data.match(/MemTotal: *(\d+)/)[1], 10) || 1;
-            root.memUsed = (root.memTotal - parseInt(data.match(/MemAvailable: *(\d+)/)[1], 10)) || 0;
-        }
-    }
-
-    Process {
-        id: storage
-
-        command: ["sh", "-c", "df | grep '^/dev/' | awk '{print $1, $3, $4}'"]
-        stdout: StdioCollector {
-            onStreamFinished: {
-                const deviceMap = new Map();
-
-                for (const line of text.trim().split("\n")) {
-                    if (line.trim() === "")
-                        continue;
-
-                    const parts = line.trim().split(/\s+/);
-                    if (parts.length >= 3) {
-                        const device = parts[0];
-                        const used = parseInt(parts[1], 10) || 0;
-                        const avail = parseInt(parts[2], 10) || 0;
-
-                        // Only keep the entry with the largest total space for each device
-                        if (!deviceMap.has(device) || (used + avail) > (deviceMap.get(device).used + deviceMap.get(device).avail)) {
-                            deviceMap.set(device, {
-                                used: used,
-                                avail: avail
-                            });
-                        }
-                    }
-                }
-
-                let totalUsed = 0;
-                let totalAvail = 0;
-
-                for (const [device, stats] of deviceMap) {
-                    totalUsed += stats.used;
-                    totalAvail += stats.avail;
-                }
-
-                root.storageUsed = totalUsed;
-                root.storageTotal = totalUsed + totalAvail;
-            }
         }
     }
 

@@ -35,8 +35,7 @@ Singleton {
     }
 
     function setWallpaper(path: string): void {
-        actualCurrent = path;
-        Quickshell.execDetached(["caelestia", "wallpaper", "-f", path]);
+        Quickshell.execDetached([...Colours.generator, "wallpaper", path]);
     }
 
     function preview(path: string): void {
@@ -84,9 +83,10 @@ Singleton {
     Process {
         id: getPreviewColoursProc
 
-        command: ["caelestia", "wallpaper", "-p", root.previewPath]
+        command: [...Colours.generator, "preview", root.previewPath]
         stdout: StdioCollector {
             onStreamFinished: {
+                if (!root.showPreview || !text.trim()) return;
                 Colours.load(text, true);
                 Colours.showPreview = true;
             }

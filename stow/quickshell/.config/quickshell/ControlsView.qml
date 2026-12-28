@@ -84,9 +84,9 @@ ColumnLayout {
             Tile {
                 glyph: Desktop.dark ? "dark_mode" : "light_mode"
                 title: "Appearance"
-                detail: Desktop.scheme.replace(/'/g,"")
+                detail: Colours.light ? "Light" : "Dark"
                 selected: Desktop.dark
-                onTapped: Desktop.run(["gsettings","set","org.gnome.desktop.interface","color-scheme",Desktop.dark?"prefer-light":"prefer-dark"])
+                onTapped: Colours.setMode(Desktop.dark ? "light" : "dark")
             }
             Tile {
                 glyph: Alerts.quiet ? "notifications_off" : "notifications"

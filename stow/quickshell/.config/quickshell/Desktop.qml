@@ -35,8 +35,7 @@ Singleton {
     readonly property bool ignoreLid: inhibit.running
     property string lidPolicy: ""
     property var updates: ({})
-    property string scheme: ""
-    readonly property bool dark: scheme.includes("dark")
+    readonly property bool dark: !Shell.Colours.light
     function open(name, screen) {
         display = screen ?? Quickshell.screens.find(s => s.name === Hyprland.focusedMonitor?.name) ?? Quickshell.screens[0]
         const panel = Shell.Visibilities.panels[display]
@@ -85,7 +84,6 @@ Singleton {
     onPidChanged: updatePid()
     onPageChanged: {
         if (page === "control") {
-            appearance.running = true
             updateStatus.running = true
         }
     }
@@ -105,13 +103,7 @@ Singleton {
         stderr: StdioCollector { onStreamFinished: if (text.trim()) root.error = text.trim() }
         onExited: code => {
             if (code && !root.error) root.error = "Command failed (" + code + ")"
-            appearance.running = true
         }
-    }
-    Process {
-        id: appearance
-        command: ["gsettings", "get", "org.gnome.desktop.interface","color-scheme"]
-        stdout: StdioCollector { onStreamFinished: root.scheme = text.trim() }
     }
     Process {
         id: updateStatus

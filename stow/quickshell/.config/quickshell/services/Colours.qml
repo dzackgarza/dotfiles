@@ -53,8 +53,11 @@ Singleton {
         }
     }
 
+    readonly property string paletteBin: Quickshell.env("HOME") + "/.local/share/quickshell-port/palette/bin/"
+    readonly property list<string> generator: [paletteBin + "python", Quickshell.shellPath("scripts/palette/apply.py")]
     function setMode(mode: string): void {
-        Quickshell.execDetached(["caelestia", "scheme", "set", "--notify", "-m", mode]);
+        Quickshell.execDetached([...generator, "mode", mode]);
+        Quickshell.execDetached(["gsettings", "set", "org.gnome.desktop.interface", "color-scheme", "prefer-" + mode]);
     }
 
     FileView {

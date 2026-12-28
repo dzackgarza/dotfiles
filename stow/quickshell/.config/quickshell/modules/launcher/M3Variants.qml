@@ -2,6 +2,7 @@ pragma Singleton
 
 import "root:/utils/scripts/fuzzysort.js" as Fuzzy
 import "root:/config"
+import "root:/services"
 import Quickshell
 import QtQuick
 
@@ -85,7 +86,7 @@ Singleton {
 
         function onClicked(list: AppList): void {
             list.visibilities.launcher = false;
-            Quickshell.execDetached(["caelestia", "scheme", "set", "-v", variant]);
+            Quickshell.execDetached([...Colours.generator, "variant", variant]);
         }
     }
 }
