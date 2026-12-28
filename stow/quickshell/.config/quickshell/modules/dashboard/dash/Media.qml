@@ -1,3 +1,4 @@
+import "root:/" as Laptop
 import "root:/widgets"
 import "root:/services"
 import "root:/config"
@@ -26,7 +27,7 @@ Item {
     }
 
     Timer {
-        running: Players.active?.isPlaying ?? false
+        running: Laptop.Desktop.page === "dashboard" && (Players.active?.isPlaying ?? false)
         interval: Config.dashboard.mediaUpdateInterval
         triggeredOnStart: true
         repeat: true
@@ -217,7 +218,7 @@ Item {
         anchors.bottomMargin: Appearance.padding.large
         anchors.margins: Appearance.padding.large * 2
 
-        playing: Players.active?.isPlaying ?? false
+        playing: Laptop.Desktop.page === "dashboard" && (Players.active?.isPlaying ?? false)
         speed: BeatDetector.bpm / 300
         source: Paths.expandTilde(Config.paths.mediaGif)
         asynchronous: true

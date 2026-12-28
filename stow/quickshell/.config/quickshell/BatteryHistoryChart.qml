@@ -94,7 +94,7 @@ Rectangle {
             text: root.deviceName
             visible: text !== ""
             color: Theme.subtle
-            font.pixelSize: 12
+            font.pointSize: 9
             elide: Text.ElideMiddle
         }
 
@@ -122,7 +122,7 @@ Rectangle {
                     const end = new Date(root.viewEnd * 1000).toLocaleDateString(Qt.locale(), "MMM d");
                     return start === end ? start : `${start} - ${end}`;
                 }
-                font.pixelSize: 12
+                font.pointSize: 9
                 color: Theme.subtle
             }
 
@@ -350,7 +350,7 @@ Rectangle {
                 anchors.right: parent.right
                 y: 6 - height / 2
                 text: "100%"
-                font.pixelSize: 12
+                font.pointSize: 9
                 color: Theme.subtle
             }
 
@@ -362,7 +362,7 @@ Rectangle {
                     anchors.right: parent.right
                     y: 6 + (1 - modelData / 100) * (chart.height - 6 * 2) - height / 2
                     text: modelData + "%"
-                    font.pixelSize: 12
+                    font.pointSize: 9
                     color: Theme.subtle
                 }
             }
@@ -378,7 +378,7 @@ Rectangle {
             Label {
                 id: tickMetrics
                 text: new Date(2000, 0, 1, 12).toLocaleTimeString(Qt.locale(), root.timeFormat)
-                font.pixelSize: 12
+                font.pointSize: 9
                 visible: false
             }
 
@@ -387,7 +387,7 @@ Rectangle {
                 anchors.right: parent.right
                 visible: timeline.atXEnd
                 text: root.forecast.length ? qsTr("Forecast") : qsTr("now")
-                font.pixelSize: 12
+                font.pointSize: 9
                 color: Theme.subtle
             }
 
@@ -402,7 +402,7 @@ Rectangle {
                         const time = new Date(modelData * 1000);
                         return time.getHours() === 0 ? time.toLocaleDateString(Qt.locale(), "MMM d") : time.toLocaleTimeString(Qt.locale(), root.timeFormat);
                     }
-                    font.pixelSize: 12
+                    font.pointSize: 9
                     color: Theme.subtle
                 }
             }

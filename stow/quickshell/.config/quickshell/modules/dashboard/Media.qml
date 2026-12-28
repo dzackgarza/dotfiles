@@ -1,5 +1,6 @@
 pragma ComponentBehavior: Bound
 
+import "root:/" as Laptop
 import "root:/widgets"
 import "root:/services"
 import "root:/utils"
@@ -40,7 +41,7 @@ Item {
     }
 
     Timer {
-        running: Players.active?.isPlaying ?? false
+        running: Laptop.Desktop.page === "media" && (Players.active?.isPlaying ?? false)
         interval: Config.dashboard.mediaUpdateInterval
         triggeredOnStart: true
         repeat: true
@@ -109,9 +110,6 @@ Item {
             }
         }
 
-        Ref {
-            service: Cava
-        }
     }
 
     StyledClippingRect {
@@ -525,7 +523,7 @@ Item {
             width: visualiser.width * 0.75
             height: visualiser.height * 0.75
 
-            playing: Players.active?.isPlaying ?? false
+            playing: Laptop.Desktop.page === "media" && (Players.active?.isPlaying ?? false)
             speed: BeatDetector.bpm / 300
             source: Paths.expandTilde(Config.paths.mediaGif)
             asynchronous: true

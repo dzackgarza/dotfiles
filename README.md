@@ -22,8 +22,8 @@ bound to a key can be closed.
 | Which clients and bindings does Hyprland see? | `hyprctl clients`, `hyprctl binds` |
 | Which daemon receives notifications? | `busctl --user status org.freedesktop.Notifications` |
 | Which unit starts a service? | `systemctl --user status UNIT` for user units, `systemctl status UNIT` for system units |
-| Which bar layout and stylesheet are selected? | `readlink -f ~/.config/waybar/{config,style.css}` |
-| Which AGS instances are running? | `ags list` |
+| Which shell is running? | `systemctl --user status quickshell`, `qs ipc call desktop status` |
+| Which panels can I open? | `qs ipc call drawers list`, `qs ipc show` |
 
 ### Open With starts a player without a window
 
@@ -63,20 +63,25 @@ file associations after a portal restart.
 
 ### Bar and widgets
 
-- **Waybar** uses [full-top](stow/waybar/.config/waybar/configs/full-top) and
-  [full-top.css](stow/waybar/.config/waybar/style/full-top.css). Workspaces and
-  media controls sit on the left, the clock in the center, and system indicators,
-  notifications, usage controls and the tray on the right.
-  The [Claude module](stow/waybar/.config/waybar/scripts/llm-usage.py) uses
-  Python `websockets` to subscribe to the same Usage feed as the widget board.
-  It shows the main quota or reset countdown, model usage, Console balance
-  and Duet balance. If a reading fails or the feed is more than six minutes
-  old, Waybar reads rack's hourly `~/.local/share/coordinator-nw/usage.json`
-  over SFTP. A tilde marks cached data. Hover for the capture time and the
-  affected providers. If neither source is reachable, the bar shows `err`.
-- **AGS** runs [control-panel](stow/ags/.config/ags/control-panel/app.tsx) and
-  [window-ram](stow/ags/.config/ags/window-ram/app.tsx). Their logs are
-  `~/.local/state/ags/control-panel.log` and `~/.local/state/ags/window-ram.log`.
+- **Quickshell** runs the [Caelestia fork](stow/quickshell/.config/quickshell/shell.qml)
+  under [quickshell.service](stow/systemd/.config/systemd/user/quickshell.service).
+  Move to the top edge for the dashboard or the bottom edge for the launcher.
+  Click a workspace on the left rail to focus it. Use the wheel to cycle.
+  The focused window shows a click-through process-tree memory and CPU badge.
+- **Dashboard** has the calendar, player and gauges. The GPU gauge shows Intel
+  clock speed and the percentage of time outside RC6 deep idle. Click the
+  battery for charge history and the LOESS and ARIMA forecast. Right-click
+  the rail clock to switch between month and year. Scroll to change the date.
+- **Controls** opens from the rail's sliders icon. It includes Wi-Fi, Bluetooth,
+  power, screen and keyboard brightness, volume, microphone, lid handling,
+  notifications and package status. The disk arrows open `iostat` on left-click
+  and `pidstat` on right-click. Repos opens recent projects, plans and graphs.
+- **Usage** shares the widget board feed for Claude, Console and Duet.
+  Missing or stale readings use rack's hourly snapshot. A tilde marks cached
+  values. Hover for details. Left-click an applicable saved reset to open its
+  usage page. Right-click a provider for all accounts. Optional Auto-start
+  sends one minimal Claude or Codex request on a fresh window with a 4.5-hour
+  cooldown. It consumes quota and defaults to off.
 - **Widget board** is the live background, three phone-shaped panels. The user
   unit `widget-board.service` runs a local copy of the [board](https://github.com/dzackgarza/coordinator/blob/main/apps/laptop-board/README.md).
   WebKit opens the pages through rack’s NW tunnel. While the board runs,
@@ -104,21 +109,42 @@ file associations after a portal restart.
   Completed Goose CLI logs use the standard user tmpfiles age policy.
   The configuration lives in the `systemd` Stow package.
 
-#### Native Quickshell port
+#### Quickshell sources and setup
 
-The port can replace Waybar and both AGS instances in one cutover. The bar can
-be offline during development. Preserve the interactions in `full-top` and the
-panels, including the focused window's process-tree CPU and memory readout.
-The bar and control center should share one usage model and one source of
-notification state. A native notification center would replace SwayNC and its
-client calls together.
+The base is [Caelestia Shell at 0d7804f](https://github.com/caelestia-dots/shell/tree/0d7804f67723107f4e78beca8229d2fbb82ce4a3),
+the June 2025 QML implementation of the [demo](https://github.com/user-attachments/assets/0840f496-575c-4ca6-83a8-87bb01a85c5f).
+The desktop uses its drawers, border, bar, dashboard, launcher, session
+menu, media controls and notification server. The [shell tree](stow/quickshell/.config/quickshell)
+contains local modifications dated 2026-12-28 for this laptop, Hyprland Lua
+and Quickshell 0.3.2. See [GPLv3](stow/quickshell/.config/quickshell/LICENSE).
+BatteryHistoryChart, BatteryHistory, DSparkline and WheelInput adapt
+[Dux Shell](https://github.com/duxlabs-dev/dux-shell/tree/76e9e2cadc281058c001078680dc89eb7e633ccb)
+and [dux-qml-common](https://github.com/duxlabs-dev/dux-qml-common/tree/1f9fdecad78cf85effc599bfa5c813eea7370dbf)
+under their [shell](stow/quickshell/.config/quickshell/LICENSE.dux)
+and [common](stow/quickshell/.config/quickshell/LICENSE.dux-common) MIT licenses.
 
-[Caelestia's bar](https://github.com/caelestia-dots/shell/blob/d7c301193da93492cb016e5e591cff1c64150c0a/modules/bar/Bar.qml#L13-L187)
-uses a column and a fixed set of entry types. A horizontal bar with custom
-quota and I/O displays needs QML. [Quickshell](https://quickshell.org/docs/v0.3.2/)
-provides the desktop service bindings and [panel positioning](https://quickshell.org/docs/v0.3.2/types/Quickshell/PanelWindow/).
-The provider rules, repository actions and battery history still need dedicated
-models and views. Resource use needs measurement on the laptop.
+The laptop uses Material Symbols Rounded, IBM Plex Sans and JetBrainsMono Nerd
+Font. Local Arch packages for Cava, libqalculate and python-aubio live under
+`~/.local/share/quickshell-port/usr`. Use the system Python version that
+matches python-aubio. The collectors use psutil, websockets, dbus-python,
+the usage-limits checkout, GitHub CLI, Pandoc and R with forecast.
+The launcher uses the pinned Caelestia CLI palette library and awww.
+Its `>calc`, `>scheme` and `>wallpaper` commands use the local tools.
+
+After linking the quickshell and systemd Stow packages, run the following
+from this repository in the Hyprland session.
+
+```sh
+export UV_PROJECT_ENVIRONMENT="$HOME/.local/share/quickshell-port/palette"
+uv sync --frozen --directory stow/quickshell/.config/quickshell/scripts/palette
+systemctl --user daemon-reload
+systemctl --user enable --now quickshell.service
+qs ipc call desktop status
+```
+
+Use `qs ipc call desktop open control` to open Controls directly. The other
+page names are `dashboard`, `media`, `performance`, `usage`, `projects`,
+`battery` and `notifications`. Use `qs ipc call desktop close` to dismiss it.
 
 ### Other session configurations
 
@@ -166,11 +192,10 @@ utilities apply only to a Sway session.
 
 ## Notifications
 
-**SwayNC** owns `org.freedesktop.Notifications` through the user unit
-`swaync.service`. Its [configuration](stow/swaync/.config/swaync/config.json)
-and [stylesheet](stow/swaync/.config/swaync/style.css) control the notification
-center. Left-click the Waybar notification indicator to open it. Right-click
-to toggle Do Not Disturb. Query the current setting with `swaync-client -D`.
+[Quickshell](stow/quickshell/.config/quickshell/services/Notifs.qml) owns
+`org.freedesktop.Notifications`. Click the rail bell for Alerts. Right-click
+it or run `qs ipc call desktop quiet` to toggle Do Not Disturb.
+`qs ipc call desktop status` reports the quiet flag and notification count.
 
 ## Terminals
 

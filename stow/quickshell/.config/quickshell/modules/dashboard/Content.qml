@@ -155,8 +155,7 @@ Item {
     }
 
     component Pane: Loader {
-        Layout.alignment: Qt.AlignTop
-
         // The dashboard loader owns the lifetime. Keep page widths stable during a swipe.
+        Layout.alignment: Qt.AlignTop
     }
 }

@@ -1,5 +1,6 @@
 pragma Singleton
 
+import "root:/" as Laptop
 import Quickshell
 import Quickshell.Io
 
@@ -9,7 +10,7 @@ Singleton {
     property real bpm
 
     Process {
-        running: Players.active?.isPlaying ?? false
+        running: ["media", "dashboard"].includes(Laptop.Desktop.page) && (Players.active?.isPlaying ?? false)
         command: ["python3", "-B", Quickshell.shellPath("scripts/beat.py")]
         onExited: root.bpm = 0
         stdout: SplitParser {
