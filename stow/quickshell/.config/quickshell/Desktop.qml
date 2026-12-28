@@ -83,6 +83,7 @@ Singleton {
     }
     onPidChanged: updatePid()
     onPageChanged: {
+        if (!page) month = 0
         if (page === "control") {
             updateStatus.running = true
         }

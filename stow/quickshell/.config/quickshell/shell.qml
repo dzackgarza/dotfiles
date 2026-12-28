@@ -21,7 +21,7 @@ ShellRoot {
         function quiet(): void { Shell.Notifs.quiet = !Shell.Notifs.quiet }
         function status(): string {
             return JSON.stringify({page:Desktop.page,notifications:Shell.Notifs.list.length,
-                wifi:!!Shell.Network.active, quiet:Shell.Notifs.quiet, pid:Desktop.pid, sample:Desktop.metrics.pid, battery:Desktop.percent,
+                wallpapers:Shell.Wallpapers.list.length, wifi:!!Shell.Network.active, quiet:Shell.Notifs.quiet, pid:Desktop.pid, sample:Desktop.metrics.pid, battery:Desktop.percent,
                 audio:Desktop.sink?.audio?.volume, providers:Usage.providers.map(p=>p.provider),
                 dataErrors:Usage.errors,metrics:Desktop.measured,error:Desktop.error})
         }

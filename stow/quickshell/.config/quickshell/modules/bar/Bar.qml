@@ -103,9 +103,9 @@ Item {
                 onWheel: event => {
                     const activeWs = Hyprland.activeToplevel?.workspace?.name;
                     if (activeWs?.startsWith("special:"))
-                        Hyprland.dispatch(`togglespecialworkspace ${activeWs.slice(8)}`);
+                        Hyprland.dispatch(`hl.dsp.workspace.toggle_special(${JSON.stringify(activeWs.slice(8))})`);
                     else
-                        Hyprland.dispatch(`workspace e${event.angleDelta.y > 0 ? "+" : "-"}1`);
+                        Hyprland.dispatch(`hl.dsp.focus({workspace="e${event.angleDelta.y > 0 ? "+" : "-"}1"})`);
                 }
             }
 

@@ -11,6 +11,12 @@ ColumnLayout {
     required property var client
     property bool moveToWsExpanded
 
+    function dispatchWindow(action: string, options: string): void {
+        const address = root.client?.address;
+        if (!address || !/^[0-9a-f]+$/i.test(address)) return;
+        Hyprland.dispatch(`hl.dsp.window.${action}({window="address:0x${address}",${options}})`);
+    }
+
     anchors.fill: parent
     spacing: Appearance.spacing.small
 
@@ -87,7 +93,7 @@ ColumnLayout {
                     disabled: isCurrent
 
                     function onClicked(): void {
-                        Hyprland.dispatch(`movetoworkspace ${wsId},address:0x${root.client?.address}`);
+                        root.dispatchWindow("move", `workspace="${wsId}", follow=true`);
                     }
                 }
             }
@@ -116,7 +122,7 @@ ColumnLayout {
             text: root.client?.lastIpcObject.floating ? qsTr("Tile") : qsTr("Float")
 
             function onClicked(): void {
-                Hyprland.dispatch(`togglefloating address:0x${root.client?.address}`);
+                root.dispatchWindow("float", 'action="toggle"');
             }
         }
 
@@ -133,7 +139,7 @@ ColumnLayout {
                 text: root.client?.lastIpcObject.pinned ? qsTr("Unpin") : qsTr("Pin")
 
                 function onClicked(): void {
-                    Hyprland.dispatch(`pin address:0x${root.client?.address}`);
+                    root.dispatchWindow("pin", "");
                 }
             }
         }
@@ -141,10 +147,10 @@ ColumnLayout {
         Button {
             color: Colours.palette.m3errorContainer
             onColor: Colours.palette.m3onErrorContainer
-            text: qsTr("Kill")
+            text: qsTr("Close")
 
             function onClicked(): void {
-                Hyprland.dispatch(`movetoworkspace ${wsId},address:0x${root.client?.address}`);
+                root.dispatchWindow("close", "");
             }
         }
     }

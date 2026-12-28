@@ -70,7 +70,7 @@ Item {
         onPressed: event => {
             const ws = layout.childAt(event.x, event.y)?.ws;
             if (ws && Hyprland.activeWsId !== ws)
-                Hyprland.dispatch(`workspace ${ws}`);
+                Hyprland.dispatch(`hl.dsp.focus({workspace="${ws}"})`);
         }
     }
 }

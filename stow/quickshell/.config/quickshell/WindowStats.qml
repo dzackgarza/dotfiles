@@ -20,7 +20,7 @@ PanelWindow {
     mask: Region {}
     Rectangle {
         anchors.fill: parent
-        color: "#c8121b1c"
+        color: Qt.alpha(Theme.base, 0.86)
         radius: 6
         Label {
             id: label
