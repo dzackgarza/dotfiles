@@ -1,22 +1,25 @@
 import importlib.util
-import json
 import os
+import shutil
 import sqlite3
+import subprocess
 from pathlib import Path
 
-SCRIPT = Path(__file__).resolve().parents[1] / "stow/quickshell/.config/quickshell/scripts/phone_media.py"
+SHELL = Path(__file__).resolve().parents[1] / "stow/quickshell/.config/quickshell"
+SCRIPT = SHELL / "scripts/media/history.py"
 spec = importlib.util.spec_from_file_location("phone_media", SCRIPT)
 media = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(media)
 
 
-def make_log(path, ts, event):
+def test_rack_sessions_only_contain_history(tmp_path):
+    path = tmp_path / "live_plays.db"
     with sqlite3.connect(path) as db:
-        db.execute("CREATE TABLE playback_events (id INTEGER PRIMARY KEY, ts, event, playing, title, artist, album, app, position, duration, speed, actions_json)")
         db.execute("CREATE TABLE play_sessions (id INTEGER PRIMARY KEY, started_ts, title, artist, album, duration)")
-        db.execute("INSERT INTO playback_events VALUES (1, ?, ?, ?, 'Song', 'Artist', '', 'Player', 30, 80, 1, 'private')",
-                   (ts, event, event != "pause"))
         db.execute("INSERT INTO play_sessions VALUES (1, 10, 'Song', 'Artist', '', 80)")
+    assert media.snapshot(path, media.read_sessions) == [
+        dict(ts=10, title="Song", artist="Artist", album="", duration=80)
+    ]
 
 
 def test_android_plays_keep_repeats_and_exclude_web_only(tmp_path):
@@ -27,34 +30,67 @@ def test_android_plays_keep_repeats_and_exclude_web_only(tmp_path):
             db.execute("INSERT INTO plays VALUES (?, 'Track', 'Artist', '', '3:29', ?)",
                        ((i + 1) * 1000000, device))
     before = path.read_bytes()
-    rows = media.snapshot(path, media.read_history)["history"]
+    rows = media.snapshot(path, media.read_history)
     assert [(r["ts"], r["duration"]) for r in rows] == [(2, 209), (1, 209)]
     assert all("playing" not in r for r in rows)
     assert path.read_bytes() == before
 
 
-def test_open_reader_sees_pause_and_atomic_replacement_without_widget(tmp_path, monkeypatch, capsys):
-    monkeypatch.setattr(media, "MIRROR", tmp_path)
-    path = tmp_path / "live_plays.db"
-    make_log(path, 10, "play")
-    steps = iter(["pause", "unchanged", "replace", "close"])
-
-    def wait(*args):
-        step = next(steps)
-        if step == "pause":
-            with sqlite3.connect(path) as db:
-                db.execute("UPDATE playback_events SET event='pause', playing=0, ts=20, id=2")
-            stat = path.stat()
-            os.utime(path, ns=(stat.st_atime_ns, stat.st_mtime_ns + 1000000))
-        if step == "replace":
-            copy = tmp_path / "replacement"
-            make_log(copy, 30, "resume")
-            copy.replace(path)
-        return ([1] if step == "close" else [], [], [])
-
-    monkeypatch.setattr(media.select, "select", wait)
-    media.watch("oma")
-    output = capsys.readouterr().out
-    assert "private" not in output
-    rows = [json.loads(line)["event"] for line in output.splitlines()]
-    assert [(r["event"], r["playing"]) for r in rows] == [("play", 1), ("pause", 0), ("resume", 1)]
+def test_media_session_controls_current_track_and_history(tmp_path):
+    # The fixture replaces only the transport, never the player's state logic.
+    services = tmp_path / "services"
+    services.mkdir()
+    for name in ("Time.qml", "PhoneMedia.qml"):
+        shutil.copy(SHELL / "services" / name, services)
+    (services / "ActivityReader.qml").write_text("""
+import QtQuick
+Item {
+    property bool current: true
+    signal snapshot(var data)
+    function sample() {}
+}
+""")
+    shell = tmp_path / "shell.qml"
+    shell.write_text("""
+import Quickshell
+import QtQuick
+import "services"
+ShellRoot {
+    Timer {
+        running: true
+        interval: 100
+        onTriggered: {
+            const player = PhoneMedia
+            const now = Date.now() / 1000
+            function send(title, playing, age, position) {
+                player.accept({available: true, playing, ts: now - age, title,
+                               artist: "Group", position, duration: 150})
+            }
+            player.history = [{title: "Old", artist: "Group", ts: now - 300}]
+            console.log("HISTORY", !player.trackTitle, player.isPlaying)
+            send("Stale", true, 45, 30)
+            console.log("EXPIRED", !player.trackTitle)
+            send("First", true, 3, 144)
+            send("First", false, 2, 145)
+            console.log("PAUSE", player.trackTitle, player.status, player.recent.length)
+            send("First", true, 1, 146)
+            send("Second", true, 0, 147)
+            send("Out of order", true, 4, 12)
+            console.log("SWITCH", player.trackTitle, player.status, player.recorded, player.recent[0].title)
+            player.history = [{title: "First", artist: "Group", ts: now - 149, duration: 150}]
+            console.log("MERGE", player.recent.length, player.trackTitle)
+            send("", false, -1, 0)
+            console.log("IDLE", player.status, player.recent[0].title)
+            Qt.quit()
+        }
+    }
+}
+""")
+    run = subprocess.run(["qs", "-p", shell], capture_output=True, text=True,
+                         timeout=10, env={**os.environ, "QT_QPA_PLATFORM": "offscreen"})
+    output = run.stdout + run.stderr
+    assert run.returncode == 0, output
+    for expected in ("HISTORY true false", "EXPIRED true", "PAUSE First Paused 1",
+                     "SWITCH Second Playing 0 First", "MERGE 1 Second",
+                     "IDLE No active media Second"):
+        assert expected in output, output

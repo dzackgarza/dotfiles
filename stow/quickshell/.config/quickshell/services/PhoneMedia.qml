@@ -9,6 +9,8 @@ Singleton {
 
     readonly property string identity: "Phone"
     property var media: null
+    property var heard: null
+    property var finished: []
     property var sessions: []
     property var history: []
     readonly property real now: Time.date.getTime() / 1000
@@ -26,7 +28,12 @@ Singleton {
 
     // Sample at the track boundary, including when the dashboard is closed.
     readonly property bool atEnd: isPlaying && length > 0 && position >= length
-    onAtEndChanged: if (atEnd) refresh()
+    onAtEndChanged: if (atEnd) boundary.restart()
+    Timer {
+        id: boundary
+        interval: 1100
+        onTriggered: root.refresh()
+    }
 
     readonly property bool canSeek: false
     readonly property bool canTogglePlaying: false
@@ -51,17 +58,43 @@ Singleton {
 
     // A session can first be observed partway through a track. Keep the actual
     // history start time when it covers that session. Preserve repeated plays.
-    readonly property var recent: {
-        const rows = [...history]
+    function mergePlays(known, additions): var {
+        const rows = [...known]
         const matched = new Set()
-        for (const session of sessions) {
-            const index = history.findIndex((h, i) => !matched.has(i) &&
+        for (const session of additions) {
+            const index = known.findIndex((h, i) => !matched.has(i) &&
                 h.title === session.title && h.artist === session.artist &&
                 h.ts <= session.ts + 5 && session.ts <= h.ts + (h.duration || session.duration || 0) + 5)
             if (index < 0) rows.push(session)
             else matched.add(index)
         }
         return rows.sort((a,b) => b.ts - a.ts).slice(0, 12)
+    }
+
+    readonly property var recent: mergePlays(mergePlays(history, sessions), finished)
+
+    function accept(next): void {
+        if (!next || next.ts <= (media?.ts ?? 0) || now - next.ts >= 28) return
+        const changed = heard && (heard.title !== next.title || heard.artist !== next.artist || heard.app !== next.app)
+        if (changed) {
+            finished = [heard, ...finished].slice(0, 12)
+            heard = null
+            // Android can deliver new metadata before resetting the old position.
+            if (next.playing && next.position > 3 && media?.playing &&
+                Math.abs(next.position - position) < 3) {
+                next = Object.assign({}, next, {position: 0})
+                settle.restart()
+            }
+        }
+        if (!heard && next.title && next.playing)
+            heard = {title: next.title, artist: next.artist, app: next.app, duration: next.duration, ts: next.ts}
+        media = next
+    }
+
+    Timer {
+        id: settle
+        interval: 2500
+        onTriggered: root.refresh()
     }
 
     function refresh(): void {
@@ -73,8 +106,7 @@ Singleton {
         onSnapshot: data => {
             if (data.recent?.history) root.history = data.recent.history
             if (data.recent?.sessions) root.sessions = data.recent.sessions
-            if (current && data.media && data.media.ts > (root.media?.ts ?? 0))
-                root.media = data.media
+            if (current) root.accept(data.media)
         }
         onCurrentChanged: if (!current) root.media = null
     }

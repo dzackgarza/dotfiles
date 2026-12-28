@@ -20,6 +20,7 @@ StyledRect {
         property string glyph
         property string image
         property string value
+        readonly property bool hovered: hover.hovered
         property string tip
         property color ink: Colours.palette.m3primary
         default property alias content: interactions.data
@@ -63,6 +64,7 @@ StyledRect {
         spacing: 2
         Entry {
             visible: !!Players.active
+            onHoveredChanged: if (hovered && Players.phone) PhoneMedia.refresh()
             glyph: Players.phone ? "smartphone" : Players.active?.isPlaying ? "pause" : "play_arrow"
             tip: [Players.phone ? PhoneMedia.status : Players.active?.identity,Players.active?.trackArtist,Players.active?.trackTitle].filter(Boolean).join("\n")
             TapHandler { onTapped: Players.phone ? Laptop.Desktop.toggle("media") : Players.active?.togglePlaying() }

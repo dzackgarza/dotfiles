@@ -42,7 +42,7 @@ Item {
             root.snapshot(state.data)
             if (joined) root.sample()
         }
-        onStatusChanged: {
+        onStatusChanged: status => {
             if (status === WebSocket.Open) watchdog.restart()
             if (status === WebSocket.Error || status === WebSocket.Closed) {
                 root.publisher = false
