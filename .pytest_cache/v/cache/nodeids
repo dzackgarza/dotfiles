@@ -1,4 +1,14 @@
 [
   "tests/test_starship_mount.py::MountedPrompt::test_git_stays_local",
-  "tests/test_waybar_llm_usage.py::WaybarLlmUsageTest::test_claude_rate_limit_keeps_duet_and_explains_failures"
+  "tests/test_waybar_llm_usage.py::WaybarLlmUsageTest::test_claude_bar_uses_subscription_limits_when_api_spend_is_exhausted",
+  "tests/test_waybar_llm_usage.py::WaybarLlmUsageTest::test_claude_payload_lists_empty_saved_reset_inventory_only_in_tooltip",
+  "tests/test_waybar_llm_usage.py::WaybarLlmUsageTest::test_claude_payload_marks_failed_console_balance",
+  "tests/test_waybar_llm_usage.py::WaybarLlmUsageTest::test_claude_payload_text_is_usage_fable_console_duet",
+  "tests/test_waybar_llm_usage.py::WaybarLlmUsageTest::test_claude_rate_limit_keeps_duet_and_explains_failures",
+  "tests/test_waybar_llm_usage.py::WaybarLlmUsageTest::test_click_opens_usage_page_only_for_accounts_whose_reset_applies",
+  "tests/test_waybar_llm_usage.py::WaybarLlmUsageTest::test_codex_logo_loads_from_active_stylesheet",
+  "tests/test_waybar_llm_usage.py::WaybarLlmUsageTest::test_codex_payload_displays_each_account_from_usage_limits_contract",
+  "tests/test_waybar_llm_usage.py::WaybarLlmUsageTest::test_codex_payload_renders_regular_countdown_and_spark_item_when_exhausted",
+  "tests/test_waybar_llm_usage.py::WaybarLlmUsageTest::test_codex_payload_shows_banked_reset_count_marked_green_when_one_applies",
+  "tests/test_waybar_llm_usage.py::WaybarLlmUsageTest::test_countdown_formats_reset_as_decimal_hours"
 ]
