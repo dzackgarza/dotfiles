@@ -10,5 +10,6 @@
   "tests/test_waybar_llm_usage.py::WaybarLlmUsageTest::test_codex_payload_displays_each_account_from_usage_limits_contract",
   "tests/test_waybar_llm_usage.py::WaybarLlmUsageTest::test_codex_payload_renders_regular_countdown_and_spark_item_when_exhausted",
   "tests/test_waybar_llm_usage.py::WaybarLlmUsageTest::test_codex_payload_shows_banked_reset_count_marked_green_when_one_applies",
-  "tests/test_waybar_llm_usage.py::WaybarLlmUsageTest::test_countdown_formats_reset_as_decimal_hours"
+  "tests/test_waybar_llm_usage.py::WaybarLlmUsageTest::test_countdown_formats_reset_as_decimal_hours",
+  "tests/test_waybar_llm_usage.py::WaybarLlmUsageTest::test_rack_cache_only_supplies_missing_claude_readings"
 ]
