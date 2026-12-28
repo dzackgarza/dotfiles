@@ -1,0 +1,118 @@
+pragma Singleton
+import QtQuick
+import Quickshell
+import Quickshell.Io
+import Quickshell.Hyprland
+import Quickshell.Services.Pipewire
+import Quickshell.Services.UPower
+import Quickshell.Services.Mpris
+
+Singleton {
+    id: root
+    readonly property string home: Quickshell.env("HOME")
+    readonly property string scripts: Quickshell.shellPath("scripts") + "/"
+    property string page: ""
+    property var display: null
+    property bool pinned: false
+    property string error: ""
+    property var metrics: ({})
+    property bool measured: metrics.cores !== undefined
+    readonly property var active: Hyprland.activeToplevel?.lastIpcObject
+    readonly property int pid: active?.pid ?? 0
+    readonly property var battery: UPower.displayDevice
+    readonly property var sink: Pipewire.defaultAudioSink
+    readonly property var source: Pipewire.defaultAudioSource
+    readonly property var player: Mpris.players.values.find(p => p.isPlaying) ?? Mpris.players.values[0]
+    readonly property int percent: Math.round(100 * (battery?.percentage ?? 0))
+    readonly property string eta: battery?.timeToEmpty > 0 ? Theme.duration(battery.timeToEmpty) + " left"
+        : battery?.timeToFull > 0 ? Theme.duration(battery.timeToFull) + " to full" : ""
+    readonly property string power: battery?.isPresent ? Math.abs(battery.changeRate).toFixed(2) + "W" : ""
+    readonly property bool ignoreLid: inhibit.running
+    property string lidPolicy: ""
+    property var updates: ({})
+    property string scheme: ""
+    readonly property bool dark: scheme.includes("dark")
+    function open(name, screen) {
+        display = screen ?? Quickshell.screens.find(s => s.name === Hyprland.focusedMonitor?.name) ?? Quickshell.screens[0]
+        page = name
+    }
+    function toggle(name, screen) {
+        if (page === name && (!screen || display === screen)) close()
+        else open(name,screen)
+    }
+    function close() { page = ""; pinned = false }
+    function launch(argv) {
+        Quickshell.execDetached(argv)
+        if (!pinned) close()
+    }
+    function run(argv) {
+        if (action.running) return
+        error = ""
+        action.exec(argv)
+    }
+    function volume(delta) {
+        if (sink?.audio) sink.audio.volume = Math.min(1.5, Math.max(0, sink.audio.volume + delta))
+    }
+    function brightness(percent) {
+        run(["brightnessctl","-q","-c","backlight","set",Math.max(1,Math.round(percent))+"%"])
+    }
+    function lid() {
+        if (inhibit.running) inhibit.running = false
+        else inhibit.running = true
+    }
+    function updatePid() {
+        if (samples.running) samples.write(pid + "\n")
+    }
+    onPidChanged: updatePid()
+    onPageChanged: {
+        if (page === "control") {
+            appearance.running = true
+            updateStatus.running = true
+        }
+    }
+    PwObjectTracker { objects: [root.sink, root.source].filter(Boolean) }
+    Process {
+        id: samples
+        running: true
+        stdinEnabled: true
+        command: ["python3", "-B", root.scripts+"metrics.py"]
+        onStarted: root.updatePid()
+        stdout: SplitParser { onRead: line => root.metrics = JSON.parse(line) }
+        onExited: { root.metrics = ({}); restart.start() }
+    }
+    Timer { id: restart; interval: 3000; onTriggered: samples.running = true }
+    Process {
+        id: action
+        stderr: StdioCollector { onStreamFinished: if (text.trim()) root.error = text.trim() }
+        onExited: code => {
+            if (code && !root.error) root.error = "Command failed (" + code + ")"
+            appearance.running = true
+        }
+    }
+    Process {
+        id: appearance
+        command: ["gsettings", "get", "org.gnome.desktop.interface","color-scheme"]
+        stdout: StdioCollector { onStreamFinished: root.scheme = text.trim() }
+    }
+    Process {
+        id: updateStatus
+        command: ["python3",root.home+"/.config/hypr/scripts/systemupdate.py","--check"]
+        stdout: StdioCollector { onStreamFinished: if (text.trim()) root.updates = JSON.parse(text) }
+    }
+    Process {
+        running: true
+        command: ["systemd-analyze","cat-config","systemd/logind.conf"]
+        stdout: SplitParser { onRead: line => { if (line.startsWith("HandleLidSwitch=")) root.lidPolicy = line.split("=")[1] } }
+    }
+    Process {
+        id: inhibit
+        command: ["systemd-inhibit","--what=handle-lid-switch","--who=Quickshell","--why=Ignore lid close","--mode=block","sleep","infinity"]
+        onExited: code => { if (code > 0) root.error = "Cannot inhibit lid close" }
+    }
+    Timer {
+        interval: 1200
+        running: root.pid > 0
+        repeat: true
+        onTriggered: Hyprland.refreshToplevels()
+    }
+}
