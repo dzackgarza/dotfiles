@@ -1,0 +1,8 @@
+[Unit]
+Description=Check for new widget releases while the board runs
+PartOf=widget-board.service
+
+[Timer]
+OnActiveSec=1s
+OnUnitActiveSec=1min
+AccuracySec=5s

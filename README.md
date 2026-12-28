@@ -71,8 +71,25 @@ file associations after a portal restart.
   [window-ram](stow/ags/.config/ags/window-ram/app.tsx). Their logs are
   `~/.local/state/ags/control-panel.log` and `~/.local/state/ags/window-ram.log`.
 - **Widget board** is the live background, three phone-shaped panels. The user
-  unit `widget-board.service` runs it. Its [documentation](https://github.com/dzackgarza/coordinator/blob/main/apps/laptop-board/README.md)
-  is in the coordinator repository.
+  unit `widget-board.service` runs a local copy of the [board](https://github.com/dzackgarza/coordinator/blob/main/apps/laptop-board/README.md).
+  WebKit opens the pages through rack’s NW tunnel. While the board runs,
+  `widget-board-releases.timer` checks the private release manifests every
+  minute. If rack is offline, the last manifests remain available locally.
+  To install or update the laptop files from rack, run the following in Bash.
+
+  ```bash
+  (
+    umask 077
+    board="$HOME/.local/share/widget-board"
+    mkdir -p "$board" &&
+    rsync -rtR -e 'ssh -oBatchMode=yes -oClearAllForwardings=yes -oConnectTimeout=6' \
+      rack:gitclones/coordinator/./apps/laptop-board/{board.py,layout.json,widget.py,README.md} \
+      rack:gitclones/coordinator/./apps/nw/control/{desktop.py,network.sh} \
+      'rack:gitclones/coordinator/./data/nw-releases/*/package.json' "$board/" &&
+    systemctl --user daemon-reload &&
+    systemctl --user restart widget-board
+  )
+  ```
 - **User logs** use the system `logrotate` executable via `user-logrotate.timer`
   (every 15 minutes). AGS, Control Plane and OpenCode append-only logs rotate
   daily or above 25 MiB, with five compressed rotations and a 14-day maximum age

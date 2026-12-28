@@ -1,0 +1,8 @@
+[Unit]
+Description=Update private widget release URLs from rack
+
+[Service]
+Type=oneshot
+UMask=0077
+TimeoutStartSec=20s
+ExecStart=/usr/bin/rsync -rtR --timeout=12 -e "ssh -oBatchMode=yes -oClearAllForwardings=yes -oConnectTimeout=6" rack:gitclones/coordinator/./data/nw-releases/*/package.json %h/.local/share/widget-board/

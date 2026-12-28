@@ -1,13 +1,13 @@
 [Unit]
 Description=Widget board behind the windows
-Documentation=file:///home/dzack/coordinator/apps/laptop-board/README.md
+Documentation=file:///home/dzack/.local/share/widget-board/apps/laptop-board/README.md
 PartOf=graphical-session.target
-Wants=coordinator-rack.service
-After=graphical-session.target coordinator-rack.service
+Wants=widget-board-releases.timer
+After=graphical-session.target
 ConditionEnvironment=WAYLAND_DISPLAY
 
 [Service]
-ExecStart=/usr/bin/python3 -u %h/coordinator/apps/laptop-board/board.py
+ExecStart=/usr/bin/python3 -u %h/.local/share/widget-board/apps/laptop-board/board.py
 Restart=on-failure
 RestartSec=10
 
