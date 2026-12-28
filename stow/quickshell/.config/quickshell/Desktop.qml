@@ -1,5 +1,6 @@
 pragma Singleton
 import QtQuick
+import "root:/services" as Shell
 import Quickshell
 import Quickshell.Io
 import Quickshell.Hyprland
@@ -13,7 +14,9 @@ Singleton {
     readonly property string scripts: Quickshell.shellPath("scripts") + "/"
     property int month: 0
     property int zone: 0
-    property string page: ""
+    readonly property var pages: ["dashboard","media","performance","control","usage","projects","battery","notifications"]
+    readonly property var current: display ? Shell.Visibilities.panels[display]?.dashboard : null
+    readonly property string page: current?.visibilities.dashboard ? pages[current.state.currentTab] : ""
     property var display: null
     property bool pinned: false
     property string error: ""
@@ -36,13 +39,19 @@ Singleton {
     readonly property bool dark: scheme.includes("dark")
     function open(name, screen) {
         display = screen ?? Quickshell.screens.find(s => s.name === Hyprland.focusedMonitor?.name) ?? Quickshell.screens[0]
-        page = name
+        const panel = Shell.Visibilities.panels[display]
+        if (!panel) return
+        panel.dashboard.state.currentTab = Math.max(0,pages.indexOf(name))
+        panel.visibilities.dashboard = true
     }
     function toggle(name, screen) {
         if (page === name && (!screen || display === screen)) close()
         else open(name,screen)
     }
-    function close() { page = ""; pinned = false }
+    function close() {
+        pinned = false
+        if (current) current.visibilities.dashboard = false
+    }
     function launch(argv) {
         Quickshell.execDetached(argv)
         if (!pinned) close()

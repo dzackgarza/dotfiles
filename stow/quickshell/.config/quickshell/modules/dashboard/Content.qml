@@ -7,6 +7,7 @@ import Quickshell
 import Quickshell.Widgets
 import QtQuick
 import QtQuick.Layouts
+import "root:/" as Laptop
 
 Item {
     id: root
@@ -53,7 +54,7 @@ Item {
 
             flickableDirection: Flickable.HorizontalFlick
 
-            implicitWidth: currentItem.implicitWidth
+            implicitWidth: Math.max(800,currentItem.implicitWidth)
             implicitHeight: currentItem.implicitHeight
 
             contentX: currentItem.x
@@ -99,6 +100,11 @@ Item {
                 Pane {
                     sourceComponent: Performance {}
                 }
+                Pane { sourceComponent: LaptopPanel { viewName: "ControlsView" } }
+                Pane { sourceComponent: LaptopPanel { viewName: "UsageView" } }
+                Pane { sourceComponent: LaptopPanel { viewName: "Projects" } }
+                Pane { sourceComponent: LaptopPanel { viewName: "BatteryView" } }
+                Pane { sourceComponent: LaptopPanel { viewName: "Inbox" } }
             }
 
             Behavior on contentX {
@@ -124,6 +130,21 @@ Item {
             duration: Appearance.anim.durations.large
             easing.type: Easing.BezierSpline
             easing.bezierCurve: Appearance.anim.curves.emphasized
+        }
+    }
+
+    component LaptopPanel: Flickable {
+        required property string viewName
+        implicitWidth: 830
+        implicitHeight: Math.min(680, Math.max(160, page.implicitHeight))
+        contentHeight: page.implicitHeight
+        flickableDirection: Flickable.VerticalFlick
+        boundsBehavior: Flickable.StopAtBounds
+        clip: true
+        Loader {
+            id: page
+            width: parent.width
+            source: "root:/" + parent.parent.viewName + ".qml"
         }
     }
 

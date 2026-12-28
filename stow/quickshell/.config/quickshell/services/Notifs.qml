@@ -14,10 +14,14 @@ Singleton {
     readonly property list<Notif> list: []
     readonly property list<Notif> popups: list.filter(n => n.popup)
 
+    property bool quiet: false
+    onQuietChanged: if (quiet) for (const item of list) item.popup = false
+
     NotificationServer {
         id: server
 
-        keepOnReload: false
+        keepOnReload: true
+        persistenceSupported: true
         actionsSupported: true
         bodyHyperlinksSupported: true
         bodyImagesSupported: true
@@ -28,7 +32,7 @@ Singleton {
             notif.tracked = true;
 
             root.list.push(notifComp.createObject(root, {
-                popup: true,
+                popup: !root.quiet && !(notif.appName === "Spotify" && notif.urgency === NotificationUrgency.Low),
                 notification: notif
             }));
         }
@@ -79,11 +83,12 @@ Singleton {
         readonly property list<NotificationAction> actions: notification.actions
 
         readonly property Timer timer: Timer {
-            running: true
-            interval: notif.notification.expireTimeout > 0 ? notif.notification.expireTimeout : Config.notifs.defaultExpireTimeout
+            running: notif.popup && notif.notification.expireTimeout !== 0 && notif.urgency !== NotificationUrgency.Critical
+            interval: notif.notification.expireTimeout > 0 ? notif.notification.expireTimeout : notif.urgency === NotificationUrgency.Low ? 4000 : 6000
             onTriggered: {
                 if (Config.notifs.expire)
                     notif.popup = false;
+                if (notif.notification.transient) notif.notification.expire();
             }
         }
 

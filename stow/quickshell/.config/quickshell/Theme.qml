@@ -1,20 +1,22 @@
 pragma Singleton
 import QtQuick
+import "root:/services"
+import "root:/config"
 import Quickshell
 
 Singleton {
-    readonly property color base: "#131d21"
-    readonly property color surface: "#1e2b30"
-    readonly property color raised: "#2b3b40"
-    readonly property color edge: "#394b50"
-    readonly property color ink: "#e1e7dd"
-    readonly property color subtle: "#a0b5b4"
-    readonly property color green: "#b7da9a"
-    readonly property color aqua: "#87d6ca"
-    readonly property color blue: "#99c9ed"
-    readonly property color amber: "#f1c184"
-    readonly property color red: "#fb9995"
-    readonly property string face: "JetBrainsMono Nerd Font"
+    readonly property color base: Colours.palette.m3surface
+    readonly property color surface: Colours.palette.m3surfaceContainer
+    readonly property color raised: Colours.palette.m3surfaceContainerHighest
+    readonly property color edge: Colours.palette.m3outlineVariant
+    readonly property color ink: Colours.palette.m3onSurface
+    readonly property color subtle: Colours.palette.m3onSurfaceVariant
+    readonly property color green: Colours.palette.green
+    readonly property color aqua: Colours.palette.m3primary
+    readonly property color blue: Colours.palette.m3secondary
+    readonly property color amber: Colours.palette.m3tertiary
+    readonly property color red: Colours.palette.m3error
+    readonly property string face: Appearance.font.family.sans
     function warn(p) { return p >= 100 ? red : p >= 80 ? amber : green }
     function bytes(n) { return (n / 1073741824).toFixed(1) }
     function duration(seconds) {

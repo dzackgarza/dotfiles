@@ -4,6 +4,7 @@ import "root:/modules/bar/popouts" as BarPopouts
 import "root:/modules/osd" as Osd
 import Quickshell
 import QtQuick
+import "root:/" as Laptop
 
 MouseArea {
     id: root
@@ -44,7 +45,7 @@ MouseArea {
                 visibilities.osd = false;
                 osdHovered = false;
             }
-            if (!dashboardShortcutActive) {
+            if (!dashboardShortcutActive && !Laptop.Desktop.pinned) {
                 visibilities.dashboard = false;
             }
             popouts.hasCurrent = false;
@@ -81,7 +82,7 @@ MouseArea {
         const showDashboard = inTopPanel(panels.dashboard, x, y);
 
         // Always update visibility based on hover if not in shortcut mode
-        if (!dashboardShortcutActive) {
+        if (!dashboardShortcutActive && !Laptop.Desktop.pinned) {
             visibilities.dashboard = showDashboard;
         } else if (showDashboard) {
             // If hovering over dashboard area while in shortcut mode, transition to hover control
@@ -115,7 +116,7 @@ MouseArea {
                 const inDashboardArea = root.inTopPanel(root.panels.dashboard, root.mouseX, root.mouseY);
                 const inOsdArea = root.inRightPanel(root.panels.osd, root.mouseX, root.mouseY);
 
-                if (!inDashboardArea) {
+                if (!inDashboardArea && !Laptop.Desktop.pinned) {
                     root.visibilities.dashboard = false;
                 }
                 if (!inOsdArea) {

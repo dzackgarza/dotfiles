@@ -32,7 +32,9 @@ Item {
         readonly property string activeLabel: Config.bar.workspaces.activeLabel || (root.isOccupied ? occupiedLabel : label)
 
         animate: true
-        text: Hyprland.activeWsId === root.ws ? activeLabel : root.isOccupied ? occupiedLabel : label
+        readonly property int count: Hyprland.workspaces.values.find(w => w.id === root.ws)?.toplevels.values.length ?? 0
+        textFormat: Text.RichText
+        text: String(root.ws) + (count ? "<sup>" + count + "</sup>" : "")
         color: Config.bar.workspaces.occupiedBg || root.isOccupied || Hyprland.activeWsId === root.ws ? Colours.palette.m3onSurface : Colours.palette.m3outlineVariant
         horizontalAlignment: StyledText.AlignHCenter
         verticalAlignment: StyledText.AlignVCenter

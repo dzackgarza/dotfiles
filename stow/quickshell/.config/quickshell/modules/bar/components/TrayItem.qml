@@ -12,18 +12,20 @@ MouseArea {
 
     required property SystemTrayItem modelData
 
-    acceptedButtons: Qt.LeftButton | Qt.RightButton
+    acceptedButtons: Qt.LeftButton | Qt.RightButton | Qt.MiddleButton
     implicitWidth: Appearance.font.size.small * 2
     implicitHeight: Appearance.font.size.small * 2
 
     onClicked: event => {
-        if (event.button === Qt.LeftButton)
+        if (event.button === Qt.MiddleButton)
+            modelData.secondaryActivate();
+        else if (event.button === Qt.LeftButton && !modelData.onlyMenu)
             modelData.activate();
         else if (modelData.hasMenu)
             menu.open();
     }
 
-    // TODO custom menu
+    onWheel: event => modelData.scroll(event.angleDelta.y, false)
     QsMenuAnchor {
         id: menu
 
@@ -36,6 +38,7 @@ MouseArea {
 
         source: {
             let icon = root.modelData.icon;
+            if (icon.includes("dropboxstatus-")) return "file:///usr/share/pixmaps/dropbox.svg";
             if (icon.includes("?path=")) {
                 const [name, path] = icon.split("?path=");
                 icon = `file://${path}/${name.slice(name.lastIndexOf("/") + 1)}`;

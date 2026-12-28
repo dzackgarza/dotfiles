@@ -9,14 +9,14 @@ JsonObject {
     }
 
     property JsonObject workspaces: JsonObject {
-        property int shown: 5
+        property int shown: 10
         property bool rounded: true
         property bool activeIndicator: true
         property bool occupiedBg: false
-        property bool showWindows: true
+        property bool showWindows: false
         property bool activeTrail: false
-        property string label: "  "
-        property string occupiedLabel: "󰮯 "
-        property string activeLabel: "󰮯 "
+        property string label: ""
+        property string occupiedLabel: ""
+        property string activeLabel: ""
     }
 }

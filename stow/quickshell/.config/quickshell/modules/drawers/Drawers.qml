@@ -9,6 +9,7 @@ import Quickshell.Wayland
 import Quickshell.Hyprland
 import QtQuick
 import QtQuick.Effects
+import "root:/" as Laptop
 
 Variants {
     model: Quickshell.screens
@@ -116,6 +117,10 @@ Variants {
                 property bool session
                 property bool launcher
                 property bool dashboard
+                onDashboardChanged: {
+                    if (dashboard) Laptop.Desktop.display = scope.modelData
+                    else if (Laptop.Desktop.display === scope.modelData) Laptop.Desktop.pinned = false
+                }
 
                 Component.onCompleted: Visibilities.screens[scope.modelData] = this
             }

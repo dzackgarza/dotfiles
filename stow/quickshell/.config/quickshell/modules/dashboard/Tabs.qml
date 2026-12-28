@@ -42,10 +42,11 @@ Item {
             text: qsTr("Performance")
         }
 
-        // Tab {
-        //     iconName: "workspaces"
-        //     text: qsTr("Workspaces")
-        // }
+        Tab { iconName: "tune"; text: qsTr("Controls") }
+        Tab { iconName: "data_usage"; text: qsTr("Usage") }
+        Tab { iconName: "account_tree"; text: qsTr("Repos") }
+        Tab { iconName: "battery_charging_80"; text: qsTr("Battery") }
+        Tab { iconName: "notifications"; text: qsTr("Alerts") }
     }
 
     Item {

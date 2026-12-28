@@ -59,7 +59,7 @@ Item {
             }
 
             MaterialIcon {
-                required property Bluetooth.Device modelData
+                required property var modelData
 
                 animate: true
                 text: Icons.getBluetoothIcon(modelData.icon)

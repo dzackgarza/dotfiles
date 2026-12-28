@@ -14,7 +14,7 @@ Item {
         acc[curr.id] = curr.lastIpcObject.windows > 0;
         return acc;
     }, {})
-    readonly property int groupOffset: Math.floor((Hyprland.activeWsId - 1) / Config.bar.workspaces.shown) * Config.bar.workspaces.shown
+    readonly property int groupOffset: 0
 
     implicitWidth: layout.implicitWidth
     implicitHeight: layout.implicitHeight
@@ -27,7 +27,7 @@ Item {
         layer.smooth: true
 
         Repeater {
-            model: Config.bar.workspaces.shown
+            model: Math.max(Config.bar.workspaces.shown, ...Hyprland.workspaces.values.map(w => w.id).filter(n => n < 100))
 
             Workspace {
                 occupied: root.occupied
