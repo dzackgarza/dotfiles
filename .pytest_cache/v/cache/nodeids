@@ -1,3 +1,4 @@
 [
-  "tests/test_starship_mount.py::MountedPrompt::test_git_stays_local"
+  "tests/test_starship_mount.py::MountedPrompt::test_git_stays_local",
+  "tests/test_waybar_llm_usage.py::WaybarLlmUsageTest::test_claude_rate_limit_keeps_duet_and_explains_failures"
 ]
