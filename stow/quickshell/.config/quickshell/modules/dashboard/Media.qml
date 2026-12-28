@@ -7,7 +7,6 @@ import "root:/utils"
 import "root:/config"
 import Quickshell
 import Quickshell.Widgets
-import Quickshell.Services.Mpris
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Effects
@@ -409,8 +408,16 @@ Item {
                                     IconImage {
                                         id: playerIcon
 
-                                        source: player.modelData === PhoneMedia ? Quickshell.iconPath("phone") : Icons.getAppIcon(player.modelData.identity, "image-missing")
+                                        visible: player.modelData !== PhoneMedia
+                                        source: visible ? Icons.getAppIcon(player.modelData.identity, "image-missing") : ""
                                         implicitSize: Math.round(identity.implicitHeight * 0.9)
+                                    }
+
+                                    MaterialIcon {
+                                        visible: player.modelData === PhoneMedia
+                                        text: "smartphone"
+                                        color: Colours.palette.m3onSecondaryContainer
+                                        font.pointSize: identity.font.pointSize
                                     }
 
                                     StyledText {
@@ -466,8 +473,16 @@ Item {
                                 IconImage {
                                     id: currentIcon
 
-                                    source: Players.phone ? Quickshell.iconPath("phone") : Players.active ? Icons.getAppIcon(Players.active.identity, "multimedia-player") : Quickshell.iconPath("multimedia-player")
+                                    visible: !Players.phone
+                                    source: Players.phone ? "" : Players.active ? Icons.getAppIcon(Players.active.identity, "multimedia-player") : Quickshell.iconPath("multimedia-player")
                                     implicitSize: Math.round(currentIdentity.implicitHeight * 0.9)
+                                }
+
+                                MaterialIcon {
+                                    visible: Players.phone
+                                    text: "smartphone"
+                                    color: Colours.palette.m3onSecondaryContainer
+                                    font.pointSize: currentIdentity.font.pointSize
                                 }
 
                                 StyledText {

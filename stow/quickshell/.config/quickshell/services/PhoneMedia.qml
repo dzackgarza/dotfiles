@@ -44,12 +44,19 @@ Singleton {
     }
 
     function update(value): void {
+        if (value && live && value.title === live.title && value.artist === live.artist
+                && value.playing === live.playing && value.position === live.position) return
         if (value) {
             last = Object.assign({}, value, {ts: Math.floor(Date.now() / 1000)})
             checkedAt = Date.now()
         }
         live = value
+        if (isPlaying) expiry.restart()
+        else expiry.stop()
     }
+
+    // Android publishes a position every second while playing. A stalled feed is history.
+    Timer { id: expiry; interval: 8000; onTriggered: root.update(null) }
 
     Component.onCompleted: refresh()
     onViewingChanged: if (viewing) refresh()

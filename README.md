@@ -72,6 +72,16 @@ file associations after a portal restart.
   clock speed and the percentage of time outside RC6 deep idle. Click the
   battery for charge history and the LOESS and ARIMA forecast. Right-click
   the rail clock to switch between month and year. Scroll to change the date.
+- **Media** shows laptop players and a read-only Phone source. Click the
+  phone icon on the rail or choose Phone in the Media player selector.
+  [PhoneMedia](stow/quickshell/.config/quickshell/services/PhoneMedia.qml)
+  reads the Pixel's `android.media` updates through Coordinator's Pip feed.
+  It ignores cached playback flags when the phone widget disconnects. The
+  [reader](stow/quickshell/.config/quickshell/scripts/phone_media.py)
+  checks the latest YouTube Music event through the Oma SSH tunnel on startup
+  and while viewing the dashboard without a live feed. “Last played” shows
+  the observation time, not a claim that playback is continuing. An active
+  laptop player takes priority unless you select a source manually.
 - **Controls** opens from the rail's sliders icon. It includes Wi-Fi, Bluetooth,
   power, screen and keyboard brightness, volume, microphone, lid handling,
   notifications and package status. The disk arrows open `iostat` on left-click

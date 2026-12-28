@@ -64,7 +64,7 @@ StyledRect {
         Entry {
             visible: !!Players.active
             glyph: Players.phone ? "smartphone" : Players.active?.isPlaying ? "pause" : "play_arrow"
-            tip: [Players.phone ? "Phone · " + PhoneMedia.status : Players.active?.identity,Players.active?.trackArtist,Players.active?.trackTitle].filter(Boolean).join("\n")
+            tip: [Players.phone ? PhoneMedia.status : Players.active?.identity,Players.active?.trackArtist,Players.active?.trackTitle].filter(Boolean).join("\n")
             TapHandler { onTapped: Players.phone ? Laptop.Desktop.toggle("media") : Players.active?.togglePlaying() }
             TapHandler { acceptedButtons: Qt.MiddleButton; onTapped: if (!Players.phone) Players.active?.previous() }
             TapHandler { acceptedButtons: Qt.RightButton; onTapped: if (!Players.phone) Players.active?.next() }
