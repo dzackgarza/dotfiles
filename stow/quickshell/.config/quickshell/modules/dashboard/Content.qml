@@ -7,7 +7,6 @@ import Quickshell
 import Quickshell.Widgets
 import QtQuick
 import QtQuick.Layouts
-import "root:/" as Laptop
 
 Item {
     id: root
@@ -130,21 +129,6 @@ Item {
             duration: Appearance.anim.durations.large
             easing.type: Easing.BezierSpline
             easing.bezierCurve: Appearance.anim.curves.emphasized
-        }
-    }
-
-    component LaptopPanel: Flickable {
-        required property string viewName
-        implicitWidth: 830
-        implicitHeight: Math.min(680, Math.max(160, page.implicitHeight))
-        contentHeight: page.implicitHeight
-        flickableDirection: Flickable.VerticalFlick
-        boundsBehavior: Flickable.StopAtBounds
-        clip: true
-        Loader {
-            id: page
-            width: parent.width
-            source: "root:/" + parent.parent.viewName + ".qml"
         }
     }
 
