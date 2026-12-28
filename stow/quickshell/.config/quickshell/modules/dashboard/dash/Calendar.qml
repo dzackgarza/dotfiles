@@ -1,13 +1,5 @@
 pragma ComponentBehavior: Bound
 
-    StyledText {
-        visible: Laptop.Desktop.month !== 0
-        anchors.horizontalCenter: parent.horizontalCenter
-        text: Qt.formatDate(grid.shown, "MMMM yyyy")
-        color: Colours.palette.m3primary
-        TapHandler { onTapped: Laptop.Desktop.month = 0 }
-    }
-
 import "root:/widgets"
 import "root:/services"
 import "root:/config"
@@ -22,6 +14,14 @@ Column {
     anchors.right: parent.right
     padding: Appearance.padding.large
     spacing: Appearance.spacing.small
+
+    StyledText {
+        visible: Laptop.Desktop.month !== 0
+        anchors.horizontalCenter: parent.horizontalCenter
+        text: Qt.formatDate(grid.shown, "MMMM yyyy")
+        color: Colours.palette.m3primary
+        TapHandler { onTapped: Laptop.Desktop.month = 0 }
+    }
 
     DayOfWeekRow {
         id: days
