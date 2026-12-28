@@ -14,6 +14,9 @@ Singleton {
     readonly property string scripts: Quickshell.shellPath("scripts") + "/"
     property int month: 0
     property bool yearView: false
+    property var selectedDate: null
+    onMonthChanged: selectedDate = null
+    onYearViewChanged: if (yearView) selectedDate = null
     readonly property var pages: ["dashboard","media","performance","control","usage","projects","battery","notifications"]
     readonly property var current: display ? Shell.Visibilities.panels[display]?.dashboard : null
     readonly property string page: current?.visibilities.dashboard ? pages[current.state.currentTab] : ""
@@ -83,7 +86,7 @@ Singleton {
     }
     onPidChanged: updatePid()
     onPageChanged: {
-        if (page !== "dashboard") { month = 0; yearView = false }
+        if (page !== "dashboard") { month = 0; yearView = false; selectedDate = null }
         if (page === "control") {
             updateStatus.running = true
         }

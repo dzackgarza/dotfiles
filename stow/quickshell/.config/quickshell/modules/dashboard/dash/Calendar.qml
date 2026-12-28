@@ -13,19 +13,20 @@ Column {
     anchors.left: parent.left
     anchors.right: parent.right
     property int indexInYear: -1
-    property string selectedDate: ""
+    readonly property var selectedDate: Laptop.Desktop.selectedDate
     readonly property bool compact: indexInYear >= 0
     padding: compact ? Appearance.padding.small : Appearance.padding.large
     spacing: Appearance.spacing.small
 
     StyledText {
-        visible: root.compact || Laptop.Desktop.month !== 0 || root.selectedDate !== ""
+        visible: root.compact || Laptop.Desktop.month !== 0 || root.selectedDate !== null
         anchors.horizontalCenter: parent.horizontalCenter
-        text: root.selectedDate || Qt.formatDate(new Date(grid.year, grid.month, 1), "MMMM yyyy")
+        text: root.selectedDate ? Qt.formatDate(root.selectedDate, "dddd, MMMM d yyyy")
+                                : Qt.formatDate(new Date(grid.year, grid.month, 1), "MMMM yyyy")
         color: Colours.palette.m3primary
         TapHandler {
             onTapped: {
-                root.selectedDate = ""
+                Laptop.Desktop.selectedDate = null
                 Laptop.Desktop.month = root.compact ? (grid.year - Time.date.getFullYear()) * 12 + grid.month - Time.date.getMonth() : 0
                 Laptop.Desktop.yearView = false
             }
@@ -55,11 +56,9 @@ Column {
         readonly property date shown: new Date(Time.date.getFullYear(), Time.date.getMonth()+Laptop.Desktop.month, 1)
         month: root.compact ? root.indexInYear : shown.getMonth()
         year: shown.getFullYear()
-        onMonthChanged: root.selectedDate = ""
-        onYearChanged: root.selectedDate = ""
         onClicked: date => {
             Laptop.Desktop.month = (date.getFullYear() - Time.date.getFullYear()) * 12 + date.getMonth() - Time.date.getMonth()
-            root.selectedDate = Qt.formatDate(date, "dddd, MMMM d yyyy")
+            Laptop.Desktop.selectedDate = date
             Laptop.Desktop.yearView = false
         }
         WheelHandler { onWheel: event => Laptop.Desktop.month -= Math.sign(event.angleDelta.y) * (root.compact ? 12 : 1) }
@@ -86,7 +85,7 @@ Column {
 
                 radius: Appearance.rounding.full
                 color: day.model.today ? Colours.palette.m3primary : "transparent"
-                border.width: root.selectedDate === Qt.formatDate(day.model.date, "dddd, MMMM d yyyy") ? 2 : 0
+                border.width: root.selectedDate?.toDateString() === day.model.date.toDateString() ? 2 : 0
                 border.color: Colours.palette.m3tertiary
 
                 StyledText {
