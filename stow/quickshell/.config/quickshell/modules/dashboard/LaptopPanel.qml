@@ -1,4 +1,5 @@
 import QtQuick
+import "root:/" as Laptop
 
 Flickable {
     id: panel
@@ -12,6 +13,7 @@ Flickable {
     Loader {
         id: page
         width: panel.width
+        active: Laptop.Desktop.page === ({ControlsView:"control", Projects:"projects", UsageView:"usage", BatteryView:"battery", Inbox:"notifications"})[panel.viewName]
         source: "root:/" + panel.viewName + ".qml"
     }
 }

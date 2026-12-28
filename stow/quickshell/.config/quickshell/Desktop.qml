@@ -25,9 +25,9 @@ Singleton {
     readonly property var active: Hyprland.activeToplevel?.lastIpcObject
     readonly property int pid: active?.pid ?? 0
     readonly property var battery: UPower.displayDevice
-    readonly property var sink: Pipewire.defaultAudioSink
-    readonly property var source: Pipewire.defaultAudioSource
-    readonly property var player: Mpris.players.values.find(p => p.isPlaying) ?? Mpris.players.values[0]
+    readonly property var sink: Shell.Audio.sink
+    readonly property var source: Shell.Audio.source
+    readonly property var player: Shell.Players.active
     readonly property int percent: Math.round(100 * (battery?.percentage ?? 0))
     readonly property string eta: battery?.timeToEmpty > 0 ? Theme.duration(battery.timeToEmpty) + " left"
         : battery?.timeToFull > 0 ? Theme.duration(battery.timeToFull) + " to full" : ""
@@ -67,6 +67,14 @@ Singleton {
     function brightness(percent) {
         run(["brightnessctl","-q","-c","backlight","set",Math.max(1,Math.round(percent))+"%"])
     }
+    function cycleKeys() {
+        const k = metrics.keys
+        if (k) run(["brightnessctl","-q","-d","platform::kbd_backlight","set",String((k[0]+1)%(k[1]+1))])
+    }
+    function diskTool(byProcess) {
+        launch(byProcess ? ["kitty","--title","disk-io-processes","-e","pidstat","-d","1"] :
+               ["kitty","--title","disk-io","-e","iostat","-dx","1"])
+    }
     function lid() {
         if (inhibit.running) inhibit.running = false
         else inhibit.running = true
@@ -81,7 +89,7 @@ Singleton {
             updateStatus.running = true
         }
     }
-    PwObjectTracker { objects: [root.sink, root.source].filter(Boolean) }
+
     Process {
         id: samples
         running: true

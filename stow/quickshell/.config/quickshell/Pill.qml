@@ -1,7 +1,8 @@
 import QtQuick
+import "root:/widgets"
 import QtQuick.Controls as Controls
 
-Rectangle {
+StyledRect {
     id: root
     property alias text: caption.text
     property alias size: caption.font.pixelSize
@@ -30,21 +31,17 @@ Rectangle {
         anchors.rightMargin: root.pad
         horizontalAlignment: Text.AlignHCenter
     }
-    MouseArea {
+    StateLayer {
         id: hit
-        anchors.fill: parent
-        cursorShape: Qt.PointingHandCursor
-        hoverEnabled: true
+        radius: root.radius
         acceptedButtons: Qt.LeftButton | Qt.MiddleButton | Qt.RightButton | Qt.BackButton | Qt.ForwardButton
-        onClicked: e => {
+        function onClicked(e): void {
             if (e.button === Qt.RightButton) root.rightClick()
             else if (e.button === Qt.MiddleButton) root.middle()
             else if (e.button === Qt.LeftButton) root.clicked()
             else root.extra(e.button)
         }
-        onWheel: e => {
-            if (e.angleDelta.y) root.scroll(Math.sign(e.angleDelta.y))
-        }
+
         Controls.ToolTip.visible: containsMouse && root.tip.length > 0
         Controls.ToolTip.delay: 300
         Controls.ToolTip.text: root.tip

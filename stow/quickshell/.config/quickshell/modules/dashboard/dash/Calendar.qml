@@ -5,6 +5,7 @@ import "root:/services"
 import "root:/config"
 import QtQuick
 import QtQuick.Controls
+import "root:/" as Laptop
 
 Column {
     id: root
@@ -33,6 +34,11 @@ Column {
 
     MonthGrid {
         id: grid
+        readonly property date shown: new Date(Time.date.getFullYear(), Time.date.getMonth()+Laptop.Desktop.month, 1)
+        month: shown.getMonth()
+        year: shown.getFullYear()
+        onClicked: date => Laptop.Desktop.launch(["gnome-calendar","--date",Qt.formatDate(date,"yyyy-MM-dd")])
+        WheelHandler { onWheel: event => Laptop.Desktop.month -= Math.sign(event.angleDelta.y) }
 
         anchors.left: parent.left
         anchors.right: parent.right

@@ -1,7 +1,8 @@
 import QtQuick
 import QtQuick.Layouts
+import "root:/widgets"
 
-Rectangle {
+StyledRect {
     default property alias content: layout.data
     Layout.fillWidth: true
     implicitHeight: layout.implicitHeight + 26

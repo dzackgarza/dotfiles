@@ -104,8 +104,8 @@ Item {
                     const activeWs = Hyprland.activeToplevel?.workspace?.name;
                     if (activeWs?.startsWith("special:"))
                         Hyprland.dispatch(`togglespecialworkspace ${activeWs.slice(8)}`);
-                    else if (event.angleDelta.y < 0 || Hyprland.activeWsId > 1)
-                        Hyprland.dispatch(`workspace r${event.angleDelta.y > 0 ? "-" : "+"}1`);
+                    else
+                        Hyprland.dispatch(`workspace e${event.angleDelta.y > 0 ? "+" : "-"}1`);
                 }
             }
 
@@ -121,10 +121,18 @@ Item {
 
             anchors.horizontalCenter: parent.horizontalCenter
             anchors.top: workspaces.bottom
-            anchors.bottom: tray.top
+            anchors.bottom: strip.top
             anchors.margins: Appearance.spacing.large
 
             monitor: Brightness.getMonitorForScreen(root.screen)
+        }
+
+        LaptopStrip {
+            id: strip
+            anchors.horizontalCenter: parent.horizontalCenter
+            anchors.bottom: tray.top
+            anchors.bottomMargin: Appearance.spacing.normal
+            compact: tray.y - workspaces.height < 430
         }
 
         Tray {

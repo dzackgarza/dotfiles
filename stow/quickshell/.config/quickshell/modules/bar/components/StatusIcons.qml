@@ -5,6 +5,7 @@ import "root:/config"
 import Quickshell
 import Quickshell.Services.UPower
 import QtQuick
+import "root:/" as Laptop
 
 Item {
     id: root
@@ -71,6 +72,7 @@ Item {
 
     MaterialIcon {
         id: battery
+        TapHandler { onTapped: Laptop.Desktop.toggle("battery") }
 
         anchors.horizontalCenter: devices.horizontalCenter
         anchors.top: repeater.count > 0 ? devices.bottom : bluetooth.bottom

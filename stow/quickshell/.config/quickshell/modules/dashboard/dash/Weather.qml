@@ -3,6 +3,7 @@ import "root:/services"
 import "root:/config"
 import "root:/utils"
 import QtQuick
+import "root:/" as Laptop
 
 Item {
     id: root
@@ -11,7 +12,7 @@ Item {
 
     implicitWidth: icon.implicitWidth + info.implicitWidth + info.anchors.leftMargin
 
-    Component.onCompleted: Weather.reload()
+    TapHandler { onTapped: Laptop.Desktop.open("battery") }
 
     MaterialIcon {
         id: icon
@@ -20,7 +21,7 @@ Item {
         anchors.left: parent.left
 
         animate: true
-        text: Weather.icon || "cloud_alert"
+        text: Laptop.Desktop.battery?.timeToFull > 0 ? "battery_charging_full" : "battery_full"
         color: Colours.palette.m3secondary
         font.pointSize: Appearance.font.size.extraLarge * 2
     }
@@ -38,7 +39,7 @@ Item {
             anchors.horizontalCenter: parent.horizontalCenter
 
             animate: true
-            text: `${Weather.temperature}°C`
+            text: Laptop.Desktop.percent + "%"
             color: Colours.palette.m3primary
             font.pointSize: Appearance.font.size.extraLarge
             font.weight: 500
@@ -48,7 +49,7 @@ Item {
             anchors.horizontalCenter: parent.horizontalCenter
 
             animate: true
-            text: Weather.description || qsTr("No weather")
+            text: Laptop.Desktop.power + "   " + Laptop.Desktop.eta
 
             elide: Text.ElideRight
             width: Math.min(implicitWidth, root.parent.width - icon.implicitWidth - info.anchors.leftMargin - Appearance.padding.large * 2)

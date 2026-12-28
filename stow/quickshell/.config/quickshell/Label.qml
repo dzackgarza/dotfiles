@@ -1,6 +1,7 @@
 import QtQuick
+import "root:/widgets"
 
-Text {
+StyledText {
     color: Theme.ink
     font.family: Theme.face
     font.pixelSize: 13
