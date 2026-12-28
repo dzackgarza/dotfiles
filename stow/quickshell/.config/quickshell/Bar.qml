@@ -180,7 +180,7 @@ PanelWindow {
                     id: icon
                     anchors.centerIn: parent
                     implicitSize: 18
-                    source: tray.modelData.icon
+                    source: tray.modelData.icon.toString().includes("dropboxstatus-logo") ? "file:///usr/share/pixmaps/dropbox.svg" : tray.modelData.icon
                     asynchronous: true
                     backer.retainWhileLoading: true
                     visible: status !== Image.Error

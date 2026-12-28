@@ -9,11 +9,13 @@ ShellRoot {
             required property var modelData
             Bar { id: panel; screen: modelData }
             WindowStats { screen: modelData }
+            Drawer { screen: modelData; bar: panel }
+            Toasts { screen: modelData }
         }
     }
     IpcHandler {
         target: "desktop"
-        function show(page: string): void { Desktop.open(page) }
+        function open(page: string): void { Desktop.open(page) }
         function toggle(page: string): void { Desktop.toggle(page) }
         function close(): void { Desktop.close() }
         function quiet(): void { Alerts.toggleQuiet() }
