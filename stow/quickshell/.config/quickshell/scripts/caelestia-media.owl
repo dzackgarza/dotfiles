@@ -1,0 +1,12 @@
+// Unassigned panel. No home tile, gesture, or playback actions.
+panel "Caelestia media" {
+  meta { owl: 27 }
+  source m = android.media
+
+  on m first {
+    let data = toJson({available: value.available, playing: value.playing, title: value.title, artist: value.artist, album: value.album, app: value.app, position: value.position, duration: value.duration, speed: value.speed})
+    run("umask 077; f=/run/user/0/caelestia-media.json; printf '%s' ${sh(data)} > $f.$$ && mv -f $f.$$ $f")
+  }
+
+  Box {}
+}
