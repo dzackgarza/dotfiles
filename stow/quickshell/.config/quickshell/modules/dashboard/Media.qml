@@ -459,7 +459,7 @@ Item {
                                 IconImage {
                                     id: currentIcon
 
-                                    source: Icons.getAppIcon(Players.active?.identity ?? "", "multimedia-player")
+                                    source: Players.active ? Icons.getAppIcon(Players.active.identity, "multimedia-player") : Quickshell.iconPath("multimedia-player")
                                     implicitSize: Math.round(currentIdentity.implicitHeight * 0.9)
                                 }
 
