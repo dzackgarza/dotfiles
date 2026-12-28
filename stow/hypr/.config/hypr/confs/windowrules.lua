@@ -179,14 +179,9 @@ hl.layer_rule({ match = { namespace = "rofi" }, blur = true })
 hl.layer_rule({ match = { namespace = "rofi" }, ignore_alpha = 0 })
 hl.layer_rule({ match = { namespace = "notifications" }, ignore_alpha = 0 })
 hl.layer_rule({ match = { namespace = "logout_dialog" }, blur = true })
-hl.layer_rule({ match = { namespace = "swaync-control-center" }, blur = true })
-hl.layer_rule({ match = { namespace = "swaync-notification-window" }, blur = true })
-hl.layer_rule({ match = { namespace = "swaync-control-center" }, ignore_alpha = 0 })
-hl.layer_rule({ match = { namespace = "swaync-notification-window" }, ignore_alpha = 0 })
 
 hl.layer_rule({ match = { namespace = "code" }, blur = true })
 hl.layer_rule({ match = { namespace = "code-oss" }, blur = true })
-hl.layer_rule({ match = { namespace = "waybar" }, blur = true })
 
 ----------------
 -- PDF BUCKET --

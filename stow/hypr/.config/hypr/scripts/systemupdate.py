@@ -185,8 +185,6 @@ def query_updates():
 
 def package_update():
     """Perform package update."""
-    scripts_dir = Path(__file__).parent
-    waybar_reload_script = scripts_dir / "waybar-reload.sh"
 
     # Update for pacman-based systems
     if shutil.which("pacman"):
@@ -201,9 +199,7 @@ def package_update():
     elif shutil.which("zypper"):
         subprocess.run(["kitty", "--title", "update", "sh", "-c", "sudo zypper dup"])
 
-    # Reload waybar (if the script exists)
-    if waybar_reload_script.exists():
-        subprocess.run([str(waybar_reload_script), "--reload"])
+    write_state(query_updates())
 
 
 def main():
