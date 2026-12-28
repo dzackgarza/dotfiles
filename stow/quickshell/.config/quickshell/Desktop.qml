@@ -11,6 +11,8 @@ Singleton {
     id: root
     readonly property string home: Quickshell.env("HOME")
     readonly property string scripts: Quickshell.shellPath("scripts") + "/"
+    property int month: 0
+    property int zone: 0
     property string page: ""
     property var display: null
     property bool pinned: false
@@ -111,7 +113,8 @@ Singleton {
     }
     Timer {
         interval: 1200
-        running: root.pid > 0
+        running: true
+        triggeredOnStart: true
         repeat: true
         onTriggered: Hyprland.refreshToplevels()
     }

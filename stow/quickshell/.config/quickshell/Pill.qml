@@ -13,7 +13,7 @@ Rectangle {
     property alias hovered: hit.containsMouse
     property alias rich: caption.textFormat
     signal clicked()
-    signal right()
+    signal rightClick()
     signal middle()
     signal scroll(int steps)
     signal extra(int button)
@@ -37,7 +37,7 @@ Rectangle {
         hoverEnabled: true
         acceptedButtons: Qt.LeftButton | Qt.MiddleButton | Qt.RightButton | Qt.BackButton | Qt.ForwardButton
         onClicked: e => {
-            if (e.button === Qt.RightButton) root.right()
+            if (e.button === Qt.RightButton) root.rightClick()
             else if (e.button === Qt.MiddleButton) root.middle()
             else if (e.button === Qt.LeftButton) root.clicked()
             else root.extra(e.button)
