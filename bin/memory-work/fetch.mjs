@@ -15,13 +15,32 @@ const socket=new WebSocket(tab.webSocketDebuggerUrl);
 let seq=0,handlers=new Map();
 await new Promise((ok,no)=>{socket.onopen=ok;socket.onerror=no})
 socket.onmessage=e=>{let msg=JSON.parse(e.data);if(handlers.has(msg.id)){handlers.get(msg.id)(msg);handlers.delete(msg.id)}}
-const send=(method,params={})=>new Promise(resolve=>{handlers.set(++seq,resolve);socket.send(JSON.stringify({method,params,id:seq}))})
+socket.onclose=()=>{if(handlers.size){console.error("Work tab disconnected");process.exit(1)}};
+const send=(method,params={})=>new Promise((resolve,reject)=>{
+ if(socket.readyState!==1) return reject(Error("Work tab closed"));
+ const id=++seq;
+ const timer=setTimeout(()=>{handlers.delete(id);reject(Error("browser timeout"))},45000);
+ handlers.set(id,result=>{clearTimeout(timer);resolve(result)});
+ socket.send(JSON.stringify({method,params,id}))
+})
 const proto=(await send('Runtime.evaluate',{expression:"WebSocket.prototype"})).result.result.objectId;
 const sockets=(await send('Runtime.queryObjects',{prototypeObjectId:proto})).result.objects.objectId;
+// Media-heavy turns may exceed a single debugger frame. Keep the response
+// in this debugger context and release it as soon as it has been copied.
 async function call(fn,...args){
- const r=await send("Runtime.callFunctionOn",{objectId:sockets,functionDeclaration:fn.toString(),arguments:args.map(value=>({value})),awaitPromise:true,returnByValue:true});
- if(!r.result||r.result.exceptionDetails)throw Error("browser unavailable");
- return r.result.result.value
+ const r=await send("Runtime.callFunctionOn",{objectId:sockets,functionDeclaration:"async function(...args){return [JSON.stringify(await ("+fn.toString()+").apply(this,args))]}",arguments:args.map(value=>({value})),awaitPromise:true});
+ const objectId=r.result?.result?.objectId;
+ if(!objectId||r.result.exceptionDetails)throw Error("Work connection unavailable");
+ try {
+ let data="";
+ for(;;){
+ const chunk=await send("Runtime.callFunctionOn",{objectId,functionDeclaration:"function(i){return this[0].slice(i,i+524288)}",arguments:[{value:data.length}],returnByValue:true});
+ const part=chunk.result?.result?.value;
+ if(typeof part!=="string")throw Error('incomplete response');
+ data+=part;
+ if(part.length<524288)return JSON.parse(data);
+ }
+ } finally {await send("Runtime.releaseObject",{objectId})}
 }
 async function read(method,params) {
  const result=await call(function(method,params){
