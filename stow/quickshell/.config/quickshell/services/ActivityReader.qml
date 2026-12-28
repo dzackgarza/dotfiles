@@ -1,33 +1,72 @@
+pragma ComponentBehavior: Bound
+
 import QtQuick
+import QtWebSockets
 import Quickshell
 import Quickshell.Io
 
-Process {
+Item {
+    id: root
     signal snapshot(var data)
-    id: stream
-    required property string host
-    property bool current: false
-    running: true
-    stdinEnabled: true
-    command: ["python3", "-B", Quickshell.shellPath("scripts/phone_media.py"), host]
-    stdout: SplitParser {
-        onRead: line => {
-            const data = JSON.parse(line)
-            if (data.error) {
-                if (data.error === "live_plays.db") stream.current = false
-                console.warn("Phone activity", stream.host, data.error, data.reason)
-                return
+    readonly property bool current: wire.status === WebSocket.Open && publisher
+    property bool publisher: false
+
+    // Extract only the NW viewer credential. Never pass the device key to Qt.
+    Process {
+        running: true
+        command: ["sed", "-n", "s/^export CAELESTIA_MEDIA_VIEW=//p", Quickshell.env("HOME") + "/.envrc"]
+        stdout: SplitParser {
+            onRead: line => {
+                if (!/^[a-f0-9]{64}\.[a-f0-9]{64}$/.test(line)) return
+                const [room, view] = line.split(".")
+                wire.requestedSubprotocols = [view]
+                wire.url = "wss://nw-rack.dzackgarza.com/" + room + "/wire"
+                wire.active = true
             }
-            if (data.event) stream.current = true
-            stream.snapshot(data)
         }
     }
-    onExited: {
-        current = false
-        retry.restart()
+
+    function sample(): void {
+        if (current) wire.sendTextMessage('{"id":"sample"}')
     }
-    readonly property Timer retry: Timer {
-        interval: 30000
-        onTriggered: stream.running = true
+
+    WebSocket {
+        id: wire
+        active: false
+        onTextMessageReceived: message => {
+            const state = JSON.parse(message)
+            if (!state.data) return
+            watchdog.restart()
+            const joined = !root.publisher && state.connected
+            root.publisher = state.connected
+            root.snapshot(state.data)
+            if (joined) root.sample()
+        }
+        onStatusChanged: {
+            if (status === WebSocket.Open) watchdog.restart()
+            if (status === WebSocket.Error || status === WebSocket.Closed) {
+                root.publisher = false
+                watchdog.stop()
+                active = false
+                retry.restart()
+            }
+        }
+    }
+
+    Timer {
+        running: root.current
+        interval: 12000
+        repeat: true
+        onTriggered: root.sample()
+    }
+    Timer {
+        id: watchdog
+        interval: 40000
+        onTriggered: wire.active = false
+    }
+    Timer {
+        id: retry
+        interval: 5000
+        onTriggered: wire.active = true
     }
 }

@@ -158,7 +158,7 @@ Item {
         ElideText {
             id: title
 
-            label: (Players.active?.trackTitle ?? qsTr("No media")) || qsTr("Unknown title")
+            label: (Players.active?.trackTitle ?? qsTr("No media")) || (Players.phone ? "Phone" : qsTr("Unknown title"))
             color: Colours.palette.m3primary
             font.pointSize: Appearance.font.size.normal
         }

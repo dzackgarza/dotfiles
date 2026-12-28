@@ -9,7 +9,7 @@ Singleton {
     id: root
 
     readonly property list<MprisPlayer> localPlayers: Mpris.players.values.filter(p => p.ready && p.identity && p.identity !== "playerctld")
-    readonly property var list: PhoneMedia.trackTitle ? [...localPlayers, PhoneMedia] : [...localPlayers]
+    readonly property var list: [...localPlayers, PhoneMedia]
     property var manualActive: null
     readonly property var active: manualActive ?? list.find(p => p.isPlaying)
         ?? localPlayers.find(p => p.identity === "Spotify") ?? list[0] ?? null

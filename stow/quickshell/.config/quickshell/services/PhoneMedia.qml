@@ -8,22 +8,26 @@ Singleton {
     id: root
 
     readonly property string identity: "Phone"
-    property var event: null
+    property var media: null
     property var sessions: []
     property var history: []
-    readonly property var track: (history[0]?.ts ?? 0) > (event?.ts ?? 0) ? history[0] : event
+    readonly property real now: Time.date.getTime() / 1000
+    readonly property bool observing: reader.current && !!media && now - media.ts < 28
+    readonly property var track: observing && media.available ? media : null
     readonly property string trackTitle: track?.title ?? ""
     readonly property string trackArtist: track?.artist ?? ""
     readonly property string trackAlbum: track?.album ?? ""
     readonly property string trackArtUrl: ""
     readonly property real length: track?.duration ?? 0
     readonly property real recorded: Math.max(0, track?.position ?? 0)
-    readonly property bool observing: oma.current || rack.current
-    readonly property real projected: track?.playing && observing
-        ? recorded + Math.max(0, Time.date.getTime() / 1000 - track.ts) * (track.speed || 1)
-        : recorded
-    readonly property bool isPlaying: !!track?.playing && observing && projected < length
-    readonly property real position: isPlaying ? projected : Math.min(length, recorded)
+    readonly property bool isPlaying: !!track?.playing
+    readonly property real elapsed: isPlaying ? Math.max(0, now - track.ts) * (track.speed || 1) : 0
+    readonly property real position: length > 0 ? Math.min(length, recorded + elapsed) : recorded + elapsed
+
+    // Sample at the track boundary, including when the dashboard is closed.
+    readonly property bool atEnd: isPlaying && length > 0 && position >= length
+    onAtEndChanged: if (atEnd) refresh()
+
     readonly property bool canSeek: false
     readonly property bool canTogglePlaying: false
     readonly property bool canGoNext: false
@@ -39,11 +43,10 @@ Singleton {
     }
 
     readonly property string status: {
-        if (!track) return "Waiting for phone activity"
-        if (isPlaying) return "Playing · estimated"
-        if (track.event === "pause") return "Paused " + stamp(track.ts)
-        if (track.event === "stopped") return "Stopped " + stamp(track.ts)
-        return "Last played " + stamp(track.ts)
+        if (!observing) return "Waiting for Android media"
+        if (!media.available) return "Media access unavailable"
+        if (isPlaying) return "Playing"
+        return trackTitle ? "Paused" : "No active media"
     }
 
     // A session can first be observed partway through a track. Keep the actual
@@ -61,15 +64,18 @@ Singleton {
         return rows.sort((a,b) => b.ts - a.ts).slice(0, 12)
     }
 
-    function receive(data): void {
-        if (data.history) history = data.history
-        if (data.event && (!event || data.event.ts > event.ts ||
-            (data.event.ts === event.ts && data.event.id >= event.id))) {
-            event = data.event
-            sessions = data.sessions
-        }
+    function refresh(): void {
+        reader.sample()
     }
 
-    ActivityReader { id: oma; host: "oma"; onSnapshot: data => root.receive(data) }
-    ActivityReader { id: rack; host: "rack"; onSnapshot: data => root.receive(data) }
+    ActivityReader {
+        id: reader
+        onSnapshot: data => {
+            if (data.recent?.history) root.history = data.recent.history
+            if (data.recent?.sessions) root.sessions = data.recent.sessions
+            if (current && data.media && data.media.ts > (root.media?.ts ?? 0))
+                root.media = data.media
+        }
+        onCurrentChanged: if (!current) root.media = null
+    }
 }

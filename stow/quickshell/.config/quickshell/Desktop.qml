@@ -86,6 +86,7 @@ Singleton {
     }
     onPidChanged: updatePid()
     onPageChanged: {
+        if (page === "media" || page === "dashboard") Shell.PhoneMedia.refresh()
         if (page !== "dashboard") { month = 0; yearView = false; selectedDate = null }
         if (page === "control") {
             updateStatus.running = true

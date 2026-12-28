@@ -1,0 +1,4 @@
+#!/bin/sh
+cd /root/.config/omalauncher/services/caelestia-media || exit 1
+/root/.local/share/mise/installs/bun/latest/bin/bun oma.mjs
+sleep 5
