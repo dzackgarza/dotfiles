@@ -145,10 +145,11 @@
     },
 
     "custom/llm-claude": {
-        "exec": "~/.config/waybar/scripts/llm-usage.py claude",
+        "exec": "~/.config/waybar/scripts/llm-usage.py --watch claude",
         "on-click": "~/.config/waybar/scripts/llm-usage.py --open claude",
         "return-type": "json",
-        "interval": 60,
+        "restart-interval": 60,
+        "exec-on-event": false,
         "tooltip": true
     },
 

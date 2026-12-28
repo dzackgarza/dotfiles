@@ -2,6 +2,7 @@
 """Waybar custom module: provider active 5h/7d usage windows.
 
 Usage: llm-usage.py <provider-slug>
+       llm-usage.py --watch claude
        llm-usage.py --open <provider-slug>
 Consumes the usage-limits `--json` contract and emits one waybar JSON line.
 `--open` opens the usage page of each account whose saved reset applies now.
@@ -13,8 +14,10 @@ import sys
 import time
 from datetime import datetime, timezone
 from pathlib import Path
+from urllib.parse import urljoin, urlsplit
 
 USAGE_LIMITS = "/home/dzack/gitclones/usage-limits/.venv/bin/usage-limits"
+USAGE_BOARD = Path.home() / ".local/share/widget-board/data/nw-releases/usage/package.json"
 
 GREEN, YELLOW, RED, DIM = "#aad94c", "#ffb454", "#f07178", "#3e4b59"
 REGULAR_ICON, SPARK_ICON, RESET_ICON = "", "⚡", "↺"
@@ -165,10 +168,15 @@ def _duet_summary(data: dict) -> tuple[str | None, str] | None:
 
 def render_waybar_payload(slug: str, data: dict) -> dict:
     snapshots = _active_snapshots(slug, data["providers"])
-    if not snapshots:
+    if not snapshots and slug != "claude":
         return {"text": "-", "tooltip": f"{slug}: no active account", "class": "critical"}
 
     rendered = [_snapshot_payload(slug, snapshot) for snapshot in snapshots]
+    if not rendered:
+        failed = next((p for p in data["providers"] if p["provider"] == slug), {})
+        label = "429" if failed.get("status") == "rate_limited" else "err"
+        reason = "; ".join(e["message"] for e in failed.get("errors", []))
+        rendered.append((label, f"Claude Code: {reason or 'no usage data'}", 100))
     worst = max(row[2] for row in rendered)
     cls = "critical" if worst >= 100 else "warning" if worst >= 80 else ""
     text = f"<span color='{DIM}'> | </span>".join(row[0] for row in rendered)
@@ -230,32 +238,78 @@ def applicable_usage_urls(slug: str, data: dict) -> list[str]:
     return urls
 
 
-def open_applicable_usage_pages(slug: str) -> None:
+def local_usage(slug: str) -> dict:
+    command = USAGE_LIMITS
+    providers = ["-p", slug]
+    if slug == "claude":
+        command = str(Path.home() / ".local/bin/usage-limits")
+        providers += ["-p", "claude-console", "-p", "claude-duet"]
     out = subprocess.run(
-        [USAGE_LIMITS, "--json", "-p", slug],
+        [command, "--json", *providers],
         capture_output=True, text=True, timeout=90, check=True,
     )
-    for url in applicable_usage_urls(slug, json.loads(out.stdout)):
-        subprocess.Popen(["xdg-open", url], start_new_session=True)
+    return json.loads(out.stdout)
+
+
+def board_usage():
+    """Share the board's subscription and redraw reset countdowns every minute."""
+    from websockets.sync.client import connect
+
+    page = urlsplit(json.loads(USAGE_BOARD.read_text())["main"])
+    wire = urljoin(page._replace(scheme="wss").geturl(), "wire")
+    with connect(wire, subprotocols=[page.fragment], open_timeout=5, close_timeout=1) as ws:
+        data = None
+        while True:
+            try:
+                event = json.loads(ws.recv(timeout=60 if data else 8))
+            except TimeoutError:
+                if not data:
+                    raise
+            else:
+                if event.get("error"):
+                    raise ConnectionError("Usage feed unavailable")
+                live = event["data"].get("live")
+                if not live:
+                    continue
+                if not live["ok"]:
+                    raise ConnectionError("Usage collection failed")
+                data = live["out"]
+            # One five-minute collection interval plus its 60-second timeout.
+            age = datetime.now(timezone.utc) - datetime.fromisoformat(data["captured_at"])
+            if age.total_seconds() > 360:
+                raise TimeoutError("Stale usage feed")
+            yield data
 
 
 def main():
-    if sys.argv[1] == "--open":
-        open_applicable_usage_pages(sys.argv[2])
-        return
-    slug = sys.argv[1]
-    providers = ["-p", slug, "-p", "claude-console", "-p", "claude-duet"] if slug == "claude" else ["-p", slug]
-    out = subprocess.run(
-        [USAGE_LIMITS, "--json", *providers],
-        capture_output=True, text=True, timeout=90,
-    )
-    if out.returncode != 0:
-        print(json.dumps({"text": "err", "tooltip": out.stderr.strip(), "class": "critical"}))
-        return
+    slug = sys.argv[-1]
+    opening = sys.argv[1] == "--open"
 
-    data = json.loads(out.stdout)
-    maybe_touch_fresh_window(slug, data)
-    print(json.dumps(render_waybar_payload(slug, data)))
+    def display(data):
+        if opening:
+            for url in applicable_usage_urls(slug, data):
+                subprocess.Popen(["xdg-open", url], start_new_session=True)
+            return
+        maybe_touch_fresh_window(slug, data)
+        print(json.dumps(render_waybar_payload(slug, data)), flush=True)
+
+    if slug == "claude":
+        from websockets.exceptions import WebSocketException
+
+        try:
+            for data in board_usage():
+                display(data)
+                if sys.argv[1] != "--watch":
+                    return
+        except (OSError, WebSocketException, ValueError, KeyError) as exc:
+            print(f"Usage board unavailable ({type(exc).__name__}), collecting locally", file=sys.stderr)
+
+    try:
+        display(local_usage(slug))
+    except (OSError, subprocess.SubprocessError, ValueError) as exc:
+        if not opening:
+            detail = exc.stderr.strip() if isinstance(exc, subprocess.CalledProcessError) else str(exc)
+            print(json.dumps({"text": "err", "tooltip": detail, "class": "critical"}))
 
 
 if __name__ == "__main__":
