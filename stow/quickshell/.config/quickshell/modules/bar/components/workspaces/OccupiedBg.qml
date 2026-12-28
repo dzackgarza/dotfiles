@@ -11,45 +11,29 @@ Item {
 
     required property list<Workspace> workspaces
     required property var occupied
-    required property int groupOffset
-
-    property list<var> pills: []
-
-    onOccupiedChanged: {
-        let count = 0;
-        const start = groupOffset;
-        const end = start + Config.bar.workspaces.shown;
-        for (const [ws, occ] of Object.entries(occupied)) {
-            if (ws > start && ws <= end && occ) {
-                if (!occupied[ws - 1]) {
-                    if (pills[count])
-                        pills[count].start = ws;
-                    else
-                        pills.push(pillComp.createObject(root, {
-                            start: ws
-                        }));
-                    count++;
-                }
-                if (!occupied[ws + 1])
-                    pills[count - 1].end = ws;
-            }
+    readonly property var pills: {
+        const runs = [];
+        for (const ws of workspaces) {
+            if (!occupied[ws.ws]) continue;
+            const last = runs[runs.length - 1];
+            if (last && last.end.ws + 1 === ws.ws)
+                last.end = ws;
+            else
+                runs.push({start: ws, end: ws});
         }
-        if (pills.length > count)
-            pills.splice(count, pills.length - count).forEach(p => p.destroy());
+        return runs;
     }
 
     Repeater {
-        model: ScriptModel {
-            values: root.pills.filter(p => p)
-        }
+        model: root.pills
 
         StyledRect {
             id: rect
 
             required property var modelData
 
-            readonly property Workspace start: root.workspaces[modelData.start - 1 - root.groupOffset] ?? null
-            readonly property Workspace end: root.workspaces[modelData.end - 1 - root.groupOffset] ?? null
+            readonly property Workspace start: modelData.start
+            readonly property Workspace end: modelData.end
 
             color: Colours.alpha(Colours.palette.m3surfaceContainerHigh, true)
             radius: Config.bar.workspaces.rounded ? Appearance.rounding.full : 0
@@ -84,16 +68,5 @@ Item {
         duration: Appearance.anim.durations.normal
         easing.type: Easing.BezierSpline
         easing.bezierCurve: Appearance.anim.curves.standard
-    }
-
-    component Pill: QtObject {
-        property int start
-        property int end
-    }
-
-    Component {
-        id: pillComp
-
-        Pill {}
     }
 }

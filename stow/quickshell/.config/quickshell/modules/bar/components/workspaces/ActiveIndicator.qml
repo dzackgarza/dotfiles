@@ -11,9 +11,8 @@ StyledRect {
     required property Item mask
     required property real maskWidth
     required property real maskHeight
-    required property int groupOffset
 
-    readonly property int currentWsIdx: Hyprland.activeWsId - 1 - groupOffset
+    readonly property int currentWsIdx: workspaces.findIndex(w => w.ws === Hyprland.activeWsId)
     property real leading: getWsY(currentWsIdx)
     property real trailing: getWsY(currentWsIdx)
     property real currentSize: workspaces[currentWsIdx]?.size ?? 0

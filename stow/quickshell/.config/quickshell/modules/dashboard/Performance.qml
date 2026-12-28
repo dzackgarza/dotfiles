@@ -21,14 +21,15 @@ RowLayout {
         Layout.bottomMargin: root.padding
         Layout.leftMargin: root.padding * 2
 
-        value1: Math.min(1, SystemUsage.gpuTemp / 90)
-        value2: SystemUsage.gpuPerc
+        readonly property var gpu: SystemUsage.gpu
+        value1: gpu?.maximum ? Math.min(1, gpu.mhz / gpu.maximum) : 0
+        value2: gpu?.awake ?? 0
 
-        label1: `${Math.ceil(SystemUsage.gpuTemp)}°C`
-        label2: `${Math.round(SystemUsage.gpuPerc * 100)}%`
+        label1: gpu ? String(gpu.mhz) : "—"
+        label2: gpu ? Math.round(gpu.awake * 100) + "%" : "—"
 
-        sublabel1: qsTr("GPU temp")
-        sublabel2: qsTr("Usage")
+        sublabel1: qsTr("GPU MHz")
+        sublabel2: qsTr("Awake")
     }
 
     Resource {
@@ -41,7 +42,7 @@ RowLayout {
         value1: Math.min(1, SystemUsage.cpuTemp / 90)
         value2: SystemUsage.cpuPerc
 
-        label1: `${Math.ceil(SystemUsage.cpuTemp)}°C`
+        label1: SystemUsage.cpuTemp ? `${Math.ceil(SystemUsage.cpuTemp)}°C` : "—"
         label2: `${Math.round(SystemUsage.cpuPerc * 100)}%`
 
         sublabel1: qsTr("CPU temp")

@@ -120,11 +120,5 @@ Singleton {
         command: ["systemd-inhibit","--what=handle-lid-switch","--who=Quickshell","--why=Ignore lid close","--mode=block","sleep","infinity"]
         onExited: code => { if (code > 0) root.error = "Cannot inhibit lid close" }
     }
-    Timer {
-        interval: 1200
-        running: true
-        triggeredOnStart: true
-        repeat: true
-        onTriggered: Hyprland.refreshToplevels()
-    }
+    Component.onCompleted: Hyprland.refreshToplevels()
 }

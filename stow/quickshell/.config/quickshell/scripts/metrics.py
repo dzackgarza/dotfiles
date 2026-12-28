@@ -108,6 +108,8 @@ def main():
     device = root_block_device()
     filters = [OneEuro(beta) for beta in (RATE_BETA, RATE_BETA, RATE_BETA, RATE_BETA, BUSY_BETA)]
     previous, last = stats(device), time.monotonic()
+    gpu = next(Path('/sys/class/drm').glob('card*/gt_act_freq_mhz'), None)
+    last_idle = None
     pid, prior = 0, {}
     psutil.cpu_percent(percpu=True)
     while True:
@@ -127,12 +129,23 @@ def main():
         rates = [sectors_in * SECTOR_BYTES / 2**20, sectors_out * SECTOR_BYTES / 2**20,
                  reads / 1000, writes / 1000, min(100, busy / 10)]
         previous, last = current, now
-        filtered = [round(f.update(rate, elapsed)[0], 2) for f, rate in zip(filters, rates)]
+        filtered = [round(f.update(rate, elapsed)[0], 3) for f, rate in zip(filters, rates)]
         core = psutil.cpu_percent(percpu=True)
         mem = psutil.virtual_memory()
         disk = psutil.disk_usage("/")
         out = dict(device=device, io=filtered, cores=core, cpu=round(sum(core) / len(core)),
                    memory=[mem.total - mem.available, mem.total], disk=[disk.free, disk.total], pid=pid)
+        if gpu:
+            try:
+                idle = int((gpu.parent / "gt/gt0/rc6_residency_ms").read_text())
+                if last_idle is not None and idle >= last_idle:
+                    # RC6 measures deep idle residency, not engine utilisation.
+                    out["gpu"] = dict(mhz=int(gpu.read_text()),
+                                      maximum=int((gpu.parent / "gt_max_freq_mhz").read_text()),
+                                      awake=max(0, 1 - (idle - last_idle) / (elapsed * 1000)))
+                last_idle = idle
+            except (OSError, ValueError):
+                last_idle = None
         for name, path in (("light", "/sys/class/backlight"), ("keys", "/sys/class/leds/platform::kbd_backlight")):
             try:
                 out[name] = backlight(path)

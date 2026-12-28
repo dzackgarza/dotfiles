@@ -14,7 +14,7 @@ Item {
 
     visible: height > 0
     implicitHeight: 0
-    implicitWidth: content.implicitWidth
+    implicitWidth: content.implicitWidth || 800
 
     states: State {
         name: "visible"

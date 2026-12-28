@@ -24,7 +24,7 @@ Item {
 
     function lengthStr(length: int): string {
         if (length < 0)
-            return "-1:-1";
+            return "–:––";
         return `${Math.floor(length / 60)}:${Math.floor(length % 60).toString().padStart(2, "0")}`;
     }
 
@@ -169,7 +169,7 @@ Item {
         ElideText {
             id: album
 
-            label: (Players.active?.trackAlbum ?? qsTr("No media")) || qsTr("Unknown album")
+            label: Players.active?.trackAlbum || ""
             color: Colours.palette.m3outline
             font.pointSize: Appearance.font.size.small
         }
@@ -177,7 +177,7 @@ Item {
         ElideText {
             id: artist
 
-            label: (Players.active?.trackArtist ?? qsTr("No media")) || qsTr("Unknown artist")
+            label: Players.active?.trackArtist || ""
             color: Colours.palette.m3secondary
         }
 
@@ -473,7 +473,7 @@ Item {
                                     TextMetrics {
                                         id: currentIdentityMetrics
 
-                                        text: Players.active?.identity ?? "No players"
+                                        text: Players.active?.identity ?? "Idle"
                                         font.family: currentIdentity.font.family
                                         font.pointSize: currentIdentity.font.pointSize
                                         elide: Text.ElideRight

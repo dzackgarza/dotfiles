@@ -9,15 +9,14 @@ import QtQuick.Layouts
 Item {
     id: root
 
-    required property int index
+    required property int modelData
     required property var occupied
-    required property int groupOffset
 
     readonly property bool isWorkspace: true // Flag for finding workspace children
     // Unanimated prop for others to use as reference
     readonly property real size: childrenRect.height + (hasWindows ? Appearance.padding.smaller : 0)
 
-    readonly property int ws: groupOffset + index + 1
+    readonly property int ws: modelData
     readonly property bool isOccupied: occupied[ws] ?? false
     readonly property bool hasWindows: isOccupied && Config.bar.workspaces.showWindows
 

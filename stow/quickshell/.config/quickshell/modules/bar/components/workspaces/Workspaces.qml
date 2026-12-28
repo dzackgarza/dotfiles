@@ -14,7 +14,11 @@ Item {
         acc[curr.id] = curr.lastIpcObject.windows > 0;
         return acc;
     }, {})
-    readonly property int groupOffset: 0
+    readonly property var numbers: {
+        const shown = Config.bar.workspaces.shown;
+        const extra = Hyprland.workspaces.values.map(w => w.id).filter(n => n > shown);
+        return Array.from({length: shown}, (_, i) => i + 1).concat(extra.sort((a, b) => a - b));
+    }
 
     implicitWidth: layout.implicitWidth
     implicitHeight: layout.implicitHeight
@@ -27,11 +31,10 @@ Item {
         layer.smooth: true
 
         Repeater {
-            model: Math.max(Config.bar.workspaces.shown, ...Hyprland.workspaces.values.map(w => w.id).filter(n => n < 100))
+            model: root.numbers
 
             Workspace {
                 occupied: root.occupied
-                groupOffset: root.groupOffset
             }
         }
     }
@@ -46,7 +49,6 @@ Item {
         sourceComponent: OccupiedBg {
             workspaces: root.workspaces
             occupied: root.occupied
-            groupOffset: root.groupOffset
         }
     }
 
@@ -59,7 +61,6 @@ Item {
             mask: layout
             maskWidth: root.width
             maskHeight: root.height
-            groupOffset: root.groupOffset
         }
     }
 
@@ -67,8 +68,8 @@ Item {
         anchors.fill: parent
 
         onPressed: event => {
-            const ws = layout.childAt(event.x, event.y).index + root.groupOffset + 1;
-            if (Hyprland.activeWsId !== ws)
+            const ws = layout.childAt(event.x, event.y)?.ws;
+            if (ws && Hyprland.activeWsId !== ws)
                 Hyprland.dispatch(`workspace ${ws}`);
         }
     }
