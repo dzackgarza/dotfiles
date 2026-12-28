@@ -75,17 +75,16 @@ file associations after a portal restart.
 - **Media** shows laptop players and a read-only Phone source. Click the
   phone icon on the rail or choose Phone in the Media player selector.
   [PhoneMedia](stow/quickshell/.config/quickshell/services/PhoneMedia.qml)
-  follows the Pixel's YouTube Music events and sessions in `live_plays.db`.
-  The [reader](stow/quickshell/.config/quickshell/scripts/phone_media.py)
-  watches the phone and rack replica through Coordinator's SSH tunnels.
-  It also reads Android plays from the hourly `ytmusic.db` history on rack.
-  The readers stay active when the dashboard closes. They check file changes
-  every two seconds and reconnect after a tunnel failure.
-  Recent phone plays shows session starts. Last played gives the latest
-  playback observation. Between events the progress estimate uses the
-  recorded position, speed and duration. A history entry alone never starts
-  the playing indicator. A playing laptop source has priority unless you
-  choose another player manually.
+  reads the Pixel's current Android media session over Coordinator's
+  authenticated NW WebSocket tunnel. A playing laptop source has priority
+  unless you choose Phone manually.
+  [ActivityReader](stow/quickshell/.config/quickshell/services/ActivityReader.qml)
+  requests a reading every 12 seconds, at the end of a track, on hover
+  and when opening Media or Dashboard. If the publisher goes away or its
+  reading reaches 28 seconds old, the shell clears the current track.
+  Recent phone plays combines tracks heard during this shell session with
+  rack's phone sessions and hourly Android history. See the
+  [media setup](stow/quickshell/.config/quickshell/scripts/media/README.md).
 - **Controls** opens from the rail's sliders icon. It includes Wi-Fi, Bluetooth,
   power, screen and keyboard brightness, volume, microphone, lid handling,
   notifications and package status. The disk arrows open `iostat` on left-click
@@ -140,7 +139,7 @@ and [common](stow/quickshell/.config/quickshell/LICENSE.dux-common) MIT licenses
 The laptop uses Material Symbols Rounded, IBM Plex Sans and JetBrainsMono Nerd
 Font. Local Arch packages for Cava, libqalculate and python-aubio live under
 `~/.local/share/quickshell-port/usr`. Use the system Python version that
-matches python-aubio. The collectors use psutil, websockets, dbus-python,
+matches python-aubio. Phone media uses qt6-websockets. The collectors use psutil, websockets, dbus-python,
 the usage-limits checkout, GitHub CLI, Pandoc and R with forecast.
 The launcher uses the pinned Caelestia CLI palette library and awww.
 Its `>calc`, `>scheme` and `>wallpaper` commands use the local tools.
