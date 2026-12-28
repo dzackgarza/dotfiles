@@ -14,7 +14,14 @@ Column {
     HoverHandler { id: hover }
     Controls.ToolTip.visible: hover.hovered
     Controls.ToolTip.text: Time.format("dddd, MMMM d yyyy  hh:mm t")
-    TapHandler { onTapped: Laptop.Desktop.launch(["gnome-calendar"]) }
+    TapHandler {
+        onTapped: {
+            if (Laptop.Desktop.yearView)
+                Laptop.Desktop.yearView = false
+            else
+                Laptop.Desktop.toggle("dashboard")
+        }
+    }
     TapHandler {
         acceptedButtons: Qt.RightButton
         onTapped: { Laptop.Desktop.open("dashboard"); Laptop.Desktop.yearView = !Laptop.Desktop.yearView }

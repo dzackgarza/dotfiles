@@ -13,17 +13,19 @@ Column {
     anchors.left: parent.left
     anchors.right: parent.right
     property int indexInYear: -1
+    property string selectedDate: ""
     readonly property bool compact: indexInYear >= 0
     padding: compact ? Appearance.padding.small : Appearance.padding.large
     spacing: Appearance.spacing.small
 
     StyledText {
-        visible: root.compact || Laptop.Desktop.month !== 0
+        visible: root.compact || Laptop.Desktop.month !== 0 || root.selectedDate !== ""
         anchors.horizontalCenter: parent.horizontalCenter
-        text: Qt.formatDate(new Date(grid.year, grid.month, 1), "MMMM yyyy")
+        text: root.selectedDate || Qt.formatDate(new Date(grid.year, grid.month, 1), "MMMM yyyy")
         color: Colours.palette.m3primary
         TapHandler {
             onTapped: {
+                root.selectedDate = ""
                 Laptop.Desktop.month = root.compact ? (grid.year - Time.date.getFullYear()) * 12 + grid.month - Time.date.getMonth() : 0
                 Laptop.Desktop.yearView = false
             }
@@ -53,7 +55,13 @@ Column {
         readonly property date shown: new Date(Time.date.getFullYear(), Time.date.getMonth()+Laptop.Desktop.month, 1)
         month: root.compact ? root.indexInYear : shown.getMonth()
         year: shown.getFullYear()
-        onClicked: date => Laptop.Desktop.launch(["gnome-calendar","--date",Qt.formatDate(date,"yyyy-MM-dd")])
+        onMonthChanged: root.selectedDate = ""
+        onYearChanged: root.selectedDate = ""
+        onClicked: date => {
+            Laptop.Desktop.month = (date.getFullYear() - Time.date.getFullYear()) * 12 + date.getMonth() - Time.date.getMonth()
+            root.selectedDate = Qt.formatDate(date, "dddd, MMMM d yyyy")
+            Laptop.Desktop.yearView = false
+        }
         WheelHandler { onWheel: event => Laptop.Desktop.month -= Math.sign(event.angleDelta.y) * (root.compact ? 12 : 1) }
 
         anchors.left: parent.left
@@ -77,7 +85,9 @@ Column {
                 implicitHeight: parent.implicitHeight
 
                 radius: Appearance.rounding.full
-                color: model.today ? Colours.palette.m3primary : "transparent"
+                color: day.model.today ? Colours.palette.m3primary : "transparent"
+                border.width: root.selectedDate === Qt.formatDate(day.model.date, "dddd, MMMM d yyyy") ? 2 : 0
+                border.color: Colours.palette.m3tertiary
 
                 StyledText {
                     id: text
