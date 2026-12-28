@@ -341,6 +341,33 @@ class WaybarLlmUsageTest(unittest.TestCase):
         self.assertIn("403 Forbidden", payload["tooltip"])
         self.assertIn("Claude Duet (Weekly)", payload["tooltip"])
 
+    def test_rack_cache_only_supplies_missing_claude_readings(self):
+        module = load_module()
+        live = {"providers": [
+            {"provider": "claude", "status": "ok", "display_name": "Claude Code",
+             "rows": [{"identifier": "Claude (Fable)", "pct_used": 90, "model": "Fable",
+                       "is_exhausted": False, "time_until_reset": "in 1d"}]},
+            {"provider": "claude-console", "status": "error", "rows": []},
+            {"provider": "claude-duet", "status": "ok", "display_name": "Claude Duet",
+             "metadata": {"balance": 0}, "rows": [{"identifier": "Claude Duet (Weekly)",
+             "pct_used": 100, "time_until_reset": "in 1d"}]},
+        ]}
+        cached = copy.deepcopy(live)
+        cached["captured_at"] = "2026-12-28T10:09:31.668484Z"
+        cached["providers"][0]["rows"][0]["pct_used"] = 89
+        cached["providers"][1] = {
+            "provider": "claude-console", "status": "ok", "display_name": "Claude Console",
+            "metadata": {"balance": 2.59}, "rows": [{"identifier": "Claude Console credits: $2.59 left"}],
+        }
+
+        reading = module.claude_reading(live, cached)
+        text = module.render_waybar_payload("claude", reading)["text"]
+        self.assertIn(">90</span>", text)
+        self.assertIn(">$3</span>", text)
+        self.assertIn(">$0</span>", text)
+        self.assertTrue(reading["cache_note"].endswith(": claude-console"))
+        self.assertEqual(live["providers"][1]["status"], "error")
+
     def test_claude_payload_marks_failed_console_balance(self):
         module = load_module()
         data = {
