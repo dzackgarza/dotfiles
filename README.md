@@ -70,10 +70,10 @@ file associations after a portal restart.
   The [Claude module](stow/waybar/.config/waybar/scripts/llm-usage.py) uses
   Python `websockets` to subscribe to the same Usage feed as the widget board.
   It shows the main quota or reset countdown, model usage, Console balance
-  and Duet balance. Hover for individual failures. When the feed is unavailable
-  or more than six minutes old, it runs `~/.local/bin/usage-limits` locally
-  and reconnects after one minute. Install the local collector with
-  `uv tool install git+https://github.com/dzackgarza/usage-limits`.
+  and Duet balance. If a reading fails or the feed is more than six minutes
+  old, Waybar reads rack's hourly `~/.local/share/coordinator-nw/usage.json`
+  over SFTP. A tilde marks cached data. Hover for the capture time and the
+  affected providers. If neither source is reachable, the bar shows `err`.
 - **AGS** runs [control-panel](stow/ags/.config/ags/control-panel/app.tsx) and
   [window-ram](stow/ags/.config/ags/window-ram/app.tsx). Their logs are
   `~/.local/state/ags/control-panel.log` and `~/.local/state/ags/window-ram.log`.

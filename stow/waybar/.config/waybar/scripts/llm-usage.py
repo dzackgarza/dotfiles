@@ -18,6 +18,7 @@ from urllib.parse import urljoin, urlsplit
 
 USAGE_LIMITS = "/home/dzack/gitclones/usage-limits/.venv/bin/usage-limits"
 USAGE_BOARD = Path.home() / ".local/share/widget-board/data/nw-releases/usage/package.json"
+CLAUDE_FEEDS = ("claude", "claude-console", "claude-duet")
 
 GREEN, YELLOW, RED, DIM = "#aad94c", "#ffb454", "#f07178", "#3e4b59"
 REGULAR_ICON, SPARK_ICON, RESET_ICON = "", "⚡", "↺"
@@ -238,17 +239,34 @@ def applicable_usage_urls(slug: str, data: dict) -> list[str]:
     return urls
 
 
-def local_usage(slug: str) -> dict:
-    command = USAGE_LIMITS
-    providers = ["-p", slug]
-    if slug == "claude":
-        command = str(Path.home() / ".local/bin/usage-limits")
-        providers += ["-p", "claude-console", "-p", "claude-duet"]
-    out = subprocess.run(
-        [command, "--json", *providers],
-        capture_output=True, text=True, timeout=90, check=True,
-    )
-    return json.loads(out.stdout)
+def rack_usage():
+    """Read rack's hourly snapshot over SFTP even when the board socket is down."""
+    with os.fdopen(os.memfd_create("rack-usage"), "w+b") as stream:
+        subprocess.run(
+            ["scp", "-q", "-oBatchMode=yes", "-oClearAllForwardings=yes",
+             "-oConnectTimeout=5", "rack:.local/share/coordinator-nw/usage.json", "/dev/stdout"],
+            stdout=stream, stderr=subprocess.PIPE, timeout=15, check=True, text=True,
+        )
+        stream.seek(0)
+        return json.load(stream)
+
+
+def claude_reading(live, cached):
+    """Keep successful live readings and identify every value supplied by rack."""
+    providers = list(live["providers"]) if live else []
+    reused = []
+    for slug in CLAUDE_FEEDS:
+        if _active_snapshots(slug, providers):
+            continue
+        saved = _active_snapshots(slug, cached["providers"])
+        if saved:
+            providers = [p for p in providers if p["provider"] != slug] + saved
+            reused.append(slug)
+    data = {"providers": providers}
+    if reused:
+        when = datetime.fromisoformat(cached["captured_at"]).astimezone()
+        data["cache_note"] = f"Rack cache ({when:%Y-%m-%d %H:%M %Z}): {', '.join(reused)}"
+    return data
 
 
 def board_usage():
@@ -282,18 +300,32 @@ def board_usage():
 
 
 def usage_updates(slug: str):
-    if slug == "claude":
+    if slug != "claude":
+        out = subprocess.run(
+            [USAGE_LIMITS, "--json", "-p", slug],
+            capture_output=True, text=True, timeout=90, check=True,
+        )
+        yield json.loads(out.stdout)
+        return
+
+    try:
+        from websockets.exceptions import WebSocketException
+    except ImportError:
+        pass
+    else:
         try:
-            from websockets.exceptions import WebSocketException
-        except ImportError:
-            print("WebSocket client unavailable, collecting locally", file=sys.stderr)
-        else:
-            try:
-                yield from board_usage()
-            except (OSError, WebSocketException, ValueError, KeyError, ImportError) as exc:
-                print(f"Usage board unavailable ({type(exc).__name__}), collecting locally", file=sys.stderr)
-    # Waybar restarts the watcher after this single local reading.
-    yield local_usage(slug)
+            for live in board_usage():
+                if all(_active_snapshots(name, live["providers"]) for name in CLAUDE_FEEDS):
+                    yield live
+                    continue
+                try:
+                    yield claude_reading(live, rack_usage())
+                except (OSError, subprocess.SubprocessError, ValueError, KeyError):
+                    yield live
+        except (OSError, WebSocketException, ValueError, KeyError, ImportError) as exc:
+            print(f"Usage board unavailable ({type(exc).__name__})", file=sys.stderr)
+    # Waybar reconnects after displaying the saved reading.
+    yield claude_reading(None, rack_usage())
 
 
 def main():
@@ -304,14 +336,21 @@ def main():
                 for url in applicable_usage_urls(slug, data):
                     subprocess.Popen(["xdg-open", url], start_new_session=True)
                 return
-            maybe_touch_fresh_window(slug, data)
-            print(json.dumps(render_waybar_payload(slug, data)), flush=True)
+            payload = render_waybar_payload(slug, data)
+            if "cache_note" in data:
+                payload["text"] = "~" + payload["text"]
+                payload["tooltip"] = data["cache_note"] + "\n\n" + payload["tooltip"]
+            else:
+                maybe_touch_fresh_window(slug, data)
+            print(json.dumps(payload), flush=True)
             if sys.argv[1] != "--watch":
                 return
     except (OSError, subprocess.SubprocessError, ValueError) as exc:
         if sys.argv[1] == "--open":
             raise
-        detail = exc.stderr.strip() if isinstance(exc, subprocess.CalledProcessError) else str(exc)
+        detail = "Rack usage unavailable" if slug == "claude" else str(exc)
+        if slug != "claude" and isinstance(exc, subprocess.CalledProcessError):
+            detail = exc.stderr.strip()
         print(json.dumps({"text": "err", "tooltip": detail, "class": "critical"}))
 
 
