@@ -1,0 +1,15 @@
+[Unit]
+Description=Caelestia laptop shell
+PartOf=hyprland-session.target
+After=graphical-session-pre.target
+Conflicts=swaync.service
+ConditionEnvironment=WAYLAND_DISPLAY
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/qs -p %h/.config/quickshell/shell.qml
+Restart=on-failure
+RestartSec=2
+
+[Install]
+WantedBy=hyprland-session.target
