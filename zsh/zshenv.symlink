@@ -1,4 +1,7 @@
 typeset -U path fpath
+if [[ -n "$SSH_CONNECTION" && ! -o login ]]; then
+    path=("$HOME/.local/bin" $path)
+fi
 source "$HOME/.cargo/env"
 export NVM_DIR="${NVM_DIR:-$HOME/.nvm}"
 if [[ -x "$NVM_DIR/current/bin/node" ]]; then
