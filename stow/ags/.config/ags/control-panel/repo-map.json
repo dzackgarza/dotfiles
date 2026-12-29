@@ -656,7 +656,7 @@
     "vault": "No vault initialized"
   },
   "dzackgarza/zettlr-pandoc": {
-    "checkout": "/home/dzack/gitclones/Zettlr-pandoc-mathjax",
+    "checkout": "/home/dzack/gitclones/zettlr-pandoc",
     "vault": "github.com__dzackgarza__zettlr-pandoc"
   },
   "dzackgarza/zotero-api-plus": {
