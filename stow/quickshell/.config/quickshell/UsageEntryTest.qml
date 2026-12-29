@@ -37,5 +37,27 @@ Window {
 
         const actual = Usage.entry("antigravity")
         console.log("AGY_ENTRY=" + JSON.stringify(actual))
+
+        Usage.readings = {
+            antigravity: {
+                captured,
+                providers: [{
+                    provider: "antigravity",
+                    status: "ok",
+                    display_name: "Antigravity",
+                    account: "default",
+                    rows: [{
+                        identifier: "Gemini Models (5h)",
+                        pct_used: 100,
+                        is_exhausted: true,
+                        model: "Gemini Models",
+                        reset_at: "2027-01-03T05:15:00Z",
+                        time_until_reset: "in 4d 5h"
+                    }]
+                }]
+            }
+        }
+        const longActual = Usage.entry("antigravity")
+        console.log("LONG_RESET_ENTRY=" + JSON.stringify(longActual))
     }
 }

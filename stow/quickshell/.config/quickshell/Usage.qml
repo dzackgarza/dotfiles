@@ -73,7 +73,9 @@ Singleton {
             .map(r => Date.parse(r.reset_at)).filter(Number.isFinite)
         if (resets.length) {
             const seconds = Math.max(0, (Math.min(...resets) - clockTime) / 1000)
-            const text = seconds <= 3600 ? Math.round(seconds / 60) + "m" : (seconds / 3600).toFixed(1) + "h"
+            const hours = seconds / 3600
+            const text = seconds <= 3600 ? Math.round(seconds / 60) + "m" :
+                (hours >= 100 ? Math.round(hours) : hours.toFixed(1)) + "h"
             return {text, percent: 100, tip}
         }
         if (!Number.isFinite(primary.pct_used)) return {text: "—", tip}
