@@ -13,7 +13,6 @@ Card {
     readonly property var last: samples[samples.length - 1]
     readonly property int deltaGiB: last ? Math.round((last.used - samples[0].used) / 1024) : 0
 
-    // sadf's database format uses Unix seconds (-U) and MiB for MBfsused.
     Process {
         id: series
         command: ["sh", "-c", "for n in 7 6 5 4 3 2 1 0; do sadf -d -U -$n -- -F MOUNT --fs=/; done"]
@@ -40,7 +39,9 @@ Card {
             split: false
             value1: SystemUsage.storagePerc
             value2: 0
-            fg1: value1 >= 0.95 ? Theme.red : Theme.aqua
+            readonly property real freeGiB: Number(Theme.bytes(SystemUsage.disk?.free ?? 0))
+            fg1: !SystemUsage.disk?.total ? Theme.subtle : freeGiB <= 5 ? Theme.red : freeGiB < 25
+                ? Colours.palette.yellow : freeGiB < 60 ? Theme.aqua : freeGiB < 100 ? Theme.green : Colours.palette.m3success
             bg1: Theme.raised
             Column {
                 anchors.centerIn: parent
@@ -95,7 +96,6 @@ Card {
                 xValues: chart.samples.map(s => s.time)
                 minimumX: chart.samples[0]?.time ?? 0
                 maximumX: chart.last?.time ?? 1
-                // Choose round GiB ticks that cover the samples, including flat periods.
                 readonly property var axis: {
                     const lo = values.length ? Math.min(...values) / 1024 : 0
                     const hi = values.length ? Math.max(...values) / 1024 : 0
@@ -172,11 +172,27 @@ Card {
                     horizontalAlignment: Text.AlignHCenter
                     readonly property var sample: chart.samples[line.nearest]
                     text: sample ? Qt.formatDateTime(new Date(sample.time), "MMM d  HH:mm") + "   ·   " + Math.round(sample.used / 1024) + " GiB"
-                        : chart.samples.length < 2 ? "First sample" : (chart.deltaGiB > 0 ? "+" : "") + chart.deltaGiB + " GiB"
-                    color: sample ? Theme.aqua : !chart.deltaGiB ? Theme.subtle : chart.deltaGiB > 0 ? Theme.amber : Theme.green
+                        : chart.samples.length < 2 ? "First sample" : chart.deltaGiB > 0
+                            ? "+" + chart.deltaGiB + " GiB used" : Math.round(chart.last.used / 1024) + " GiB used"
+                    color: sample ? Theme.aqua : chart.deltaGiB > 0 ? Theme.amber : Theme.subtle
                 }
                 Label { text: chart.last ? Qt.formatDateTime(new Date(line.maximumX), "MMM d  HH:mm") : ""; color: Theme.subtle }
             }
         }
+    }
+    RowLayout {
+        id: device
+        Layout.fillWidth: true
+        readonly property var io: Desktop.metrics.io
+        visible: !!io
+        Label { text: Desktop.metrics.device ?? ""; color: Theme.aqua }
+        Item { Layout.fillWidth: true }
+        Label { text: "Read  " + Theme.diskRate(device.io?.[0] ?? 0) + "/s" }
+        Item { Layout.fillWidth: true }
+        Label { text: "Write  " + Theme.diskRate(device.io?.[1] ?? 0) + "/s" }
+        Item { Layout.fillWidth: true }
+        Label { text: Math.round(device.io?.[4] ?? 0) + "% busy" }
+        Item { Layout.fillWidth: true }
+        Label { text: Math.round(Desktop.metrics.ioStall ?? 0) + "% I/O pressure" }
     }
 }

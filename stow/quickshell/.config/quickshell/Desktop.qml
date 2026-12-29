@@ -38,7 +38,6 @@ Singleton {
         if (!charging && !discharging) return 0
         const seconds = charging ? battery.timeToFull : battery.timeToEmpty
         if (seconds > 0) return Math.ceil(seconds / 60)
-        // During a power-source change UPower may have energy and rate first.
         const wh = charging ? battery.energyCapacity - battery.energy : battery.energy
         const watts = Math.abs(battery.changeRate)
         return watts > 0 && wh > 0 ? Math.ceil(60 * wh / watts) : 0
@@ -94,10 +93,9 @@ Singleton {
         const k = metrics.keys
         if (k) run(["brightnessctl","-q","-d","platform::kbd_backlight","set",String((k[0]+1)%(k[1]+1))])
     }
-    // Storage subviews are ordered as folders, /tmp, devices and processes.
-    property int storageMode: 0
-    function openStorage(mode) {
-        storageMode = mode
+    property bool storageProcesses: false
+    function openStorage(processes = false) {
+        storageProcesses = processes
         open("storage")
     }
     function lid() {
@@ -109,7 +107,7 @@ Singleton {
     }
     onPidChanged: updatePid()
     onPageChanged: {
-        if (page !== "storage") storageMode = 0
+        if (page !== "storage") storageProcesses = false
         if (page === "media" || page === "dashboard") Shell.PhoneMedia.refresh()
         if (page !== "dashboard") { month = 0; yearView = false; selectedDate = null }
         if (page === "control") {

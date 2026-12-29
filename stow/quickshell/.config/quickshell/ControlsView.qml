@@ -156,7 +156,7 @@ ColumnLayout {
             glyph: "hard_disk"
             title: panel.m.disk?.total ? Theme.bytes(panel.m.disk.free) + "G free · " + Math.round(panel.m.disk.percent) + "%" : "Disk unavailable"
             detail: panel.m.io ? "R " + Theme.diskRate(panel.m.io[0]) + "/s   W " + Theme.diskRate(panel.m.io[1]) + "/s" : ""
-            onTapped: Desktop.openStorage(0)
+            onTapped: Desktop.openStorage()
         }
         Tile {
             glyph: Desktop.charging ? "battery_charging_full" : "battery_full"
@@ -183,7 +183,7 @@ ColumnLayout {
         Layout.fillWidth: true
         Pill { text: "Alerts   "+Alerts.items.length; onClicked: Desktop.open("notifications") }
         Pill { text: "Active repos"; onClicked: Desktop.open("projects") }
-        Pill { text: "Disk processes"; onClicked: Desktop.openStorage(3) }
+        Pill { text: "Disk processes"; onClicked: Desktop.openStorage(true) }
         Item { Layout.fillWidth: true }
         Pill { text: "Suspend"; onClicked: Desktop.run(["systemctl","suspend"]) }
         Pill { text: "Hibernate"; onClicked: Desktop.run(["systemctl","hibernate"]) }

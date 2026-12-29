@@ -7,7 +7,7 @@ InlineMetric {
     required property var percent
     interactive: true
     value: percent == null ? "—" : Math.round(percent) + "%"
-    Controls.ToolTip.text: tip + "\nClick for devices · Right-click for processes"
-    TapHandler { onTapped: Laptop.Desktop.openStorage(2) }
-    TapHandler { acceptedButtons: Qt.RightButton; onTapped: Laptop.Desktop.openStorage(3) }
+    Controls.ToolTip.text: tip + "\nClick for storage · Right-click for processes"
+    TapHandler { onTapped: Laptop.Desktop.openStorage() }
+    TapHandler { acceptedButtons: Qt.RightButton; onTapped: Laptop.Desktop.openStorage(true) }
 }

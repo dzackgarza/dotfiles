@@ -73,7 +73,7 @@ StyledRect {
                 readonly property string status: ["Ample space", "Comfortable", "Adequate", "Cleanup recommended", "Critically low space"][band] ?? ""
                 tip: SystemUsage.storageFree + (status ? " · " + status : "") + "\nRight-click for disk history"
                 TapHandler { onTapped: Laptop.Desktop.open("performance") }
-                TapHandler { acceptedButtons: Qt.RightButton; onTapped: Laptop.Desktop.openStorage(0) }
+                TapHandler { acceptedButtons: Qt.RightButton; onTapped: Laptop.Desktop.openStorage() }
             }
 
             DiskRate {
