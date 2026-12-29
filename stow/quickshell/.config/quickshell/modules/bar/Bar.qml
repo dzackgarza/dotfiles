@@ -133,7 +133,6 @@ Item {
             anchors.horizontalCenter: parent.horizontalCenter
             anchors.bottom: tray.top
             anchors.bottomMargin: Appearance.spacing.normal
-            compact: tray.y - workspaces.height < 430
         }
 
         Tray {

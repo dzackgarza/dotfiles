@@ -21,8 +21,6 @@ Singleton {
         return result
     }
 
-    // The NW subscription already carries every provider. Fill gaps on the
-    // Usage tab only, matching accounts and leaving the rail's sources intact.
     readonly property var dialProviders: {
         const board = readings.claude
         const age = clockTime - Date.parse(board?.captured)
@@ -36,7 +34,6 @@ Singleton {
             if (index < 0) result.push(fallback)
             else result[index] = fallback
         }
-        // Keep dials in place as local requests complete in different orders.
         const order = ["claude", "claude-console", "claude-duet", "codex", "openmath",
                        "antigravity", "freebuff", "copilot", "kiro"]
         const rank = p => order.includes(p.provider) ? order.indexOf(p.provider) : order.length
@@ -57,41 +54,22 @@ Singleton {
         return lines.join("\n")
     }
     function entry(group) {
-        const now = clockTime
         const data = readings[group]
-        if (errors[group]) return {text:"err", tip:errors[group], ink:Theme.red}
-        if (!data) return {text:"…", tip:group, ink:Theme.subtle}
-        const items = providers.filter(p=>p.provider === group || (group === "claude" && p.provider.startsWith("claude-")))
-        let worst = 0
-        function compact(rows) {
-            const blocked = rows.filter(r=>r.is_exhausted && r.reset_at).map(r=>Date.parse(r.reset_at))
-            if (blocked.length) {
-                worst = 100
-                const diff = Math.max(0, (Math.min(...blocked)-now)/1000)
-                return diff <= 3600 ? Math.round(diff/60)+"m" : (diff/3600).toFixed(1)+"h"
-            }
-            return rows.map(r=>{ worst=Math.max(worst,r.pct_used); return Math.round(r.pct_used) }).join("/")
-        }
-        const chunks = []
-        for (const p of items.filter(p=>p.provider === group)) {
-            if (p.status !== "ok") {
-                chunks.push(p.status === "rate_limited" ? "429" : "err")
-                worst=100
-                continue
-            }
-            const rows = (p.rows??[]).filter(r=>!r.identifier.startsWith("Claude (API Spend"))
-            const spark = r=>r.identifier.toLowerCase().includes("spark")
-            const basic = rows.filter(r=>!spark(r))
-            let label = compact(basic.filter(r=>!r.model))
-            if (rows.some(spark)) label += " ϟ"+compact(rows.filter(spark))
-            if (p.saved_resets?.available_count) label+=" ↻"+p.saved_resets.available_count
-            if (label) chunks.push(label)
-            for (const name of [...new Set(basic.map(r=>r.model).filter(Boolean))])
-                chunks.push(compact(basic.filter(r=>r.model===name)))
-        }
-        for (const p of items) if (p.balance != null && p.status === "ok") chunks.push("$"+Math.round(Number(p.balance)))
-        return {text:(data.cache ? "~" : "")+(chunks.join(" · ") || "—"), ink:Theme.warn(worst),
-                tip:[data.cache, ...items.map(summary),Theme.age(data.captured)].filter(Boolean).join("\n\n")}
+        if (errors[group]) return {text: "err", tip: errors[group]}
+        if (!data) return {text: "…", tip: group}
+        const items = providers.filter(p => p.provider === group ||
+            (group === "claude" && p.provider.startsWith("claude-")))
+        const tip = [data.cache, ...items.map(summary), Theme.age(data.captured)].filter(Boolean).join("\n\n")
+        const provider = items.find(p => p.provider === group)
+        if (!provider || provider.status !== "ok")
+            return {text: provider?.status === "rate_limited" ? "429" : "err", tip}
+        const rows = (provider.rows ?? []).filter(r => !r.identifier.startsWith("Claude (API Spend") &&
+            Number.isFinite(r.pct_used))
+        const basic = rows.filter(r => !r.identifier.toLowerCase().includes("spark"))
+        const primary = basic.find(r => !r.model) ?? basic[0] ?? rows[0]
+        if (!primary) return {text: "—", tip}
+        const percent = primary.is_exhausted ? 100 : Math.round(primary.pct_used)
+        return {text: percent + "%", percent, tip}
     }
     function open(group,screen) {
         const urls = providers.filter(p=>p.provider===group && p.saved_resets?.applicable_now_count>0)

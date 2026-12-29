@@ -7,7 +7,6 @@ import "root:/" as Laptop
 
 StyledRect {
     id: strip
-    property bool compact
     readonly property var m: Laptop.Desktop.metrics
     radius: Appearance.rounding.full
     color: Colours.palette.m3surfaceContainer
@@ -96,15 +95,16 @@ StyledRect {
 
         Repeater {
             model: Laptop.Usage.groups
-            RailEntry {
+            InlineMetric {
                 id: usage
-                compact: strip.compact
+                interactive: true
                 required property string modelData
                 readonly property var info: Laptop.Usage.entry(modelData)
                 image: "root:/icons/"+modelData+".svg"
-                value: info.text.split(/[ ·/]/)[0].slice(0,6)
-                ink: info.ink
-                tip: info.text+"\n"+info.tip
+                value: info.text
+                band: info.percent == null && (value === "err" || value === "429")
+                    ? 4 : strip.loadBand(info.percent, 25, 50, 80, 100)
+                tip: info.tip
                 TapHandler { onTapped: Laptop.Usage.open(usage.modelData) }
                 TapHandler { acceptedButtons: Qt.RightButton; onTapped: Laptop.Desktop.toggle("usage") }
             }

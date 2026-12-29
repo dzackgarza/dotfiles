@@ -7,7 +7,8 @@ import "root:/config"
 
 Item {
     id: rate
-    required property string glyph
+    property string glyph
+    property url image
     required property string tip
     required property string value
     property bool interactive: false
@@ -31,11 +32,21 @@ Item {
         anchors.leftMargin: 1
         anchors.verticalCenter: parent.verticalCenter
         text: rate.glyph
+        visible: !!rate.glyph
         font.pointSize: 8
         color: rate.ink
     }
+    Image {
+        id: logo
+        anchors.left: parent.left
+        anchors.leftMargin: 1
+        anchors.verticalCenter: parent.verticalCenter
+        source: rate.image
+        sourceSize: Qt.size(11, 11)
+        visible: source.toString().length > 0
+    }
     StyledText {
-        anchors.left: icon.right
+        anchors.left: logo.visible ? logo.right : icon.right
         anchors.leftMargin: 1
         anchors.right: parent.right
         anchors.verticalCenter: parent.verticalCenter
