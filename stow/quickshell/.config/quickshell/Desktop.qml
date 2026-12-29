@@ -32,28 +32,41 @@ Singleton {
     readonly property var source: Shell.Audio.source
     readonly property var player: Shell.Players.active
     readonly property int percent: Math.round(100 * (battery?.percentage ?? 0))
-    readonly property bool charging: battery?.state === UPowerDeviceState.Charging
-    readonly property bool discharging: battery?.state === UPowerDeviceState.Discharging
-    readonly property int etaMinutes: {
-        if (!charging && !discharging) return 0
-        const seconds = charging ? battery.timeToFull : battery.timeToEmpty
-        if (seconds > 0) return Math.ceil(seconds / 60)
-        const wh = charging ? battery.energyCapacity - battery.energy : battery.energy
-        const watts = Math.abs(battery.changeRate)
-        return watts > 0 && wh > 0 ? Math.ceil(60 * wh / watts) : 0
+    readonly property bool pluggedIn: !UPower.onBattery
+    readonly property bool charging: pluggedIn && battery?.state === UPowerDeviceState.Charging
+    readonly property bool discharging: !pluggedIn && battery?.state === UPowerDeviceState.Discharging
+    property var prediction: ({})
+    readonly property int batteryMode: charging ? 1 : discharging ? 2 : 0
+    readonly property bool forecastReady: batteryMode !== 0 && prediction.mode === batteryMode
+    readonly property int etaMinutes: discharging && forecastReady ? prediction.minutes : 0
+    onBatteryModeChanged: {
+        prediction = ({})
+        forecastSoon.restart()
     }
-    readonly property string batteryStatus: {
-        if (battery?.state === UPowerDeviceState.FullyCharged) return "Full"
-        if (battery?.state === UPowerDeviceState.Empty) return "Empty"
-        if (battery?.state === UPowerDeviceState.PendingCharge) return "Hold"
-        return "…"
+    Timer { id: forecastSoon; interval: 1200; onTriggered: forecast.running = true }
+    Timer {
+        interval: 30000
+        running: true
+        repeat: true
+        triggeredOnStart: true
+        onTriggered: forecast.running = true
+    }
+    Process {
+        id: forecast
+        command: ["python3", "-B", root.scripts + "battery.py"]
+        stdout: StdioCollector {
+            onStreamFinished: root.prediction = text.trim() ? JSON.parse(text) : ({})
+        }
+        onExited: code => { if (code) root.prediction = ({}) }
     }
     readonly property string etaShort: etaMinutes > 0
         ? Math.floor(etaMinutes / 60) + ":" + String(etaMinutes % 60).padStart(2, "0")
-        : batteryStatus
-    readonly property string eta: etaMinutes > 0
-        ? Theme.duration(etaMinutes * 60) + (charging ? " to full" : " left")
-        : batteryStatus === "…" ? "Estimating…" : batteryStatus === "Hold" ? "Charging paused" : batteryStatus
+        : ""
+    readonly property string eta: {
+        if (charging) return "Charging"
+        if (pluggedIn) return battery?.state === UPowerDeviceState.PendingCharge ? "Charging paused" : "Plugged in"
+        return etaMinutes > 0 ? Theme.duration(etaMinutes * 60) + " left" : "Estimating…"
+    }
     readonly property string power: battery?.isPresent ? Math.abs(battery.changeRate).toFixed(2) + "W" : ""
     readonly property bool ignoreLid: inhibit.running
     property string lidPolicy: ""
