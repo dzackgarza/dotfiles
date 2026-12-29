@@ -23,6 +23,10 @@ Item {
     implicitWidth: layout.implicitWidth
     implicitHeight: layout.implicitHeight
 
+    function rowAt(y: real): Item {
+        return layout.childAt(layout.width / 2, y);
+    }
+
     ColumnLayout {
         id: layout
 
@@ -68,7 +72,7 @@ Item {
         anchors.fill: parent
 
         onPressed: event => {
-            const ws = layout.childAt(event.x, event.y)?.ws;
+            const ws = root.rowAt(event.y)?.ws;
             if (ws && Hyprland.activeWsId !== ws)
                 Hyprland.dispatch(`hl.dsp.focus({workspace="${ws}"})`);
         }

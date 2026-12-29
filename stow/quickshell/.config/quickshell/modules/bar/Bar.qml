@@ -14,10 +14,15 @@ Item {
     required property ShellScreen screen
     required property BarPopouts.Wrapper popouts
 
+    HoverHandler {
+        onPointChanged: if (hovered) root.checkPopout(point.position.y)
+        onHoveredChanged: if (hovered) root.checkPopout(point.position.y)
+    }
+
     function checkPopout(y: real): void {
+        if (popouts.isDetached) return;
         const spacing = Appearance.spacing.small;
-        const aw = activeWindow.child;
-        const awy = activeWindow.y + aw.y;
+        const row = workspacesInner.rowAt(y - workspaces.y - workspacesInner.y);
 
         const ty = tray.y;
         const th = tray.implicitHeight;
@@ -32,9 +37,10 @@ Item {
         const b = statusIconsInner.battery;
         const by = statusIcons.y + statusIconsInner.y + b.y - spacing / 2;
 
-        if (y >= awy && y <= awy + aw.implicitHeight) {
-            popouts.currentName = "activewindow";
-            popouts.currentCenter = Qt.binding(() => activeWindow.y + aw.y + aw.implicitHeight / 2);
+        if (row) {
+            popouts.workspaceId = row.ws;
+            popouts.currentName = "workspace";
+            popouts.currentCenter = workspaces.y + workspacesInner.y + row.y + row.height / 2;
             popouts.hasCurrent = true;
         } else if (y > ty && y < ty + th) {
             const index = Math.floor(((y - ty) / th) * trayItems.count);
@@ -73,7 +79,7 @@ Item {
         anchors.bottom: parent.bottom
         anchors.horizontalCenter: parent.horizontalCenter
 
-        implicitWidth: Math.max(osIcon.implicitWidth, workspaces.implicitWidth, activeWindow.implicitWidth, tray.implicitWidth, clock.implicitWidth, statusIcons.implicitWidth, power.implicitWidth)
+        implicitWidth: Math.max(osIcon.implicitWidth, workspaces.implicitWidth, tray.implicitWidth, clock.implicitWidth, statusIcons.implicitWidth, power.implicitWidth)
 
         OsIcon {
             id: osIcon
@@ -117,15 +123,19 @@ Item {
             }
         }
 
-        ActiveWindow {
-            id: activeWindow
-
-            anchors.horizontalCenter: parent.horizontalCenter
+        MouseArea {
+            width: parent.width
             anchors.top: workspaces.bottom
             anchors.bottom: strip.top
             anchors.margins: Appearance.spacing.large
-
-            monitor: Brightness.getMonitorForScreen(root.screen)
+            onWheel: event => {
+                const step = event.angleDelta.y > 0 ? 0.1 : -0.1;
+                if (event.y < height / 2) Audio.setVolume(Audio.volume + step);
+                else {
+                    const monitor = Brightness.getMonitorForScreen(root.screen);
+                    monitor.setBrightness(monitor.brightness + step);
+                }
+            }
         }
 
         LaptopStrip {

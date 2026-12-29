@@ -27,8 +27,8 @@ Item {
         anchors.margins: Appearance.padding.large
 
         Popout {
-            name: "activewindow"
-            sourceComponent: ActiveWindow {
+            name: "workspace"
+            sourceComponent: WorkspacePreview {
                 wrapper: root.wrapper
             }
         }

@@ -19,6 +19,8 @@ Item {
     property string currentName
     property real currentCenter
     property bool hasCurrent
+    property int workspaceId
+    property HyprlandToplevel selectedClient
 
     property string detachedMode
     readonly property bool isDetached: detachedMode.length > 0
@@ -26,11 +28,15 @@ Item {
     property int animLength: Appearance.anim.durations.normal
     property list<real> animCurve: Appearance.anim.curves.emphasized
 
-    function detach(mode: string): void {
+    function inspect(client: HyprlandToplevel): void {
+        if (!client) return;
+        selectedClient = client;
         animLength = Appearance.anim.durations.large;
-        detachedMode = mode;
+        detachedMode = "winfo";
         focus = true;
     }
+
+    onSelectedClientChanged: if (!selectedClient && isDetached) close()
 
     function close(): void {
         hasCurrent = false;
@@ -86,7 +92,7 @@ Item {
 
         sourceComponent: WindowInfo {
             screen: root.screen
-            client: Hyprland.activeToplevel
+            client: root.selectedClient
         }
     }
 

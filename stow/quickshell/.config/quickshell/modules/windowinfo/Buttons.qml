@@ -84,8 +84,8 @@ ColumnLayout {
 
                 Button {
                     required property int index
-                    readonly property int wsId: Math.floor((Hyprland.activeWsId - 1) / 10) * 10 + index + 1
-                    readonly property bool isCurrent: root.client?.workspace.id === wsId
+                    readonly property int wsId: Math.floor(((root.client?.workspace?.id ?? 1) - 1) / 10) * 10 + index + 1
+                    readonly property bool isCurrent: root.client?.workspace?.id === wsId
 
                     color: isCurrent ? Colours.palette.m3surfaceContainerHighest : Colours.palette.m3tertiaryContainer
                     onColor: isCurrent ? Colours.palette.m3onSurface : Colours.palette.m3onTertiaryContainer
