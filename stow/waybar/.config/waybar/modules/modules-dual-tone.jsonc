@@ -163,10 +163,11 @@
             "dnd-inhibited-none": ""
         },
         "return-type": "json",
-        "exec-if": "which swaync-client",
-        "exec": "swaync-client -swb",
-        "on-click": "sleep 0.1 && swaync-client -t -sw",
-        "on-click-right": "swaync-client -d -sw",
+        "exec-if": "which qs",
+        "interval": 5,
+        "exec": "~/.config/waybar/scripts/notify-indicator.py --plain",
+        "on-click": "qs ipc call desktop toggle notifications",
+        "on-click-right": "qs ipc call desktop quiet",
         "escape": true,
     },
 
@@ -185,10 +186,11 @@
         //     "dnd-inhibited-none": ""
         // },
         "return-type": "json",
-        "exec-if": "which swaync-client",
-        "exec": "swaync-client -swb",
-        "on-click": "sleep 0.1 && swaync-client -t -sw",
-        "on-click-right": "swaync-client -d -sw",
+        "exec-if": "which qs",
+        "interval": 5,
+        "exec": "~/.config/waybar/scripts/notify-indicator.py --plain",
+        "on-click": "qs ipc call desktop toggle notifications",
+        "on-click-right": "qs ipc call desktop quiet",
         "escape": true,
     },
 

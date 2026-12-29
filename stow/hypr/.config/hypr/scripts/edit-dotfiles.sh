@@ -5,7 +5,6 @@ hypr_dir="$HOME/.config/hypr"
 hypr_configs="$hypr_dir/configs"
 scripts="$hypr_dir/scripts"
 rofi="$HOME/.config/rofi"
-swaync="$HOME/.config/swaync"
 waybar="$HOME/.config/waybar"
 kitty="$HOME/.config/kitty"
 
@@ -15,7 +14,6 @@ menu(){
   printf "Kitty\n"
   printf "Waybar\n"
   printf "Rofi\n"
-  printf "Swaync\n"
 }
 
 notify() {
@@ -54,10 +52,6 @@ main() {
         "Rofi")
             notify "Rofi (the app launcher)"
             $editor $rofi
-            ;;
-        "Swaync")
-            notify "Swaync (sway notification center)"
-            $editor $swaync
             ;;
         *)
             ;;

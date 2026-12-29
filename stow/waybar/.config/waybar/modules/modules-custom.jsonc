@@ -23,10 +23,11 @@
         "tooltip": true,
         "tooltip-format": "Left Click: Launch Notification Center\nRight Click: Do not Disturb",
         "return-type": "json",
-        "exec-if": "which swaync-client",
+        "exec-if": "which qs",
+        "interval": 5,
         "exec": "~/.config/waybar/scripts/notify-indicator.py",
-        "on-click": "sleep 0.1 && swaync-client -t -sw",
-        "on-click-right": "swaync-client -d -sw"
+        "on-click": "qs ipc call desktop toggle notifications",
+        "on-click-right": "qs ipc call desktop quiet"
     },
 
 

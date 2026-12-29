@@ -62,9 +62,6 @@ tinty apply "base16-${TINTY_SCHEME[$theme]}"
 waybarTheme="$HOME/.config/waybar/colors/${theme}.css"
 ln -sf "$waybarTheme" "$HOME/.config/waybar/style/theme.css"
 
-swayncTheme="$HOME/.config/swaync/colors/${theme}.css"
-[[ -n "$(command -v swaync)" ]] && ln -sf "$swayncTheme" "$HOME/.config/swaync/colors.css"
-
 case "$theme" in
     Catppuccin)
         vscodeTheme="Catppuccin Mocha"

@@ -1,13 +1,11 @@
 #!/usr/bin/env python3
-"""Waybar notification indicator backed by swaync-client."""
+"""Waybar notification indicator backed by the Quickshell desktop."""
 
 import json
 import subprocess
 import sys
-from pathlib import Path
 
 
-SWAYNC_CLIENT = Path("/bin/swaync-client")
 BELL = "󰂚"
 BELL_OFF = "󰂛"
 GREEN, YELLOW, RED = "#aad94c", "#ffb454", "#f07178"
@@ -59,19 +57,14 @@ def render_payload(status: dict) -> dict:
 
 
 def main() -> None:
-    assert SWAYNC_CLIENT.is_file(), f"swaync-client is required at {SWAYNC_CLIENT}"
-    process = subprocess.Popen(
-        [SWAYNC_CLIENT, "-swb"],
-        stdout=subprocess.PIPE,
-        stderr=subprocess.DEVNULL,
-        text=True,
-    )
-    assert process.stdout is not None
-    for line in process.stdout:
-        stripped = line.strip()
-        if not stripped:
-            continue
-        print(json.dumps(render_payload(json.loads(stripped))), flush=True)
+    raw = subprocess.check_output(["qs", "ipc", "call", "desktop", "status"], timeout=3)
+    status = json.loads(raw)
+    count = status["notifications"]
+    alt = ("dnd-" if status["quiet"] else "") + ("notification" if count else "none")
+    payload = {"text": str(count), "tooltip": f"{count} Notifications", "alt": alt, "class": alt}
+    if "--plain" not in sys.argv:
+        payload.update(render_payload(payload))
+    print(json.dumps(payload))
 
 
 if __name__ == "__main__":

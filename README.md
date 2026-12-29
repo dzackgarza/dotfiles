@@ -142,7 +142,9 @@ file associations after a portal restart.
   cooldown. It consumes quota and defaults to off.
 - **Widget board** is the live background, three phone-shaped panels. The user
   unit `widget-board.service` runs a local copy of the [board](https://github.com/dzackgarza/coordinator/blob/main/apps/laptop-board/README.md).
-  WebKit opens the pages through rack’s NW tunnel. While the board runs,
+  WebKit opens the pages through rack’s NW tunnel. The board reloads the
+  current pages two seconds after a network change and retries failed
+  loads on the next online manifest check. While the board runs,
   `widget-board-releases.timer` checks the private release manifests every
   minute. If rack is offline, the last manifests remain available locally.
   To install or update the laptop files from rack, run the following in Bash.
@@ -196,6 +198,7 @@ from this repository in the Hyprland session.
 export UV_PROJECT_ENVIRONMENT="$HOME/.local/share/quickshell-port/palette"
 uv sync --frozen --directory stow/quickshell/.config/quickshell/scripts/palette
 systemctl --user daemon-reload
+busctl --user call org.freedesktop.DBus /org/freedesktop/DBus org.freedesktop.DBus ReloadConfig
 systemctl --user enable --now quickshell.service
 qs ipc call desktop status
 ```
@@ -330,7 +333,11 @@ systemctl --user restart control-plane-chatgpt-connector.service
 ## Notifications
 
 [Quickshell](stow/quickshell/.config/quickshell/services/Notifs.qml) owns
-`org.freedesktop.Notifications`. Click the bell at the bottom of the rail for Alerts. Right-click
+`org.freedesktop.Notifications`. The systemd Stow package also supplies the
+[D-Bus activation file](stow/systemd/.local/share/dbus-1/services/org.freedesktop.Notifications.service).
+An early notification at login starts the same Quickshell unit as Hyprland.
+Check ownership with `busctl --user status org.freedesktop.Notifications`.
+Click the bell at the bottom of the rail for Alerts. Right-click
 it or run `qs ipc call desktop quiet` to toggle Do Not Disturb.
 `qs ipc call desktop status` reports the quiet flag and notification count.
 

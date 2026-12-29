@@ -17,16 +17,16 @@ Item {
     readonly property real be: repeater.count > 0 ? devices.y + devices.implicitHeight : bluetooth.y + bluetooth.implicitHeight
     readonly property Item battery: battery
 
-    clip: true
+    clip: false
     implicitWidth: Math.max(network.implicitWidth, bluetooth.implicitWidth, devices.implicitWidth, battery.implicitWidth)
     implicitHeight: network.implicitHeight + bluetooth.implicitHeight + bluetooth.anchors.topMargin + (repeater.count > 0 ? devices.implicitHeight + devices.anchors.topMargin : 0) + battery.implicitHeight + battery.anchors.topMargin
 
-    MaterialIcon {
+    ConnectionIcon {
         id: network
 
-        animate: true
         text: Network.icon
-        color: root.colour
+        glowing: !!Network.active
+        powered: Network.wifiEnabled
 
         anchors.horizontalCenter: parent.horizontalCenter
 
@@ -47,16 +47,26 @@ Item {
         }
     }
 
-    MaterialIcon {
+    ConnectionIcon {
         id: bluetooth
 
         anchors.horizontalCenter: network.horizontalCenter
         anchors.top: network.bottom
         anchors.topMargin: Appearance.spacing.smaller / 2
 
-        animate: true
-        text: Bluetooth.powered ? "bluetooth" : "bluetooth_disabled"
-        color: root.colour
+        powered: Bluetooth.powered
+        text: powered ? "bluetooth" : "bluetooth_disabled"
+        glowing: powered && repeater.count > 0
+    }
+
+    Item {
+        anchors.top: bluetooth.top
+        anchors.bottom: repeater.count > 0 ? devices.bottom : bluetooth.bottom
+        width: parent.width
+
+        HoverHandler { cursorShape: Qt.PointingHandCursor }
+        TapHandler { onTapped: Laptop.Desktop.launch(["blueman-manager"]) }
+        TapHandler { acceptedButtons: Qt.RightButton; onTapped: Laptop.Desktop.toggle("control") }
     }
 
     Column {
@@ -75,12 +85,12 @@ Item {
                 values: Bluetooth.devices.filter(d => d.connected)
             }
 
-            MaterialIcon {
+            ConnectionIcon {
                 required property var modelData
 
-                animate: true
                 text: Icons.getBluetoothIcon(modelData.icon)
-                color: root.colour
+                glowing: text === "headphones"
+                idleColor: Colours.palette.green
                 fill: 1
             }
         }
@@ -88,8 +98,14 @@ Item {
 
     Column {
         id: battery
-        readonly property color ink: Laptop.Desktop.discharging && Laptop.Desktop.percent <= 20
-            ? Colours.palette.m3error : root.colour
+        readonly property color ink: {
+            if (!UPower.displayDevice.isLaptopBattery) return root.colour
+            const level = Laptop.Desktop.percent
+            if (level <= 15) return Colours.palette.m3error
+            if (level <= 30) return Colours.palette.m3tertiary
+            if (level <= 60) return Colours.palette.m3primary
+            return Colours.palette.green
+        }
 
         HoverHandler { cursorShape: Qt.PointingHandCursor }
         TapHandler { onTapped: Laptop.Desktop.toggle("battery") }
@@ -98,9 +114,12 @@ Item {
         anchors.top: repeater.count > 0 ? devices.bottom : bluetooth.bottom
         anchors.topMargin: Appearance.spacing.smaller / 2
 
-        MaterialIcon {
+        ConnectionIcon {
             anchors.horizontalCenter: parent.horizontalCenter
-            animate: true
+            idleColor: battery.ink
+            glowColor: battery.ink
+            glowing: UPower.displayDevice.isLaptopBattery && Laptop.Desktop.charging
+            pulse: true
             text: {
                 if (!UPower.displayDevice.isLaptopBattery) {
                     if (PowerProfiles.profile === PowerProfile.PowerSaver)
@@ -110,16 +129,10 @@ Item {
                     return "balance";
                 }
 
-                const perc = UPower.displayDevice.percentage;
-                const charging = Laptop.Desktop.charging;
-                if (perc === 1)
-                    return charging ? "battery_charging_full" : "battery_full";
-                let level = Math.floor(perc * 7);
-                if (charging && (level === 4 || level === 1))
-                    level--;
-                return charging ? `battery_charging_${(level + 3) * 10}` : `battery_${level}_bar`;
+                if (Laptop.Desktop.pluggedIn) return "power"
+                const level = Math.floor(UPower.displayDevice.percentage * 7)
+                return level >= 7 ? "battery_full" : `battery_${level}_bar`
             }
-            color: battery.ink
             fill: 1
         }
 
@@ -127,16 +140,16 @@ Item {
             anchors.horizontalCenter: parent.horizontalCenter
             visible: UPower.displayDevice.isLaptopBattery
             text: Laptop.Desktop.percent + "%"
-            color: battery.ink
-            font.pointSize: 9
+            color: root.colour
+            font.pointSize: 8
             font.weight: Font.DemiBold
         }
 
         StyledText {
             anchors.horizontalCenter: parent.horizontalCenter
-            visible: UPower.displayDevice.isLaptopBattery
+            visible: UPower.displayDevice.isLaptopBattery && text.length > 0
             text: Laptop.Desktop.etaShort
-            color: battery.ink
+            color: root.colour
             font.pointSize: 8
             font.family: Appearance.font.family.mono
         }

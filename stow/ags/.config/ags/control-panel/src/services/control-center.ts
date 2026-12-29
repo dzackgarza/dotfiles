@@ -446,15 +446,17 @@ async function readAppearanceState(): Promise<ToggleTileState> {
   }
 }
 
-export async function readSilentState(): Promise<ToggleTileState> {
-  await requireCommand("swaync-client")
-  const raw = (await execAsync(["swaync-client", "-D", "-sw"])).trim()
-
-  if (raw !== "true" && raw !== "false") {
-    throw new Error(`Unexpected DND state: ${raw}`)
+async function notificationStatus() {
+  const raw = await execAsync(["qs", "ipc", "call", "desktop", "status"])
+  const { quiet, notifications } = JSON.parse(raw) as Record<string, unknown>
+  if (typeof quiet !== "boolean" || typeof notifications !== "number") {
+    throw new Error("Unexpected Quickshell notification state")
   }
+  return { quiet, notifications }
+}
 
-  const active = raw === "true"
+export async function readSilentState(): Promise<ToggleTileState> {
+  const { quiet: active } = await notificationStatus()
 
   return {
     active,
@@ -724,14 +726,7 @@ async function readUpdatesState(): Promise<InfoTileState> {
 }
 
 async function readNotificationState(): Promise<InfoTileState> {
-  await requireCommand("swaync-client")
-
-  const countRaw = (await execAsync(["swaync-client", "-c", "-sw"])).trim()
-  const count = Number.parseInt(countRaw, 10)
-
-  if (Number.isNaN(count)) {
-    throw new Error(`Unexpected notification count: ${countRaw}`)
-  }
+  const { notifications: count } = await notificationStatus()
 
   return {
     line1: `${count} unread`,
@@ -1379,8 +1374,7 @@ function createControlCenterService(): ControlCenterService {
 
   const toggleSilent = async () => {
     await runPolledAction("Silent", silentPoll, async () => {
-      await requireCommand("swaync-client")
-      await execAsync(["swaync-client", "-d", "-sw"])
+      await execAsync(["qs", "ipc", "call", "desktop", "quiet"])
       return true
     })
     return true
@@ -1396,8 +1390,14 @@ function createControlCenterService(): ControlCenterService {
 
   const openNotificationCenter = async () => {
     await runSystemAction("Notification Center", async () => {
-      await requireCommand("swaync-client")
-      await execAsync(["swaync-client", "-t", "-sw"])
+      await execAsync([
+        "qs",
+        "ipc",
+        "call",
+        "desktop",
+        "toggle",
+        "notifications",
+      ])
       return true
     })
     return true
