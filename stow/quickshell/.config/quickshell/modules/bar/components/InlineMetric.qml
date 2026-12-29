@@ -17,7 +17,7 @@ Item {
         case 0: return Colours.palette.m3success
         case 1: return Colours.palette.green
         case 2: return Colours.palette.m3primary
-        case 3: return Colours.palette.m3tertiary
+        case 3: return Colours.palette.yellow
         case 4: return Colours.palette.m3error
         default: return Colours.palette.m3outline
         }
