@@ -6,7 +6,7 @@ from pathlib import Path
 import pytest
 
 
-SCRIPT = Path(__file__).resolve().parents[1] / "stow/quickshell/.config/quickshell/scripts/battery.py"
+SCRIPT = Path(__file__).resolve().parents[1] / "stow/systemd/.local/libexec/battery-forecast.py"
 spec = importlib.util.spec_from_file_location("battery", SCRIPT)
 battery = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(battery)
@@ -63,3 +63,32 @@ def test_charging_near_ceiling_and_zero_draw_have_no_eta():
     for minute, (mode, level, watts) in enumerate([(1, 99, 0.1), (4, 100, 0), (2, 85, 0)]):
         result = battery.sample(db, History(), (2000 + minute * 60, mode, level, watts), 50)
         assert (result["minutes"], result["forecast"]) == (0, [])
+
+
+def test_service_publishes_completed_samples_without_shell(tmp_path, monkeypatch):
+    class Device(History):
+        def GetHistory(self, kind, seconds, resolution):
+            if seconds == battery.DAY:
+                return [(2000, 70, 2)]
+            return super().GetHistory(kind, seconds, resolution)
+
+    info = dict(EnergyFull=50, EnergyEmpty=0, Energy=35, EnergyRate=30,
+                State=2, Vendor="test", Model="test", Serial="1", NativePath="BAT0")
+    monkeypatch.setattr(battery, "battery", lambda: (Device(), info))
+    monkeypatch.setattr(Path, "home", lambda: tmp_path)
+    monkeypatch.setattr(battery.os, "umask", lambda mask: None)
+    directory = tmp_path / ".local/state/quickshell"
+    snapshot = directory / "battery-forecast.json"
+    for stamp in (2000, 2030):
+        monkeypatch.setattr(battery.time, "time", lambda now=stamp: now)
+        battery.main()
+        data = json.loads(snapshot.read_text())
+        assert data["stamp"] == stamp
+        assert data["history"] == [[2000, 70, 2]]
+        assert data["minutes"] == 70
+        assert data["forecast"][-1][0] == stamp + 600
+    with sqlite3.connect(next(directory.glob("battery-*.sqlite3"))) as db:
+        assert db.execute("SELECT count(*) FROM readings WHERE replay=0").fetchone()[0] == 2
+    monkeypatch.setattr(battery, "battery", lambda: (None, None))
+    battery.main()
+    assert json.loads(snapshot.read_text()) == {}

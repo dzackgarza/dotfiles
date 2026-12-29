@@ -1,0 +1,10 @@
+[Unit]
+Description=Record battery measurements and update runtime forecasts
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 -B %h/.local/libexec/battery-forecast.py
+TimeoutStartSec=25s
+UMask=0077
+NoNewPrivileges=yes
+Nice=10

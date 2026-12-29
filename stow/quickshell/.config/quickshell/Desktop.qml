@@ -35,29 +35,28 @@ Singleton {
     readonly property bool pluggedIn: !UPower.onBattery
     readonly property bool charging: pluggedIn && battery?.state === UPowerDeviceState.Charging
     readonly property bool discharging: !pluggedIn && battery?.state === UPowerDeviceState.Discharging
-    property var prediction: ({})
+    readonly property var prediction: forecast.snapshot
     readonly property int batteryMode: charging ? 1 : discharging ? 2 : 0
-    readonly property bool forecastReady: batteryMode !== 0 && prediction.mode === batteryMode
+    readonly property bool forecastReady: {
+        if (!batteryMode || prediction.mode !== batteryMode) return false
+        const age = Shell.Time.date.getTime() / 1000 - prediction.stamp
+        return age >= -2 && age < 90
+    }
     readonly property int etaMinutes: discharging && forecastReady ? prediction.minutes : 0
-    onBatteryModeChanged: {
-        prediction = ({})
-        forecastSoon.restart()
-    }
-    Timer { id: forecastSoon; interval: 1200; onTriggered: forecast.running = true }
-    Timer {
-        interval: 30000
-        running: true
-        repeat: true
-        triggeredOnStart: true
-        onTriggered: forecast.running = true
-    }
-    Process {
+    FileView {
         id: forecast
-        command: ["python3", "-B", root.scripts + "battery.py"]
-        stdout: StdioCollector {
-            onStreamFinished: root.prediction = text.trim() ? JSON.parse(text) : ({})
+        property var snapshot: ({})
+        path: root.home + "/.local/state/quickshell/battery-forecast.json"
+        watchChanges: true
+        onFileChanged: reload()
+        onLoaded: {
+            try {
+                snapshot = JSON.parse(text())
+            } catch (e) {
+                snapshot = ({})
+            }
         }
-        onExited: code => { if (code) root.prediction = ({}) }
+        onLoadFailed: snapshot = ({})
     }
     readonly property string etaShort: etaMinutes > 0
         ? Math.floor(etaMinutes / 60) + ":" + String(etaMinutes % 60).padStart(2, "0")

@@ -1,32 +1,17 @@
 import QtQuick
 import QtQuick.Layouts
-import Quickshell.Io
 import "root:/widgets"
 import "BatteryHistory.js" as History
 
 ColumnLayout {
     id: root
     property int hours: 1
-    property var observed: []
+    readonly property var observed: model.history ?? []
     readonly property var model: Desktop.prediction
     readonly property var timing: model.timing
     readonly property var stats: model.live ?? model.replay
     readonly property var next: Desktop.forecastReady ? model.forecast ?? [] : []
-    property real now: Date.now() / 1000
-    function refresh(h) {
-        hours = h
-        now = Date.now() / 1000
-        load.running = true
-    }
-    Component.onCompleted: refresh(1)
-    onModelChanged: if (model.stamp && !load.running) refresh(hours)
-    Process {
-        id: load
-        command: ["python3", "-B", Desktop.scripts + "history.py", String(root.hours * 3600)]
-        stdout: StdioCollector {
-            onStreamFinished: root.observed = text.trim() ? JSON.parse(text) : []
-        }
-    }
+    readonly property real now: model.stamp ?? Date.now() / 1000
     RowLayout {
         Layout.fillWidth: true
         StyledText {
@@ -40,8 +25,7 @@ ColumnLayout {
                 required property int modelData
                 text: modelData===24 ? "1d" : modelData+"h"
                 active: root.hours===modelData
-                enabled: !load.running
-                onClicked: root.refresh(modelData)
+                onClicked: root.hours = modelData
             }
         }
     }

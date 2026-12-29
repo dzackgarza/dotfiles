@@ -213,22 +213,33 @@ def battery():
     return None, None
 
 
-def main():
+def collect(directory):
     device, info = battery()
     if not info:
-        print("{}")
-        return
+        return {}
     capacity = float(info["EnergyFull"] - info["EnergyEmpty"])
     level = 100 * (info["Energy"] - info["EnergyEmpty"]) / capacity if capacity else 0
     live = (int(time.time()), int(info["State"]), min(100, max(0, level)), float(info["EnergyRate"]))
     identity = "|".join(info[k] for k in ("Vendor", "Model", "Serial", "NativePath"))
     key = hashlib.sha256(identity.encode()).hexdigest()[:16]
+    with sqlite3.connect(directory / f"battery-{key}.sqlite3") as db:
+        result = sample(db, device, live, capacity)
+    try:
+        result["history"] = sorted(device.GetHistory("charge", DAY, 5000))
+    except dbus.DBusException:
+        result["history"] = []
+    return result
+
+
+def main():
     os.umask(0o077)
     directory = Path.home() / ".local/state/quickshell"
     directory.mkdir(parents=True, exist_ok=True)
-    with sqlite3.connect(directory / f"battery-{key}.sqlite3") as db:
-        result = sample(db, device, live, capacity)
-    print(json.dumps(result))
+    payload = json.dumps(collect(directory), allow_nan=False, separators=(",", ":"))
+    snapshot = directory / "battery-forecast.json"
+    temporary = snapshot.with_suffix(".tmp")
+    temporary.write_text(payload)
+    temporary.replace(snapshot)
 
 
 if __name__ == "__main__":
