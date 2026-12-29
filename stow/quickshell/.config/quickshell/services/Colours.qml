@@ -25,7 +25,7 @@ Singleton {
             return c;
         c = Qt.rgba(c.r, c.g, c.b, layer ? transparency.layers : transparency.base);
         if (layer)
-            c.hsvValue = Math.max(0, Math.min(1, c.hslLightness + (light ? -0.2 : 0.2))); // TODO: edit based on colours (hue or smth)
+            c.hsvValue = Math.max(0, Math.min(1, c.hslLightness + (light ? -0.2 : 0.2)));
         return c;
     }
 
@@ -113,6 +113,7 @@ Singleton {
         property color m3tertiaryContainer: "#B38397"
         property color m3onTertiaryContainer: "#000000"
         property color m3error: "#EA8DC1"
+        property color m3success: green
         property color m3onError: "#690005"
         property color m3errorContainer: "#93000A"
         property color m3onErrorContainer: "#FFDAD6"

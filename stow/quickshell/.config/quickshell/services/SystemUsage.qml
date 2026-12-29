@@ -78,11 +78,9 @@ Singleton {
             onStreamFinished: {
                 let cpuTemp = text.match(/(?:Package id [0-9]+|Tdie):\s+((\+|-)[0-9.]+)(°| )C/);
                 if (!cpuTemp)
-                    // If AMD Tdie pattern failed, try fallback on Tctl
                     cpuTemp = text.match(/Tctl:\s+((\+|-)[0-9.]+)(°| )C/);
 
-                if (cpuTemp)
-                    root.cpuTemp = parseFloat(cpuTemp[1]);
+                root.cpuTemp = cpuTemp ? parseFloat(cpuTemp[1]) : 0;
             }
         }
     }

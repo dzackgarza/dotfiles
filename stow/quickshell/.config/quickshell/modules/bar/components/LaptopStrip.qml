@@ -14,39 +14,84 @@ StyledRect {
     implicitWidth: Config.bar.sizes.innerHeight + Appearance.padding.small*2
     implicitHeight: entries.implicitHeight + Appearance.padding.normal*2
 
+    function loadBand(reading, light, moderate, high, critical) {
+        if (reading == null) return -1
+        const p = Math.round(reading)
+        return p >= critical ? 4 : p >= high ? 3 : p >= moderate ? 2 : p >= light ? 1 : 0
+    }
+
+    function freeBand(bytes, critical, tight, comfortable, ample) {
+        if (bytes == null) return -1
+        const gib = Number(Laptop.Theme.bytes(bytes))
+        return gib <= critical ? 4 : gib < tight ? 3 : gib < comfortable ? 2 : gib < ample ? 1 : 0
+    }
+
+    Ref { service: SystemUsage }
+
     Column {
         id: entries
         anchors.centerIn: parent
         spacing: 4
 
-        RailEntry {
-            compact: strip.compact
-            interactive: false
-            glyph: "memory"
-            value: strip.m.cpu != null ? strip.m.cpu + "%" : "—"
-            tip: strip.m.cores ? "CPU " + value + "\nRAM " + strip.m.memory.map(Laptop.Theme.bytes).join(" / ") + " GiB" : "CPU"
+        Column {
+            spacing: 1
+
+            InlineMetric {
+                glyph: "memory"
+                band: strip.loadBand(strip.m.cpu, 25, 50, 75, 95)
+                value: strip.m.cpu != null ? strip.m.cpu + "%" : "—"
+                tip: strip.m.cores ? "CPU " + value + " (smoothed)\nRAM " + strip.m.memory.map(Laptop.Theme.bytes).join(" / ") + " GiB" : "CPU"
+            }
+
+            InlineMetric {
+                readonly property var degrees: SystemUsage.cpuTemp > 0 ? Math.round(SystemUsage.cpuTemp) : null
+                glyph: "thermostat"
+                band: strip.loadBand(degrees, 50, 65, 80, 90)
+                value: degrees == null ? "—" : degrees + "°C"
+                tip: degrees == null ? "CPU temperature unavailable" : "CPU package temperature · " + value
+            }
+
+            InlineMetric {
+                readonly property var ram: strip.m.memory
+                readonly property var available: ram ? ram[1] - ram[0] : null
+                glyph: "memory_alt"
+                band: strip.freeBand(available, 1, 2, 4, 8)
+                value: ram ? Laptop.Theme.bytes(available) + "G" : "—"
+                tip: ram ? Laptop.Theme.bytes(available) + " GiB available of " +
+                    Laptop.Theme.bytes(ram[1]) + " GiB RAM" : "RAM unavailable"
+            }
         }
 
-        RailEntry {
-            compact: strip.compact
-            readonly property var disk: SystemUsage.disk
-            glyph: "hard_disk"
-            value: disk?.total ? Laptop.Theme.bytes(disk.free) + "G\n" + Math.round(disk.percent) + "%" : "—"
-            ink: disk?.percent >= 95 ? Colours.palette.m3error : Colours.palette.m3tertiary
-            tip: SystemUsage.storageFree + "\n" + SystemUsage.storageSummary + "\nRight-click for disk history"
-            TapHandler { onTapped: Laptop.Desktop.open("performance") }
-            TapHandler { acceptedButtons: Qt.RightButton; onTapped: Laptop.Desktop.openStorage(0) }
-        }
+        Column {
+            spacing: 1
 
-        RailEntry {
-            compact: strip.compact
-            readonly property var io: strip.m.io
-            glyph: "speed"
-            value: io ? Math.round(io[4]) + "%\nR " + Laptop.Theme.diskRate(io[0]) + "\nW " + Laptop.Theme.diskRate(io[1]) : "—"
-            tip: io ? strip.m.device + "   " + io[4] + "% busy\nRead " + io[0] + " MiB/s   " + Math.round(io[2] * 1000) +
-                " IOPS\nWrite " + io[1] + " MiB/s   " + Math.round(io[3] * 1000) + " IOPS\nClick for devices · Right-click for processes" : "Disk I/O"
-            TapHandler { onTapped: Laptop.Desktop.openStorage(2) }
-            TapHandler { acceptedButtons: Qt.RightButton; onTapped: Laptop.Desktop.openStorage(3) }
+            InlineMetric {
+                interactive: true
+                readonly property var disk: SystemUsage.disk
+                glyph: "hard_disk"
+                value: disk?.total ? Laptop.Theme.bytes(disk.free) + "G" : "—"
+                band: strip.freeBand(disk?.total ? disk.free : null, 5, 25, 60, 100)
+                readonly property string status: ["Ample space", "Comfortable", "Adequate", "Cleanup recommended", "Critically low space"][band] ?? ""
+                tip: SystemUsage.storageFree + (status ? " · " + status : "") + "\nRight-click for disk history"
+                TapHandler { onTapped: Laptop.Desktop.open("performance") }
+                TapHandler { acceptedButtons: Qt.RightButton; onTapped: Laptop.Desktop.openStorage(0) }
+            }
+
+            DiskRate {
+                glyph: "speed"
+                percent: strip.m.io?.[4] ?? null
+                band: strip.loadBand(percent, 25, 60, 85, 98)
+                tip: percent == null ? "Disk activity unavailable" :
+                    strip.m.device + " busy " + Math.round(percent) + "% (smoothed)"
+            }
+            DiskRate {
+                glyph: "hourglass_empty"
+                percent: strip.m.ioStall ?? null
+                band: strip.loadBand(percent, 1, 5, 10, 25)
+                tip: percent == null ? "I/O pressure unavailable" :
+                    "I/O pressure " + Math.round(percent) + "% (smoothed)\nAll active tasks waited for I/O for about " +
+                    (percent / 10).toFixed(1) + " s per 10 s."
+            }
         }
 
         Repeater {

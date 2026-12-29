@@ -9,16 +9,32 @@ from pathlib import Path
 
 import psutil
 
-SECTOR_BYTES = 512  # Linux block statistics report sectors in 512-byte units.
+SECTOR_BYTES = 512
 
-# Derivative-adaptive low-pass parameters. The displayed quantity is already the
-# first derivative of cumulative block counters (MiB/s), so adapting to d(rate)/dt
-# makes the filter react to the second derivative of cumulative I/O. Quiet signals
-# stay smooth; sharp changes raise the cutoff and propagate quickly.
 MIN_CUTOFF_HZ = 0.18
 DERIVATIVE_CUTOFF_HZ = 1.0
 RATE_BETA = 0.065
-BUSY_BETA = 0.025
+PERCENT_HALF_LIFE_SECONDS = 5
+
+
+def smooth_percent(previous, sample, elapsed):
+    if previous is None:
+        return sample
+    return sample + (previous - sample) * 0.5 ** (elapsed / PERCENT_HALF_LIFE_SECONDS)
+
+
+def io_stall_us():
+    """Linux PSI full reports time when all non-idle tasks stall on I/O."""
+    try:
+        for line in Path("/proc/pressure/io").read_text().splitlines():
+            if line.startswith("full "):
+                fields = dict(pair.split("=") for pair in line.split()[1:])
+                return int(fields["total"])
+    except (OSError, KeyError, ValueError):
+        return None
+    return None
+
+
 def root_block_device() -> str:
     source = subprocess.check_output(["findmnt", "-no", "SOURCE", "/"], text=True).strip()
     if not source.startswith("/dev/"):
@@ -29,8 +45,6 @@ def root_block_device() -> str:
     if not sys_block.exists():
         raise RuntimeError(f"block device is missing from sysfs: {name}")
 
-    # Whole-device statistics include all activity on the root partition. For
-    # nvme0n1p2, for example, the resolved sysfs parent is nvme0n1.
     if (sys_block / "partition").exists():
         name = sys_block.resolve().parent.name
     return name
@@ -41,11 +55,11 @@ def stats(device: str) -> tuple[int, int, int, int, int]:
     if len(fields) < 10:
         raise RuntimeError(f"unexpected /sys/class/block/{device}/stat format")
     return (
-        int(fields[0]),  # completed reads
-        int(fields[2]),  # sectors read
-        int(fields[4]),  # completed writes
-        int(fields[6]),  # sectors written
-        int(fields[9]),  # milliseconds spent doing I/O
+        int(fields[0]),
+        int(fields[2]),
+        int(fields[4]),
+        int(fields[6]),
+        int(fields[9]),
     )
 
 
@@ -106,7 +120,9 @@ def backlight(path):
 
 def main():
     device = root_block_device()
-    filters = [OneEuro(beta) for beta in (RATE_BETA, RATE_BETA, RATE_BETA, RATE_BETA, BUSY_BETA)]
+    filters = [OneEuro(RATE_BETA) for _ in range(4)]
+    busy_percent = cpu_percent = stall_percent = None
+    last_stall = io_stall_us()
     previous, last = stats(device), time.monotonic()
     gpu = next(Path('/sys/class/drm').glob('card*/gt_act_freq_mhz'), None)
     last_idle = None
@@ -127,19 +143,29 @@ def main():
             max(0, a - b) / elapsed for a, b in zip(current, previous)
         ]
         rates = [sectors_in * SECTOR_BYTES / 2**20, sectors_out * SECTOR_BYTES / 2**20,
-                 reads / 1000, writes / 1000, min(100, busy / 10)]
+                 reads / 1000, writes / 1000]
         previous, last = current, now
         filtered = [round(f.update(rate, elapsed)[0], 3) for f, rate in zip(filters, rates)]
+        busy_percent = smooth_percent(busy_percent, min(100, busy / 10), elapsed)
+        filtered.append(round(busy_percent, 3))
         core = psutil.cpu_percent(percpu=True)
+        cpu_percent = smooth_percent(cpu_percent, sum(core) / len(core), elapsed)
+        stall = io_stall_us()
+        if stall is None or last_stall is None or stall < last_stall:
+            stall_percent = None
+        else:
+            sample = min(100, (stall - last_stall) / (10_000 * elapsed))
+            stall_percent = smooth_percent(stall_percent, sample, elapsed)
+        last_stall = stall
         mem = psutil.virtual_memory()
         disk = psutil.disk_usage("/")
-        out = dict(device=device, io=filtered, cores=core, cpu=round(sum(core) / len(core)),
+        out = dict(device=device, io=filtered, ioStall=stall_percent,
+                   cores=core, cpu=round(cpu_percent),
                    memory=[mem.total - mem.available, mem.total], disk=disk._asdict(), pid=pid)
         if gpu:
             try:
                 idle = int((gpu.parent / "gt/gt0/rc6_residency_ms").read_text())
                 if last_idle is not None and idle >= last_idle:
-                    # RC6 measures deep idle residency, not engine utilisation.
                     out["gpu"] = dict(mhz=int(gpu.read_text()),
                                       maximum=int((gpu.parent / "gt_max_freq_mhz").read_text()),
                                       awake=max(0, 1 - (idle - last_idle) / (elapsed * 1000)))

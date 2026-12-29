@@ -41,7 +41,7 @@ Item {
         anchors.bottomMargin: 2
         text: entry.value
         color: entry.ink
-        font.pointSize: 8
+        font.pointSize: entry.value.endsWith("%") ? 7 : 8
         font.weight: 600
     }
     Item {
