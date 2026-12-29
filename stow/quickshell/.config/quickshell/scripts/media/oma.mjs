@@ -12,9 +12,9 @@ const session = '/run/user/0/caelestia-media.json'
 // The launcher suspends android.media for hidden surfaces. Its owl-check
 // request runs that same source off screen. The panel writes metadata only.
 let last = 0
-async function sample() {
+async function sample(force = false) {
   const start = Date.now()
-  if (start - last < 2000) return
+  if (!force && start - last < 2000) return
   last = start
   const result = readFileSync(check + '.txt', 'utf8')
   const hash = result.match(/^sha256 ([a-f0-9]{64})\nresult ok/m)?.[1]
@@ -27,17 +27,46 @@ async function sample() {
     const media = JSON.parse(readFileSync(session, 'utf8'))
     if (typeof media.available !== 'boolean') continue
     socket.send(JSON.stringify({media: {...media, ts: ts / 1000}}))
-    return
+    return media
+  }
+}
+
+// Commands belong to the displayed session. Never queue or replay a button
+// press across a reconnect, or pass viewer input to a shell.
+let controlling = false
+async function control(event) {
+  if (controlling || !['play', 'pause', 'previous', 'next', 'seek'].includes(event.action)) return
+  if (!Number.isFinite(event.ts) || Math.abs(Date.now() / 1000 - event.ts) > 28) return
+  controlling = true
+  try {
+    const current = await sample(true)
+    if (!current?.available || !current.package ||
+        current.package !== event.player || current.title !== event.title) return
+    const request = {nonce: Date.now(), player: current.package, title: current.title, action: event.action}
+    if (event.action === 'seek') {
+      if (!current.canSeek || !Number.isFinite(event.seconds) || !(current.duration > 0)) return
+      request.seconds = Math.max(0, Math.min(event.seconds, current.duration))
+    }
+    const child = Bun.spawn([
+      '/usr/local/bin/owl-send', 'caelestia-media.owl', 'set', 'control', JSON.stringify(request)
+    ], {env: {...process.env, HOME: '/root'}, stdout: 'ignore'})
+    if (await child.exited !== 0) throw Error('Launcher rejected media control')
+    await Bun.sleep(500)
+    await sample(true)
+  } finally {
+    controlling = false
   }
 }
 
 let alive = false
 socket.onopen = () => { alive = true }
 socket.onmessage = ({data}) => {
-  if (JSON.parse(data).id === 'sample') sample().catch(() => console.warn('Media sample unavailable'))
+  const event = JSON.parse(data)
+  if (event.id === 'sample' && !controlling) sample().catch(() => console.warn('Media sample unavailable'))
+  if (event.id === 'media') control(event).catch(() => console.warn('Media control unavailable'))
 }
 socket.addEventListener('pong', () => { alive = true })
-socket.onerror = socket.onclose = () => process.exit(1)
+socket.onerror = socket.onclose = () => setTimeout(() => process.exit(1), 5000)
 setInterval(() => {
   if (!alive) process.exit(1)
   alive = false

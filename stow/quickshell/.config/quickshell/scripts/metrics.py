@@ -134,7 +134,7 @@ def main():
         mem = psutil.virtual_memory()
         disk = psutil.disk_usage("/")
         out = dict(device=device, io=filtered, cores=core, cpu=round(sum(core) / len(core)),
-                   memory=[mem.total - mem.available, mem.total], disk=[disk.free, disk.total], pid=pid)
+                   memory=[mem.total - mem.available, mem.total], disk=disk._asdict(), pid=pid)
         if gpu:
             try:
                 idle = int((gpu.parent / "gt/gt0/rc6_residency_ms").read_text())

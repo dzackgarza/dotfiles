@@ -1,7 +1,7 @@
+import "root:/" as Laptop
 import "root:/widgets"
 import "root:/services"
 import "root:/config"
-import "root:/utils"
 import Quickshell
 import Quickshell.Widgets
 import Quickshell.Services.UPower
@@ -61,7 +61,7 @@ WrapperItem {
 
                 sourceComponent: StyledText {
                     animate: true
-                    text: qsTr("%1%2 remaining").arg(UPower.onBattery ? "" : "(+) ").arg(UPower.displayDevice.percentage)
+                    text: Laptop.Desktop.percent + "%  ·  " + Laptop.Desktop.eta
                     color: !UPower.onBattery || UPower.displayDevice.percentage > 0.2 ? Colours.palette.m3onSurface : Colours.palette.m3error
                 }
             }
@@ -70,7 +70,7 @@ WrapperItem {
                 Layout.alignment: Qt.AlignVCenter
 
                 animate: true
-                text: Network.active ? Icons.getNetworkIcon(Network.active.strength ?? 0) : "wifi_off"
+                text: Network.icon
                 font.pointSize: Appearance.font.size.large
             }
 

@@ -42,6 +42,7 @@ Item {
             text: qsTr("Performance")
         }
 
+        Tab { iconName: "hard_disk"; text: qsTr("Storage") }
         Tab { iconName: "tune"; text: qsTr("Controls") }
         Tab { iconName: "data_usage"; text: qsTr("Usage") }
         Tab { iconName: "account_tree"; text: qsTr("Repos") }

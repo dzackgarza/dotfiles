@@ -1,0 +1,8 @@
+[Unit]
+Description=Suspend if hibernation failed with the lid still closed
+After=hibernate.target
+
+[Service]
+Type=oneshot
+ExecCondition=/usr/bin/grep -qw closed /proc/acpi/button/lid/LID0/state
+ExecStart=/usr/bin/systemctl suspend

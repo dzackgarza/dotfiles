@@ -121,6 +121,7 @@ Item {
                 Pane {
                     sourceComponent: Performance {}
                 }
+                Pane { sourceComponent: LaptopPanel { viewName: "StorageView" } }
                 Pane { sourceComponent: LaptopPanel { viewName: "ControlsView" } }
                 Pane { sourceComponent: LaptopPanel { viewName: "UsageView" } }
                 Pane { sourceComponent: LaptopPanel { viewName: "Projects" } }

@@ -1,0 +1,9 @@
+[Unit]
+Description=Measure directory growth twice a day
+
+[Timer]
+OnCalendar=*-*-* 00,12:30:00
+Persistent=yes
+
+[Install]
+WantedBy=timers.target

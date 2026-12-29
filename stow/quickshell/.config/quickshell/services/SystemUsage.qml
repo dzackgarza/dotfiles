@@ -15,9 +15,18 @@ Singleton {
     readonly property real memUsed: (sample.memory?.[0] ?? 0) / 1024
     readonly property real memTotal: (sample.memory?.[1] ?? 0) / 1024
     readonly property real memPerc: memTotal > 0 ? memUsed / memTotal : 0
-    readonly property real storageUsed: storageTotal - (sample.disk?.[0] ?? 0) / 1024
-    readonly property real storageTotal: (sample.disk?.[1] ?? 0) / 1024
-    property real storagePerc: storageTotal > 0 ? storageUsed / storageTotal : 0
+    readonly property var disk: sample.disk
+    readonly property real storageUsed: (disk?.used ?? 0) / 1024
+    readonly property real storageTotal: (disk?.total ?? 0) / 1024
+    readonly property real storagePerc: (disk?.percent ?? 0) / 100
+    readonly property string storageFree: disk?.total ? Laptop.Theme.bytes(disk.free) + " GiB free" : "Disk unavailable"
+    readonly property string storageSummary: {
+        if (!disk?.total) return ""
+        const reserved = disk.total - disk.used - disk.free
+        const used = Laptop.Theme.bytes(disk.used) + " of " + Laptop.Theme.bytes(disk.total) + " GiB used on /"
+        return used + "\n" + disk.percent + "% of usable space" +
+            (reserved > 0 ? " · " + Laptop.Theme.bytes(reserved) + " GiB reserved" : "")
+    }
 
     property int refCount
 

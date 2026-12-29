@@ -48,6 +48,7 @@ Item {
     property bool current: true
     signal snapshot(var data)
     function sample() {}
+    function control(track, action, seconds) { console.log('CONTROL', track.title, action, seconds) }
 }
 """)
     shell = tmp_path / "shell.qml"
@@ -64,22 +65,31 @@ ShellRoot {
             const now = Date.now() / 1000
             function send(title, playing, age, position) {
                 player.accept({available: true, playing, ts: now - age, title,
-                               artist: "Group", position, duration: 150})
+                               artist: "Group", "package": "fixture", canSeek: title === "First", position, duration: 150})
             }
             player.history = [{title: "Old", artist: "Group", ts: now - 300}]
             console.log("HISTORY", !player.trackTitle, player.isPlaying)
             send("Stale", true, 45, 30)
             console.log("EXPIRED", !player.trackTitle)
             send("First", true, 3, 144)
+            player.togglePlaying()
+            player.seekTo(170)
+            player.previous()
+            player.next()
             send("First", false, 2, 145)
+            player.togglePlaying()
             console.log("PAUSE", player.trackTitle, player.status, player.recent.length)
             send("First", true, 1, 146)
             send("Second", true, 0, 147)
+            player.seekTo(50) // Unsupported by the second track.
             send("Out of order", true, 4, 12)
             console.log("SWITCH", player.trackTitle, player.status, player.recorded, player.recent[0].title)
             player.history = [{title: "First", artist: "Group", ts: now - 149, duration: 150}]
             console.log("MERGE", player.recent.length, player.trackTitle)
-            send("", false, -1, 0)
+            send("Shorter", true, -1, 150)
+            console.log("CAPPED", player.trackTitle, player.recorded)
+            send("", false, -2, 0)
+            player.next()
             console.log("IDLE", player.status, player.recent[0].title)
             Qt.quit()
         }
@@ -90,7 +100,10 @@ ShellRoot {
                          timeout=10, env={**os.environ, "QT_QPA_PLATFORM": "offscreen"})
     output = run.stdout + run.stderr
     assert run.returncode == 0, output
+    assert [line.split("CONTROL ")[-1] for line in output.splitlines() if "CONTROL " in line] == [
+        "First pause 0", "First seek 150", "First previous 0", "First next 0", "First play 0"
+    ], output
     for expected in ("HISTORY true false", "EXPIRED true", "PAUSE First Paused 1",
                      "SWITCH Second Playing 0 First", "MERGE 1 Second",
-                     "IDLE No active media Second"):
+                     "CAPPED Shorter 0", "IDLE No active media Shorter"):
         assert expected in output, output

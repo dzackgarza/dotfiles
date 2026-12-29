@@ -1,4 +1,8 @@
 [
+  "tests/test_disk_growth.py::test_allocated_blocks_and_links",
+  "tests/test_disk_growth.py::test_changes_do_not_double_count_children",
+  "tests/test_disk_growth.py::test_timer_frequency_and_retention",
+  "tests/test_quickshell_phone_media.py::test_media_session_controls_current_track_and_history",
   "tests/test_starship_mount.py::MountedPrompt::test_git_stays_local",
   "tests/test_waybar_llm_usage.py::WaybarLlmUsageTest::test_claude_bar_uses_subscription_limits_when_api_spend_is_exhausted",
   "tests/test_waybar_llm_usage.py::WaybarLlmUsageTest::test_claude_payload_lists_empty_saved_reset_inventory_only_in_tooltip",

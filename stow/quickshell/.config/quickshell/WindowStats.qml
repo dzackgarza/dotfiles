@@ -8,7 +8,7 @@ PanelWindow {
     readonly property var w: Desktop.active
     readonly property var m: Desktop.metrics
     readonly property var mon: Hyprland.monitorFor(screen)
-    visible: !!w?.pid && !w.fullscreen && w.monitor === mon?.id && w.pid === m.pid && !!m.rss
+    visible: (Desktop.page !== "storage" || Desktop.display !== screen) && !!w?.pid && !w.fullscreen && w.monitor === mon?.id && w.pid === m.pid && !!m.rss
     anchors { top: true; right: true }
     WlrLayershell.namespace: "quickshell-window-stats"
     exclusionMode: ExclusionMode.Ignore

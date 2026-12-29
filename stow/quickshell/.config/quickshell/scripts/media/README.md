@@ -4,14 +4,17 @@ Quickshell opens one authenticated WebSocket to Coordinator's existing
 `nw-rack.dzackgarza.com` tunnel. The NW relay routes a viewer's
 `{"id":"sample"}` request to the Oma device in the same private room.
 The device publishes `media` with the Android values and a Unix timestamp.
-There are no playback commands. The room operates independently of the
+For controls, the viewer sends a media command on the same socket. Oma
+checks the timestamp, samples the current session and compares the player
+package and title. It passes play, pause, previous, next and supported seeks
+to the panel via `owl-send` and samples the result. Android players may
+ignore unsupported commands. The room operates independently of the
 phone's home layout, Pip and the laptop widget board.
 
 OmaLauncher suspends `android.media` on hidden pages. The [Oma service](oma.mjs)
 uses the launcher's `owl-check` request file to activate a blank, unassigned
 [panel](caelestia-media.owl) off screen. The source samples Android's media
-session and atomically replaces `/run/user/0/caelestia-media.json`. Only this
-metadata goes through the tunnel. The offscreen preview stays on the device.
+session and atomically replaces `/run/user/0/caelestia-media.json`. The media metadata goes through the tunnel. The offscreen preview stays on the device.
 Sampling stops when the shell closes.
 
 ## Installed files

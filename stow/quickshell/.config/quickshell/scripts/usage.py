@@ -49,6 +49,7 @@ def claude_reading(live, cached):
     data = {"providers": providers, "captured_at": (live or cached)["captured_at"]}
     if reused:
         when = datetime.fromisoformat(cached["captured_at"]).astimezone()
+        data["cached_providers"] = reused
         data["cache_note"] = f"Rack cache ({when:%Y-%m-%d %H:%M %Z}): {', '.join(reused)}"
     return data
 
@@ -142,6 +143,7 @@ def emit(data):
     providers = []
     for item in data["providers"]:
         row = {key: item.get(key) for key in fields}
+        row["cached"] = row["provider"] in data.get("cached_providers", [])
         metadata = item.get("metadata") or {}
         row["balance"] = metadata.get("balance", metadata.get("total_balance"))
         providers.append(row)

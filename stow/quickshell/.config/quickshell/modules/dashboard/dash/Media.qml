@@ -172,7 +172,6 @@ Item {
 
     Row {
         id: controls
-        visible: !Players.phone
 
         anchors.top: artist.bottom
         anchors.horizontalCenter: parent.horizontalCenter

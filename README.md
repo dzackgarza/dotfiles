@@ -72,27 +72,43 @@ file associations after a portal restart.
   clock speed and the percentage of time outside RC6 deep idle. Click the
   battery for charge history and the LOESS and ARIMA forecast. Right-click
   the rail clock to switch between month and year. Scroll to change the date.
-- **Media** shows laptop players and a read-only Phone source. Click the
-  phone icon on the rail or choose Phone in the Media player selector.
+- **Media** controls laptop players and the phone's Android media session.
+  Choose Phone in the Media player selector.
+  Use the previous, play/pause and next buttons in Dashboard or Media.
+  Drag the Media progress bar to seek when the Android player supports it.
   [PhoneMedia](stow/quickshell/.config/quickshell/services/PhoneMedia.qml)
   reads the Pixel's current Android media session over Coordinator's
   authenticated NW WebSocket tunnel. A playing laptop source has priority
   unless you choose Phone manually.
   [ActivityReader](stow/quickshell/.config/quickshell/services/ActivityReader.qml)
-  requests a reading every 12 seconds, at the end of a track, on hover
-  and when opening Media or Dashboard. If the publisher goes away or its
+  requests a reading every 12 seconds, at the end of a track and when
+  opening Media or Dashboard. If the publisher goes away or its
   reading reaches 28 seconds old, the shell clears the current track.
   Recent phone plays combines tracks heard during this shell session with
   rack's phone sessions and hourly Android history. See the
   [media setup](stow/quickshell/.config/quickshell/scripts/media/README.md).
-- **Controls** opens from the rail's sliders icon. It includes Wi-Fi, Bluetooth,
-  power, screen and keyboard brightness, volume, microphone, lid handling,
-  notifications and package status. The disk arrows open `iostat` on left-click
-  and `pidstat` on right-click. Repos opens recent projects, plans and graphs.
-- **Usage** shares the widget board feed for Claude, Console and Duet.
-  Missing or stale readings use rack's hourly snapshot. A tilde marks cached
-  values. Hover for details. Left-click an applicable saved reset to open its
-  usage page. Right-click a provider for all accounts. Optional Auto-start
+- **Wi-Fi** has one indicator on the rail. Hover for the network name and
+  signal strength. Click for available networks, VPNs and connection settings.
+  The rail, lock screen and Controls share Quickshell's NetworkManager state.
+  The network applet supplies the connection menu and password prompts.
+- **Controls** in the top dropdown includes Wi-Fi, Bluetooth, power, screen
+  and keyboard brightness, volume, microphone, lid handling, notifications
+  and package status. Repos opens recent projects, plans and graphs.
+- **Storage** on the rail shows free GiB and the percentage of usable
+  space occupied on `/`. Hover for used, total and reserved space. Click
+  the drive to open Performance or right-click for Storage.
+- **CPU and disk activity** show CPU usage, disk busy percentage and
+  read (R) and write (W) rates. K, M and G mean KiB/s, MiB/s and GiB/s.
+  Hover over the speedometer for exact rates and IOPS. Left-click it
+  to see device I/O in Storage or right-click for processes.
+- **Usage** shows quota used on [Performance's rings](stow/quickshell/.config/quickshell/widgets/ResourceRing.qml).
+  The lower arc tracks the center reading. The upper arc tracks the second
+  limit beside it. Hover for balances, exact reset times and account details.
+  Click a dial marked ↗ for its usage page. Claude, Console and Duet use
+  Coordinator's [laptop widget feed](https://github.com/dzackgarza/coordinator/tree/main/apps/nw/usage).
+  A tilde marks readings from rack's hourly snapshot. Other dials can use
+  the live widget feed while a local reading is missing.
+  Right-click a rail provider for all accounts. Optional Auto-start
   sends one minimal Claude or Codex request on a fresh window with a 4.5-hour
   cooldown. It consumes quota and defaults to off.
 - **Widget board** is the live background, three phone-shaped panels. The user
@@ -164,6 +180,85 @@ page names are `dashboard`, `media`, `performance`, `usage`, `projects`,
 The [Sway configuration](stow/sway/.config/sway/config) and Sway-specific
 utilities apply only to a Sway session.
 
+## Disk history
+
+Right-click the sidebar drive or choose **Storage** in the dashboard.
+The ring shows current capacity. Hover over the chart for sampled usage.
+Choose **24h** or **7d** for both the chart and directory comparisons.
+The dates show actual sample coverage, which can be shorter than the selection.
+
+**Folders** and **/tmp** show changes ranked by magnitude or the largest
+directories. The chevron expands nested changes. Each parent already includes
+its children. Click an existing directory to open it in the file manager.
+**Devices** and **Processes** show live reads and writes from sysstat while
+visible. The bars compare combined read and write rates.
+
+For the underlying reports in a shell, use the following commands.
+
+```sh
+disk-watch diff --since 1w
+disk-watch diff -d ~/.local/state/dwatch/tmp --since 1d
+sar -F MOUNT --fs=/
+```
+
+[Silverbucket's dwatch](https://github.com/silverbucket/dwatch) runs as
+`disk-watch` because Arch's `dwatch` is a different program. User timers scan
+readable directories under `/` at 00:30 and 12:30 and `/tmp` every 15 minutes.
+The scan records sizes to depth five under `/` and depth one under `/tmp`.
+Snapshots expire after 35 days in `~/.local/state/dwatch`. Comparisons use
+the oldest available snapshot until the requested interval is covered.
+
+The system `sysstat-collect.timer` samples filesystem totals every ten minutes,
+including space outside readable directories. The two drop-ins enable
+`XDISK` when sysstat starts a new daily file at boot or during collection.
+The laptop keeps seven days in `/var/log/sa`.
+
+### Setup
+
+Install Arch's `sysstat` and build the upstream Go binary. From the dotfiles
+checkout, with the `systemd` and `dwatch` packages stowed, run the following.
+
+```sh
+src="$HOME/.local/opt/silverbucket/dwatch-1.3.4"
+git clone --depth 1 --branch v1.3.4 https://github.com/silverbucket/dwatch.git "$src"
+make -C "$src" build VERSION=1.3.4
+install -Dm755 "$src/dwatch" ~/.local/bin/disk-watch
+systemd-tmpfiles --user --create dwatch.conf
+systemctl --user daemon-reload
+systemctl --user enable --now dwatch.timer dwatch-tmp.timer
+systemctl --user start --no-block dwatch.service dwatch-tmp.service
+
+for unit in sysstat sysstat-collect; do
+    sudo systemctl edit --stdin --drop-in=filesystem.conf "$unit.service" < "system/$unit.service.d/filesystem.conf"
+done
+sudo systemctl enable --now sysstat.service
+sudo systemctl start sysstat-collect.service
+```
+
+## Laptop connector
+
+The [connector drop-in](stow/systemd/.config/systemd/user/control-plane-chatgpt-connector.service.d/headless.conf)
+runs the Node daemon under `control-plane-chatgpt-connector.service`.
+It uses the laptop profile's OpenAI tunnel ID, `CONTROL_PLANE_API_KEY`
+from `~/.envrc` and the existing Chromium service on port 9223.
+The browser bridge listens on 8765 and the private chat UI on 8780.
+
+To reproduce the installed snapshot on a fresh laptop, use the revision
+that reads the saved workstream claims and the laptop checkout's tunnel
+and scheduled sync code. The checkout supplies the Node dependencies.
+
+```sh
+cd ~/Dropbox/repos/chat-on-steroids-bahamut
+dest=~/.local/opt/chat-on-steroids/headless-80a5aad94
+mkdir -p -m 700 "$dest"
+git archive 80a5aad94 src package.json tsconfig.json interface scripts extension LICENSE | tar -x -C "$dest"
+ln -s "$PWD/node_modules" "$dest/node_modules"
+install -m 644 src/main/headless.ts "$dest/src/main/"
+install -m 644 src/main/browser-chat/{service,sync}.ts "$dest/src/main/browser-chat/"
+systemctl --user daemon-reload
+systemctl --user restart control-plane-chatgpt-connector.service
+```
+
 ## Launchers
 
 - **Rofi** — App launcher and menu system.
@@ -206,7 +301,7 @@ utilities apply only to a Sway session.
 ## Notifications
 
 [Quickshell](stow/quickshell/.config/quickshell/services/Notifs.qml) owns
-`org.freedesktop.Notifications`. Click the rail bell for Alerts. Right-click
+`org.freedesktop.Notifications`. Click the bell at the bottom of the rail for Alerts. Right-click
 it or run `qs ipc call desktop quiet` to toggle Do Not Disturb.
 `qs ipc call desktop status` reports the quiet flag and notification count.
 

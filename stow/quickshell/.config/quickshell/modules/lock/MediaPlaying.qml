@@ -28,7 +28,7 @@ RowLayout {
     }
 
     Timer {
-        running: Players.active?.isPlaying ?? false
+        running: !Players.phone && (Players.active?.isPlaying ?? false)
         interval: Config.dashboard.mediaUpdateInterval
         triggeredOnStart: true
         repeat: true
@@ -171,12 +171,12 @@ RowLayout {
                 Layout.fillWidth: true
                 implicitHeight: Appearance.padding.normal * 3
 
+                enabled: !Players.phone || PhoneMedia.canSeek
                 value: root.playerProgress
                 onMoved: {
-                    const active = Players.active;
-                    if (active?.canSeek && active?.positionSupported)
-                        active.position = value * active.length;
+                    if (!Players.phone || !pressed) Players.seekTo(value)
                 }
+                onPressedChanged: if (!pressed && Players.phone) Players.seekTo(position)
 
                 background: Item {
                     StyledRect {

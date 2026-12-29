@@ -13,7 +13,7 @@ Flickable {
     Loader {
         id: page
         width: panel.width
-        active: Laptop.Desktop.page === ({ControlsView:"control", Projects:"projects", UsageView:"usage", BatteryView:"battery", Inbox:"notifications"})[panel.viewName]
+        active: Laptop.Desktop.page === ({StorageView:"storage", ControlsView:"control", Projects:"projects", UsageView:"usage", BatteryView:"battery", Inbox:"notifications"})[panel.viewName]
         source: "root:/" + panel.viewName + ".qml"
     }
 }

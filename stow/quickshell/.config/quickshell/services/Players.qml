@@ -16,6 +16,12 @@ Singleton {
     readonly property bool phone: active === PhoneMedia
     onListChanged: if (manualActive && !list.includes(manualActive)) manualActive = null
 
+    function seekTo(fraction: real): void {
+        if (!active?.canSeek) return
+        if (phone) PhoneMedia.seekTo(fraction * active.length)
+        else if (active.positionSupported) active.position = fraction * active.length
+    }
+
     CustomShortcut {
         name: "mediaToggle"
         description: "Toggle media playback"

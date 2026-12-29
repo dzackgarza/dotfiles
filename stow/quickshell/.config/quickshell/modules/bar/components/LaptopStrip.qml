@@ -1,6 +1,5 @@
 pragma ComponentBehavior: Bound
 import QtQuick
-import QtQuick.Controls as Controls
 import "root:/widgets"
 import "root:/services"
 import "root:/config"
@@ -15,97 +14,46 @@ StyledRect {
     implicitWidth: Config.bar.sizes.innerHeight + Appearance.padding.small*2
     implicitHeight: entries.implicitHeight + Appearance.padding.normal*2
 
-    component Entry: Item {
-        id: entry
-        property string glyph
-        property string image
-        property string value
-        readonly property bool hovered: hover.hovered
-        property string tip
-        property color ink: Colours.palette.m3primary
-        default property alias content: interactions.data
-        implicitWidth: strip.width
-        implicitHeight: (strip.compact ? 21 : 26) + (value ? 14 : 0)
-        MaterialIcon {
-            anchors.horizontalCenter: parent.horizontalCenter
-            text: entry.glyph
-            visible: !!text
-            color: entry.ink
-            font.pointSize: strip.compact ? 12 : 14
-        }
-        Image {
-            anchors.horizontalCenter: parent.horizontalCenter
-            source: entry.image
-            visible: !!entry.image
-            sourceSize: Qt.size(17,17)
-        }
-        StyledText {
-            anchors.horizontalCenter: parent.horizontalCenter
-            anchors.bottom: parent.bottom
-            anchors.bottomMargin: 2
-            text: entry.value
-            color: entry.ink
-            font.pointSize: 8
-            font.weight: 600
-        }
-        Item {
-            id: interactions
-            anchors.fill: parent
-            HoverHandler { id: hover; cursorShape: Qt.PointingHandCursor }
-            Controls.ToolTip.visible: hover.hovered && !!entry.tip
-            Controls.ToolTip.text: entry.tip
-            Controls.ToolTip.delay: 260
-        }
-    }
-
     Column {
         id: entries
         anchors.centerIn: parent
-        spacing: 2
-        Entry {
-            visible: !!Players.active
-            onHoveredChanged: if (hovered && Players.phone) PhoneMedia.refresh()
-            glyph: Players.phone ? "smartphone" : Players.active?.isPlaying ? "pause" : "play_arrow"
-            tip: [Players.phone ? PhoneMedia.status : Players.active?.identity,Players.active?.trackArtist,Players.active?.trackTitle].filter(Boolean).join("\n")
-            TapHandler { onTapped: Players.phone ? Laptop.Desktop.toggle("media") : Players.active?.togglePlaying() }
-            TapHandler { acceptedButtons: Qt.MiddleButton; onTapped: if (!Players.phone) Players.active?.previous() }
-            TapHandler { acceptedButtons: Qt.RightButton; onTapped: if (!Players.phone) Players.active?.next() }
-            WheelHandler { enabled: !Players.phone; onWheel: e=>Laptop.Desktop.volume(Math.sign(e.angleDelta.y)*0.05) }
+        spacing: 4
+
+        RailEntry {
+            compact: strip.compact
+            interactive: false
+            glyph: "memory"
+            value: strip.m.cpu != null ? strip.m.cpu + "%" : "—"
+            tip: strip.m.cores ? "CPU " + value + "\nRAM " + strip.m.memory.map(Laptop.Theme.bytes).join(" / ") + " GiB" : "CPU"
         }
-        Entry {
-            glyph: "tune"
-            tip: strip.m.cores ? "Controls · CPU "+strip.m.cpu+"%\nRAM "+strip.m.memory.map(Laptop.Theme.bytes).join(" / ")+" GiB\nDisk "+Laptop.Theme.bytes(strip.m.disk[0])+" GiB free" : "Controls"
-            value: !strip.compact && strip.m.cores ? strip.m.cpu+"%" : ""
-            TapHandler { onTapped: Laptop.Desktop.toggle("control") }
+
+        RailEntry {
+            compact: strip.compact
+            readonly property var disk: SystemUsage.disk
+            glyph: "hard_disk"
+            value: disk?.total ? Laptop.Theme.bytes(disk.free) + "G\n" + Math.round(disk.percent) + "%" : "—"
+            ink: disk?.percent >= 95 ? Colours.palette.m3error : Colours.palette.m3tertiary
+            tip: SystemUsage.storageFree + "\n" + SystemUsage.storageSummary + "\nRight-click for disk history"
+            TapHandler { onTapped: Laptop.Desktop.open("performance") }
+            TapHandler { acceptedButtons: Qt.RightButton; onTapped: Laptop.Desktop.openStorage(0) }
         }
-        Entry {
-            glyph: "swap_vert"
-            tip: strip.m.io ? strip.m.device+"   "+strip.m.io[4]+"% busy\nWrite "+strip.m.io[1]+" MiB/s   "+Math.round(strip.m.io[3]*1000)+" IOPS\nRead "+strip.m.io[0]+" MiB/s   "+Math.round(strip.m.io[2]*1000)+" IOPS" : "Disk I/O"
-            TapHandler { onTapped: Laptop.Desktop.diskTool(false) }
-            TapHandler { acceptedButtons: Qt.RightButton; onTapped: Laptop.Desktop.diskTool(true) }
+
+        RailEntry {
+            compact: strip.compact
+            readonly property var io: strip.m.io
+            glyph: "speed"
+            value: io ? Math.round(io[4]) + "%\nR " + Laptop.Theme.diskRate(io[0]) + "\nW " + Laptop.Theme.diskRate(io[1]) : "—"
+            tip: io ? strip.m.device + "   " + io[4] + "% busy\nRead " + io[0] + " MiB/s   " + Math.round(io[2] * 1000) +
+                " IOPS\nWrite " + io[1] + " MiB/s   " + Math.round(io[3] * 1000) + " IOPS\nClick for devices · Right-click for processes" : "Disk I/O"
+            TapHandler { onTapped: Laptop.Desktop.openStorage(2) }
+            TapHandler { acceptedButtons: Qt.RightButton; onTapped: Laptop.Desktop.openStorage(3) }
         }
-        Entry {
-            glyph: Laptop.Desktop.ignoreLid ? "visibility" : "bedtime"
-            tip: "Lid close · "+(Laptop.Desktop.ignoreLid ? "Ignore" : Laptop.Desktop.lidPolicy)
-            TapHandler { onTapped: Laptop.Desktop.lid() }
-        }
-        Entry {
-            glyph: "keyboard"
-            tip: "Keyboard light · "+(strip.m.keys?.join("/") ?? "Unavailable")
-            ink: strip.m.keys?.[0] ? Colours.palette.m3primary : Colours.palette.m3outline
-            TapHandler { onTapped: Laptop.Desktop.cycleKeys() }
-        }
-        Entry {
-            glyph: Notifs.quiet ? "notifications_off" : "notifications"
-            value: Notifs.list.length ? String(Notifs.list.length) : ""
-            tip: "Alerts · Right-click for do not disturb"
-            TapHandler { onTapped: Laptop.Desktop.toggle("notifications") }
-            TapHandler { acceptedButtons: Qt.RightButton; onTapped: Laptop.Alerts.toggleQuiet() }
-        }
+
         Repeater {
             model: Laptop.Usage.groups
-            Entry {
+            RailEntry {
                 id: usage
+                compact: strip.compact
                 required property string modelData
                 readonly property var info: Laptop.Usage.entry(modelData)
                 image: "root:/icons/"+modelData+".svg"

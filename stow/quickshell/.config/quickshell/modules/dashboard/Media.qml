@@ -187,8 +187,6 @@ Item {
 
         RowLayout {
             id: controls
-            visible: !Players.phone
-
             Layout.alignment: Qt.AlignHCenter
             Layout.topMargin: Appearance.spacing.small
             Layout.bottomMargin: Appearance.spacing.smaller
@@ -226,17 +224,16 @@ Item {
 
         Slider {
             id: slider
-            enabled: !Players.phone
 
             implicitWidth: controls.implicitWidth * 1.5
             implicitHeight: Appearance.padding.normal * 3
 
+            enabled: !Players.phone || PhoneMedia.canSeek
             value: root.playerProgress
             onMoved: {
-                const active = Players.active;
-                if (active?.canSeek && active?.positionSupported)
-                    active.position = value * active.length;
+                if (!Players.phone || !pressed) Players.seekTo(value)
             }
+            onPressedChanged: if (!pressed && Players.phone) Players.seekTo(position)
 
             background: Item {
                 StyledRect {

@@ -25,10 +25,26 @@ Item {
         id: network
 
         animate: true
-        text: Network.active ? Icons.getNetworkIcon(Network.active.strength ?? 0) : "wifi_off"
+        text: Network.icon
         color: root.colour
 
         anchors.horizontalCenter: parent.horizontalCenter
+
+        HoverHandler { cursorShape: Qt.PointingHandCursor }
+        TapHandler {
+            acceptedButtons: Qt.LeftButton | Qt.RightButton
+            onTapped: {
+                if (TrayEntries.networkApplet?.hasMenu) connections.open()
+                else Laptop.Desktop.toggle("control")
+            }
+        }
+        QsMenuAnchor {
+            id: connections
+            menu: TrayEntries.networkApplet?.menu ?? null
+            anchor.item: network
+            anchor.edges: Edges.Right
+            anchor.gravity: Edges.Right
+        }
     }
 
     MaterialIcon {
@@ -70,35 +86,60 @@ Item {
         }
     }
 
-    MaterialIcon {
+    Column {
         id: battery
+        readonly property color ink: Laptop.Desktop.discharging && Laptop.Desktop.percent <= 20
+            ? Colours.palette.m3error : root.colour
+
+        HoverHandler { cursorShape: Qt.PointingHandCursor }
         TapHandler { onTapped: Laptop.Desktop.toggle("battery") }
 
         anchors.horizontalCenter: devices.horizontalCenter
         anchors.top: repeater.count > 0 ? devices.bottom : bluetooth.bottom
         anchors.topMargin: Appearance.spacing.smaller / 2
 
-        animate: true
-        text: {
-            if (!UPower.displayDevice.isLaptopBattery) {
-                if (PowerProfiles.profile === PowerProfile.PowerSaver)
-                    return "energy_savings_leaf";
-                if (PowerProfiles.profile === PowerProfile.Performance)
-                    return "rocket_launch";
-                return "balance";
-            }
+        MaterialIcon {
+            anchors.horizontalCenter: parent.horizontalCenter
+            animate: true
+            text: {
+                if (!UPower.displayDevice.isLaptopBattery) {
+                    if (PowerProfiles.profile === PowerProfile.PowerSaver)
+                        return "energy_savings_leaf";
+                    if (PowerProfiles.profile === PowerProfile.Performance)
+                        return "rocket_launch";
+                    return "balance";
+                }
 
-            const perc = UPower.displayDevice.percentage;
-            const charging = !UPower.onBattery;
-            if (perc === 1)
-                return charging ? "battery_charging_full" : "battery_full";
-            let level = Math.floor(perc * 7);
-            if (charging && (level === 4 || level === 1))
-                level--;
-            return charging ? `battery_charging_${(level + 3) * 10}` : `battery_${level}_bar`;
+                const perc = UPower.displayDevice.percentage;
+                const charging = Laptop.Desktop.charging;
+                if (perc === 1)
+                    return charging ? "battery_charging_full" : "battery_full";
+                let level = Math.floor(perc * 7);
+                if (charging && (level === 4 || level === 1))
+                    level--;
+                return charging ? `battery_charging_${(level + 3) * 10}` : `battery_${level}_bar`;
+            }
+            color: battery.ink
+            fill: 1
         }
-        color: !UPower.onBattery || UPower.displayDevice.percentage > 0.2 ? root.colour : Colours.palette.m3error
-        fill: 1
+
+        StyledText {
+            anchors.horizontalCenter: parent.horizontalCenter
+            visible: UPower.displayDevice.isLaptopBattery
+            text: Laptop.Desktop.percent + "%"
+            color: battery.ink
+            font.pointSize: 9
+            font.weight: Font.DemiBold
+        }
+
+        StyledText {
+            anchors.horizontalCenter: parent.horizontalCenter
+            visible: UPower.displayDevice.isLaptopBattery
+            text: Laptop.Desktop.etaShort
+            color: battery.ink
+            font.pointSize: 8
+            font.family: Appearance.font.family.mono
+        }
     }
 
     Behavior on implicitWidth {

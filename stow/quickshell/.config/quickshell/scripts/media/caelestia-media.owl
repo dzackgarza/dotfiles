@@ -1,7 +1,19 @@
-// Unassigned panel. No home tile, gesture, or playback actions.
+// Unassigned panel. No home tile or gesture.
 panel "Caelestia media" {
   meta { owl: 27 }
   source m = android.media
+
+  // owl-send sets this state once per button press, even off screen.
+  state control = null
+  on control first {
+    if m.available && m.package == value.player && m.title == value.title {
+      if value.action == "seek" && m.canSeek {
+        media("seek", value.seconds)
+      } else if value.action == "play" || value.action == "pause" || value.action == "previous" || value.action == "next" {
+        media(value.action)
+      }
+    }
+  }
 
   // Sample even when two consecutive reads describe the same paused session.
   // android.media is the only source, so each emission advances this counter.
@@ -9,7 +21,7 @@ panel "Caelestia media" {
   let samples = history(serial, 1)
   on samples first {
     serial = serial + 1
-    let data = toJson({available: m.available, playing: m.playing, title: m.title, artist: m.artist, album: m.album, app: m.app, position: m.position, duration: m.duration, speed: m.speed})
+    let data = toJson({available: m.available, playing: m.playing, title: m.title, artist: m.artist, album: m.album, app: m.app, package: m.package, canSeek: m.canSeek, position: m.position, duration: m.duration, speed: m.speed})
     run("umask 077; f=/run/user/0/caelestia-media.json; printf '%s' ${sh(data)} > $f.$$ && mv -f $f.$$ $f")
   }
 

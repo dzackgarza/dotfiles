@@ -21,7 +21,7 @@ Item {
         anchors.left: parent.left
 
         animate: true
-        text: Laptop.Desktop.battery?.timeToFull > 0 ? "battery_charging_full" : "battery_full"
+        text: Laptop.Desktop.charging ? "battery_charging_full" : "battery_full"
         color: Colours.palette.m3secondary
         font.pointSize: Appearance.font.size.extraLarge * 2
     }

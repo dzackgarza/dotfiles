@@ -49,9 +49,7 @@ Item {
         }
 
         Repeater {
-            model: ScriptModel {
-                values: [...SystemTray.items.values]
-            }
+            model: TrayEntries.items
 
             Popout {
                 id: trayMenu

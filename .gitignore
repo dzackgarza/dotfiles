@@ -15,6 +15,7 @@ node_modules/
 out/
 # Hand-written Zotero Actions & Tags scripts are source, not build output
 !zotero/actions/*.js
+!stow/quickshell/.config/quickshell/Storage.js
 
 # VSCode/Editor settings
 .vscode/

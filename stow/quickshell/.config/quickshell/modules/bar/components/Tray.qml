@@ -1,5 +1,5 @@
 import "root:/config"
-import Quickshell.Services.SystemTray
+import "root:/services"
 import QtQuick
 
 Item {
@@ -48,7 +48,7 @@ Item {
         Repeater {
             id: items
 
-            model: SystemTray.items
+            model: TrayEntries.items
 
             TrayItem {}
         }

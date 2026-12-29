@@ -30,6 +30,14 @@ Item {
         if (current) wire.sendTextMessage('{"id":"sample"}')
     }
 
+    function control(track: var, action: string, seconds: real): void {
+        if (!current || !track) return
+        wire.sendTextMessage(JSON.stringify({
+            id: "media", action, seconds, ts: track.ts,
+            player: track.package, title: track.title
+        }))
+    }
+
     WebSocket {
         id: wire
         active: false

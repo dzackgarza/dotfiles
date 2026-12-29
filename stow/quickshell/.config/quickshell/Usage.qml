@@ -9,19 +9,42 @@ Singleton {
     readonly property var groups: ["claude","codex","openmath"]
     property var readings: ({})
     property var errors: ({})
+    function groupFor(p) {
+        if (p.provider.startsWith("claude-")) return "claude"
+        return groups.includes(p.provider) ? p.provider : "others"
+    }
     readonly property var providers: {
-        let rows = []
-        for (const group of [...groups,"others"]) {
-            for (const p of readings[group]?.providers ?? []) {
-                const match = p.provider.startsWith("claude-") ? "claude" : p.provider
-                if (group === "others" ? !groups.includes(match) : group === match)
-                    rows.push(p)
-            }
+        const result = []
+        for (const group of [...groups, "others"])
+            for (const p of readings[group]?.providers ?? [])
+                if (groupFor(p) === group) result.push(p)
+        return result
+    }
+
+    // The NW subscription already carries every provider. Fill gaps on the
+    // Usage tab only, matching accounts and leaving the rail's sources intact.
+    readonly property var dialProviders: {
+        const board = readings.claude
+        const age = clockTime - Date.parse(board?.captured)
+        const result = providers.slice()
+        for (const p of age < 360000 ? board.providers : []) {
+            if (groupFor(p) === "claude" || p.status !== "ok" || !p.rows?.length) continue
+            const index = providers.findIndex(q => q.provider === p.provider && (q.account || "default") === (p.account || "default"))
+            const previous = providers[index]
+            if (previous?.status === "ok" && previous.rows?.length) continue
+            const fallback = Object.assign({}, p, {boardStamp: board.captured, errors: previous?.errors ?? []})
+            if (index < 0) result.push(fallback)
+            else result[index] = fallback
         }
-        return rows
+        // Keep dials in place as local requests complete in different orders.
+        const order = ["claude", "claude-console", "claude-duet", "codex", "openmath",
+                       "antigravity", "freebuff", "copilot", "kiro"]
+        const rank = p => order.includes(p.provider) ? order.indexOf(p.provider) : order.length
+        return result.sort((a, b) => rank(a) - rank(b) || a.provider.localeCompare(b.provider) ||
+            (a.account || "").localeCompare(b.account || ""))
     }
     readonly property bool refreshing: extra.running
-    property int minute: 0
+    property real clockTime: Date.now()
     function summary(p) {
         let lines = [p.display_name + (p.account && p.account !== "default" ? " · "+p.account : "")]
         for (const row of p.rows ?? [])
@@ -34,7 +57,7 @@ Singleton {
         return lines.join("\n")
     }
     function entry(group) {
-        const now = Date.now() + minute * 0
+        const now = clockTime
         const data = readings[group]
         if (errors[group]) return {text:"err", tip:errors[group], ink:Theme.red}
         if (!data) return {text:"…", tip:group, ink:Theme.subtle}
@@ -109,7 +132,7 @@ Singleton {
         running: true
         repeat: true
         onTriggered: {
-            root.minute++
+            root.clockTime = Date.now()
             for (const proc of workers.instances) if (!proc.running) proc.running = true
             if (Desktop.page === "usage") extra.running = true
         }

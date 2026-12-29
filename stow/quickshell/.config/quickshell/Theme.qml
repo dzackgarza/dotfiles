@@ -23,6 +23,14 @@ Singleton {
         const m = Math.ceil(seconds / 60)
         return m > 59 ? Math.floor(m / 60) + "h " + m % 60 + "m" : m + "m"
     }
+    // Root-device rates arrive in MiB/s. Use binary units for the narrow rail.
+    function diskRate(mib: real): string {
+        if (mib <= 0) return "0"
+        const unit = mib < 1 ? "K" : mib < 1024 ? "M" : "G"
+        const n = unit === "K" ? mib * 1024 : unit === "G" ? mib / 1024 : mib
+        return n.toFixed(n < 10 && unit !== "K" ? 1 : 0) + unit
+    }
+
     function age(iso) {
         if (!iso) return ""
         const sec = (Date.now() - Date.parse(iso)) / 1000

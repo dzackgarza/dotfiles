@@ -15,7 +15,7 @@ def reading(provider="claude", identifier="Session", pct=0):
                 rows=[dict(identifier=identifier, pct_used=pct, is_exhausted=False)])
 
 
-def test_partial_recovery_keeps_live_and_marks_only_cached_accounts():
+def test_partial_recovery_keeps_live_and_marks_only_cached_accounts(capsys):
     live = dict(captured_at="2026-12-28T07:30:00Z", providers=[reading(pct=21)])
     rack = dict(captured_at="2026-12-28T07:00:00Z",
                 providers=[reading(pct=12), reading("claude-duet", pct=60)])
@@ -23,6 +23,11 @@ def test_partial_recovery_keeps_live_and_marks_only_cached_accounts():
     assert result["providers"] == [live["providers"][0], rack["providers"][1]]
     assert result["captured_at"] == live["captured_at"]
     assert result["cache_note"].endswith(": claude-duet")
+    usage.emit(result)
+    providers = json.loads(capsys.readouterr().out)["providers"]
+    assert [(p["provider"], p["cached"]) for p in providers] == [
+        ("claude", False), ("claude-duet", True)
+    ]
 
 
 def test_only_whitelisted_display_data_reaches_qml(capsys):

@@ -2,8 +2,6 @@ import QtQuick
 import QtQuick.Layouts
 import Quickshell
 import Quickshell.Bluetooth as BlueZ
-import Quickshell.Networking as NM
-import Quickshell.Services.UPower
 import "root:/services"
 import "root:/widgets"
 import "root:/config"
@@ -61,11 +59,11 @@ ColumnLayout {
             columnSpacing: 9
             rowSpacing: 9
             Tile {
-                glyph: selected ? "wifi" : "wifi_off"
+                glyph: Network.icon
                 title: "Wi-Fi"
-                selected: NM.Networking.wifiEnabled
-                detail: selected ? Network.active?.ssid || "Disconnected" : "Off"
-                onTapped: NM.Networking.wifiEnabled = !NM.Networking.wifiEnabled
+                selected: Network.wifiEnabled
+                detail: Network.description
+                onTapped: Network.toggleWifi()
             }
             Tile {
                 glyph: selected ? "bluetooth" : "bluetooth_disabled"
@@ -156,12 +154,12 @@ ColumnLayout {
         }
         Tile {
             glyph: "hard_disk"
-            title: panel.m.disk ? Theme.bytes(panel.m.disk[0])+" GiB free" : "Disk unavailable"
-            detail: panel.m.io ? "↑ "+panel.m.io[1]+"  ↓ "+panel.m.io[0]+" MiB/s" : ""
-            onTapped: Desktop.diskTool(false)
+            title: panel.m.disk?.total ? Theme.bytes(panel.m.disk.free) + "G free · " + Math.round(panel.m.disk.percent) + "%" : "Disk unavailable"
+            detail: panel.m.io ? "R " + Theme.diskRate(panel.m.io[0]) + "/s   W " + Theme.diskRate(panel.m.io[1]) + "/s" : ""
+            onTapped: Desktop.openStorage(0)
         }
         Tile {
-            glyph: UPower.onBattery ? "battery_full" : "battery_charging_full"
+            glyph: Desktop.charging ? "battery_charging_full" : "battery_full"
             title: Desktop.percent+"%   "+Desktop.power
             detail: Desktop.eta
             onTapped: Desktop.open("battery")
@@ -185,7 +183,7 @@ ColumnLayout {
         Layout.fillWidth: true
         Pill { text: "Alerts   "+Alerts.items.length; onClicked: Desktop.open("notifications") }
         Pill { text: "Active repos"; onClicked: Desktop.open("projects") }
-        Pill { text: "Disk processes"; onClicked: Desktop.diskTool(true) }
+        Pill { text: "Disk processes"; onClicked: Desktop.openStorage(3) }
         Item { Layout.fillWidth: true }
         Pill { text: "Suspend"; onClicked: Desktop.run(["systemctl","suspend"]) }
         Pill { text: "Hibernate"; onClicked: Desktop.run(["systemctl","hibernate"]) }

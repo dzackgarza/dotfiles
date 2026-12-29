@@ -1,0 +1,13 @@
+[Unit]
+Description=Snapshot directory sizes with silverbucket/dwatch
+
+[Service]
+Type=oneshot
+ExecStart=%h/.local/bin/disk-watch scan --quiet
+ExecStartPost=/usr/bin/systemd-tmpfiles --user --clean dwatch.conf
+Nice=19
+IOSchedulingClass=idle
+CPUWeight=idle
+IOWeight=1
+UMask=0077
+NoNewPrivileges=yes

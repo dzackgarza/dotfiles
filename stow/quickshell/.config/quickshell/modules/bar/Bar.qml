@@ -1,3 +1,4 @@
+import "root:/" as Laptop
 import "root:/widgets"
 import "root:/services"
 import "root:/config"
@@ -175,8 +176,20 @@ Item {
             id: power
 
             anchors.horizontalCenter: parent.horizontalCenter
+            anchors.bottom: alerts.top
+            anchors.bottomMargin: Appearance.spacing.large
+        }
+
+        RailEntry {
+            id: alerts
+            anchors.horizontalCenter: parent.horizontalCenter
             anchors.bottom: parent.bottom
-            anchors.bottomMargin: Appearance.padding.large
+            anchors.bottomMargin: Appearance.padding.normal
+            glyph: Notifs.quiet ? "notifications_off" : "notifications"
+            value: String(Notifs.list.length)
+            tip: "Alerts · Right-click for do not disturb"
+            TapHandler { onTapped: Laptop.Desktop.toggle("notifications", root.screen) }
+            TapHandler { acceptedButtons: Qt.RightButton; onTapped: Laptop.Alerts.toggleQuiet() }
         }
     }
 }

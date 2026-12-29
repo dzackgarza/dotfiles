@@ -35,14 +35,24 @@ Singleton {
         onTriggered: root.refresh()
     }
 
-    readonly property bool canSeek: false
-    readonly property bool canTogglePlaying: false
-    readonly property bool canGoNext: false
-    readonly property bool canGoPrevious: false
+    readonly property bool controllable: !!track?.package && !!trackTitle
+    readonly property bool canSeek: controllable && !!track.canSeek && length > 0
+    readonly property bool canTogglePlaying: controllable
+    readonly property bool canGoNext: controllable
+    readonly property bool canGoPrevious: controllable
     readonly property bool canRaise: false
     readonly property bool canQuit: false
-    readonly property bool canPlay: false
-    readonly property bool canPause: false
+    readonly property bool canPlay: controllable && !isPlaying
+    readonly property bool canPause: controllable && isPlaying
+
+    function play(): void { if (canPlay) reader.control(track, "play", 0) }
+    function pause(): void { if (canPause) reader.control(track, "pause", 0) }
+    function togglePlaying(): void { isPlaying ? pause() : play() }
+    function next(): void { if (canGoNext) reader.control(track, "next", 0) }
+    function previous(): void { if (canGoPrevious) reader.control(track, "previous", 0) }
+    function seekTo(seconds: real): void {
+        if (canSeek) reader.control(track, "seek", Math.min(length, Math.max(0, seconds)))
+    }
 
     function stamp(ts: real): string {
         const at = new Date(ts * 1000)
@@ -81,7 +91,8 @@ Singleton {
             heard = null
             // Android can deliver new metadata before resetting the old position.
             if (next.playing && next.position > 3 && media?.playing &&
-                Math.abs(next.position - position) < 3) {
+                (atEnd || Math.abs(next.position - position) < 3 ||
+                 (next.duration > 0 && next.position >= next.duration))) {
                 next = Object.assign({}, next, {position: 0})
                 settle.restart()
             }

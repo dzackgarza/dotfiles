@@ -18,3 +18,7 @@ alias qutebrowser='qutebrowser --restore mysession'
 alias latexmk='latexmk -gg -pdf'
 alias tmux-resurrect=tmr
 alias commits="git log --oneline | rofi -dmenu -l 20 | cut -d' ' -f1 | xargs -r git checkout"
+
+if [[ $OSTYPE == linux* ]]; then
+    source ~/.config/zsh/functions/limited-agent.zsh
+fi

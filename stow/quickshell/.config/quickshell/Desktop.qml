@@ -17,7 +17,7 @@ Singleton {
     property var selectedDate: null
     onMonthChanged: selectedDate = null
     onYearViewChanged: if (yearView) selectedDate = null
-    readonly property var pages: ["dashboard","media","performance","control","usage","projects","battery","notifications"]
+    readonly property var pages: ["dashboard","media","performance","storage","control","usage","projects","battery","notifications"]
     readonly property var current: display ? Shell.Visibilities.panels[display]?.dashboard : null
     readonly property string page: current?.visibilities.dashboard ? pages[current.state.currentTab] : ""
     property var display: null
@@ -25,15 +25,36 @@ Singleton {
     property string error: ""
     property var metrics: ({})
     property bool measured: metrics.cores !== undefined
-    readonly property var active: Hyprland.activeToplevel?.lastIpcObject
+    readonly property var active: Shell.Hyprland.activeToplevel?.lastIpcObject
     readonly property int pid: active?.pid ?? 0
     readonly property var battery: UPower.displayDevice
     readonly property var sink: Shell.Audio.sink
     readonly property var source: Shell.Audio.source
     readonly property var player: Shell.Players.active
     readonly property int percent: Math.round(100 * (battery?.percentage ?? 0))
-    readonly property string eta: battery?.timeToEmpty > 0 ? Theme.duration(battery.timeToEmpty) + " left"
-        : battery?.timeToFull > 0 ? Theme.duration(battery.timeToFull) + " to full" : ""
+    readonly property bool charging: battery?.state === UPowerDeviceState.Charging
+    readonly property bool discharging: battery?.state === UPowerDeviceState.Discharging
+    readonly property int etaMinutes: {
+        if (!charging && !discharging) return 0
+        const seconds = charging ? battery.timeToFull : battery.timeToEmpty
+        if (seconds > 0) return Math.ceil(seconds / 60)
+        // During a power-source change UPower may have energy and rate first.
+        const wh = charging ? battery.energyCapacity - battery.energy : battery.energy
+        const watts = Math.abs(battery.changeRate)
+        return watts > 0 && wh > 0 ? Math.ceil(60 * wh / watts) : 0
+    }
+    readonly property string batteryStatus: {
+        if (battery?.state === UPowerDeviceState.FullyCharged) return "Full"
+        if (battery?.state === UPowerDeviceState.Empty) return "Empty"
+        if (battery?.state === UPowerDeviceState.PendingCharge) return "Hold"
+        return "…"
+    }
+    readonly property string etaShort: etaMinutes > 0
+        ? Math.floor(etaMinutes / 60) + ":" + String(etaMinutes % 60).padStart(2, "0")
+        : batteryStatus
+    readonly property string eta: etaMinutes > 0
+        ? Theme.duration(etaMinutes * 60) + (charging ? " to full" : " left")
+        : batteryStatus === "…" ? "Estimating…" : batteryStatus === "Hold" ? "Charging paused" : batteryStatus
     readonly property string power: battery?.isPresent ? Math.abs(battery.changeRate).toFixed(2) + "W" : ""
     readonly property bool ignoreLid: inhibit.running
     property string lidPolicy: ""
@@ -73,9 +94,11 @@ Singleton {
         const k = metrics.keys
         if (k) run(["brightnessctl","-q","-d","platform::kbd_backlight","set",String((k[0]+1)%(k[1]+1))])
     }
-    function diskTool(byProcess) {
-        launch(byProcess ? ["kitty","--title","disk-io-processes","-e","pidstat","-d","1"] :
-               ["kitty","--title","disk-io","-e","iostat","-dx","1"])
+    // Storage subviews are ordered as folders, /tmp, devices and processes.
+    property int storageMode: 0
+    function openStorage(mode) {
+        storageMode = mode
+        open("storage")
     }
     function lid() {
         if (inhibit.running) inhibit.running = false
@@ -86,6 +109,7 @@ Singleton {
     }
     onPidChanged: updatePid()
     onPageChanged: {
+        if (page !== "storage") storageMode = 0
         if (page === "media" || page === "dashboard") Shell.PhoneMedia.refresh()
         if (page !== "dashboard") { month = 0; yearView = false; selectedDate = null }
         if (page === "control") {
