@@ -6,7 +6,7 @@ import "root:/config"
 
 Singleton {
     id: root
-    readonly property var groups: ["claude","codex","openmath"]
+    readonly property var groups: ["claude","codex","openmath","antigravity"]
     property var readings: ({})
     property var errors: ({})
     function groupFor(p) {
