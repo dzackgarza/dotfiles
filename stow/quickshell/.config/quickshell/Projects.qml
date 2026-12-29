@@ -8,15 +8,14 @@ import "root:/config"
 ColumnLayout {
     id: root
     spacing: Appearance.spacing.normal
-    property var rows: []
     property string error: ""
     property string rendered: ""
-    Component.onCompleted: fetch.running = true
-    Process {
-        id: fetch
-        command: ["python3","-B",Desktop.scripts+"projects.py"]
-        stdout: StdioCollector { onStreamFinished: if (text.trim()) root.rows = JSON.parse(text) }
-        onExited: code => { if (code) root.error = "Could not load repositories from GitHub. Check gh and network connectivity." }
+    Component.onCompleted: ProjectData.refresh()
+    Timer {
+        interval: 15000
+        repeat: true
+        running: true
+        onTriggered: ProjectData.refresh()
     }
     function render(repo, graph) {
         if (builder.running) return
@@ -38,21 +37,25 @@ ColumnLayout {
     RowLayout {
         StyledText {
             Layout.fillWidth: true
-            text: fetch.running ? "Reading GitHub and local plans…" : builder.running ? "Rendering…" : root.rows.length+" repositories updated in the past 14 days"
+            text: builder.running ? "Rendering…" : !ProjectData.updated
+                ? (ProjectData.refreshing ? "Loading repositories…" : "Repositories unavailable")
+                : ProjectData.rows.length + " repos in 14 days · GitHub " +
+                  Qt.formatDateTime(new Date(ProjectData.updated), "MMM d, HH:mm") +
+                  (ProjectData.refreshing ? " · Refreshing…" : "")
             color: Theme.subtle
         }
         Pill { text: Desktop.pinned ? "Unpin" : "Keep open"; active: Desktop.pinned; onClicked: Desktop.pinned = !Desktop.pinned }
-        Pill { text: "Refresh"; enabled: !fetch.running; onClicked: { root.error=""; fetch.running = true } }
+        Pill { text: "Refresh"; enabled: !ProjectData.refreshing; onClicked: { root.error=""; ProjectData.refresh(true) } }
         Pill { text: "Close"; onClicked: Desktop.close() }
     }
-    Label { visible: !!root.error; text: root.error; color: Theme.red; Layout.fillWidth: true }
+    Label { visible: !!text; text: root.error || ProjectData.error; color: Theme.red; Layout.fillWidth: true }
     ListView {
         id: list
         clip: true
         Layout.fillWidth: true
         Layout.preferredHeight: Math.min(580,contentHeight)
         spacing: 8
-        model: root.rows
+        model: ProjectData.rows
         boundsBehavior: Flickable.StopAtBounds
         delegate: Card {
             id: row
