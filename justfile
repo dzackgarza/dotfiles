@@ -23,9 +23,9 @@ test-push:
 test-prepare:
     just -f stow/ags/.config/ags/control-panel/Justfile test-prepare
 
-[doc("Run a Python test relative to the repository or a control-panel test relative to its package.")]
+[doc("Run one repository test. Control-panel paths may also be relative to the package.")]
 test-file file case="":
-    just {{if file =~ '[.]py$' { "test-py" } else { "-f stow/ags/.config/ags/control-panel/Justfile test-file" }}} {{quote(file)}} {{quote(case)}}
+    just {{if file =~ '[.]py$' { "test-py " + quote(file) } else { "-f stow/ags/.config/ags/control-panel/Justfile test-file " + quote(trim_start_match(file, "stow/ags/.config/ags/control-panel/")) }}} {{quote(case)}}
 
 [doc("Check formatting of one control-panel TypeScript source file, relative to that package.")]
 check-file file:
