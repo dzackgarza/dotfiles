@@ -187,9 +187,9 @@ Item {
             anchors.bottomMargin: Appearance.padding.normal
             glyph: Notifs.quiet ? "notifications_off" : "notifications"
             value: String(Notifs.list.length)
-            tip: "Alerts · Right-click for do not disturb"
+            tip: "Alerts · Right-click to dismiss all"
             TapHandler { onTapped: Laptop.Desktop.toggle("notifications", root.screen) }
-            TapHandler { acceptedButtons: Qt.RightButton; onTapped: Laptop.Alerts.toggleQuiet() }
+            TapHandler { acceptedButtons: Qt.RightButton; onTapped: Laptop.Alerts.clear() }
         }
     }
 }
