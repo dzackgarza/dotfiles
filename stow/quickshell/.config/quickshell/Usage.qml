@@ -63,11 +63,19 @@ Singleton {
         const provider = items.find(p => p.provider === group)
         if (!provider || provider.status !== "ok")
             return {text: provider?.status === "rate_limited" ? "429" : "err", tip}
-        const rows = (provider.rows ?? []).filter(r => !r.identifier.startsWith("Claude (API Spend") &&
-            Number.isFinite(r.pct_used))
+        const rows = (provider.rows ?? []).filter(r => !r.identifier.startsWith("Claude (API Spend"))
         const basic = rows.filter(r => !r.identifier.toLowerCase().includes("spark"))
         const primary = basic.find(r => !r.model) ?? basic[0] ?? rows[0]
         if (!primary) return {text: "—", tip}
+        const windows = basic.length ? basic.filter(r => r.model === primary.model) : rows
+        const resets = windows.filter(r => r.is_exhausted && r.reset_at)
+            .map(r => Date.parse(r.reset_at)).filter(Number.isFinite)
+        if (resets.length) {
+            const seconds = Math.max(0, (Math.min(...resets) - clockTime) / 1000)
+            const text = seconds <= 3600 ? Math.round(seconds / 60) + "m" : (seconds / 3600).toFixed(1) + "h"
+            return {text, percent: 100, tip}
+        }
+        if (!Number.isFinite(primary.pct_used)) return {text: "—", tip}
         const percent = primary.is_exhausted ? 100 : Math.round(primary.pct_used)
         return {text: percent + "%", percent, tip}
     }
