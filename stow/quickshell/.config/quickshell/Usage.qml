@@ -68,7 +68,8 @@ Singleton {
         const primary = basic.find(r => !r.model) ?? basic[0] ?? rows[0]
         if (!primary) return {text: "—", tip}
         const windows = basic.length ? basic.filter(r => r.model === primary.model) : rows
-        const resets = windows.filter(r => r.is_exhausted && r.reset_at)
+        const exhausted = r => group === "antigravity" ? r.pct_used >= 99 : r.is_exhausted
+        const resets = windows.filter(r => exhausted(r) && r.reset_at)
             .map(r => Date.parse(r.reset_at)).filter(Number.isFinite)
         if (resets.length) {
             const seconds = Math.max(0, (Math.min(...resets) - clockTime) / 1000)
@@ -76,7 +77,7 @@ Singleton {
             return {text, percent: 100, tip}
         }
         if (!Number.isFinite(primary.pct_used)) return {text: "—", tip}
-        const percent = primary.is_exhausted ? 100 : Math.round(primary.pct_used)
+        const percent = exhausted(primary) ? 100 : Math.round(primary.pct_used)
         return {text: percent + "%", percent, tip}
     }
     function open(group,screen) {
