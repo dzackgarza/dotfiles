@@ -1,0 +1,55 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+dotfiles=$(cd "$(dirname "$0")/.." && pwd -P)
+repos=$(dirname "$dotfiles")
+editor="$repos/zettlr-pandoc"
+pandoc="$repos/pandoc-config"
+plugin="${XDG_DATA_HOME:-$HOME/.local/share}/nvim/lazy/quicktex"
+config="${XDG_CONFIG_HOME:-$HOME/.config}"
+
+fail() {
+  printf '%s\n' "$*" >&2
+  exit 1
+}
+
+link_owner() {
+  local source="$1" target="$2"
+  if [[ -e "$target" || -L "$target" ]]; then
+    [[ "$target" -ef "$source" ]] || fail "$target already exists and does not point to $source"
+  else
+    ln -sT "$source" "$target"
+  fi
+}
+
+for tool in git just stow jq nvim node bun direnv uv; do
+  command -v "$tool" >/dev/null || fail "Missing authoring prerequisite: $tool"
+done
+[[ -f "$HOME/.envrc" ]] || fail "Restore and authorize $HOME/.envrc before provisioning"
+[[ ! -L "$config/Zettlr-Pandoc/SingletonLock" ]] || fail "Close Zettlr-Pandoc before restoring its profile"
+for repo in pandoc-config zettlr-pandoc; do
+  if [[ ! -e "$repos/$repo" ]]; then
+    git clone "git@github.com:dzackgarza/$repo.git" "$repos/$repo"
+  fi
+done
+[[ -f "$pandoc/snippets/quicktex_dict.vim" ]] || fail "Missing $pandoc/snippets/quicktex_dict.vim"
+[[ -f "$editor/scripts/desktop/provision-authoring.ts" ]] || fail "Missing provisioning recipe in $editor"
+link_owner "$pandoc" "$HOME/.pandoc"
+link_owner "$dotfiles/.pathrc" "$HOME/.pathrc"
+mkdir -p "$config"
+stow --dir="$dotfiles/stow/nvim" --target="$config" --no-folding .config
+
+revision=$(jq -er '.quicktex.commit' "$config/nvim/lazy-lock.json")
+if [[ ! -e "$plugin" ]]; then
+  git clone --no-checkout https://github.com/dzackgarza/quicktex.git "$plugin"
+  git -C "$plugin" checkout --detach "$revision"
+fi
+[[ "$(git -C "$plugin" rev-parse HEAD)" == "$revision" ]] || fail "Restore QuickTeX to $revision in $plugin with lazy.nvim"
+
+cd "$editor"
+if [[ ! -x node_modules/.bin/tsx ]]; then
+  just test-prepare dependencies
+fi
+just provision-authoring
+direnv exec "$HOME" ./node_modules/.bin/tsx scripts/desktop/preflight.ts
+just install-desktop-launcher

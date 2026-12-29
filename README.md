@@ -4,6 +4,35 @@ Config sources: GNU Stow packages in `dotfiles/stow/<app>/.config/<app>/`, symli
 `~/.config/<app>/` by `stow -d ~/gitclones/dotfiles/stow -t ~ <app>` (all: `cd ~/gitclones/dotfiles/stow && stow -t ~ */`).
 Other sources: `dotfiles/bin/`.
 
+## Authoring workstation
+
+Run `just restore-authoring` from this checkout with Zettlr-Pandoc closed.
+The [restore script](bin/restore-authoring) clones missing sibling
+`pandoc-config` and `zettlr-pandoc` checkouts using GitHub SSH. It reuses
+existing checkouts at their current revisions. It refuses to replace a
+different `~/.pandoc` or `~/.pathrc`.
+
+| Resource | Owner |
+| --- | --- |
+| Document search paths | [dotfiles .pathrc](.pathrc), linked at `~/.pathrc` |
+| QuickTeX dictionary, snippets, completions, CSL style, templates and Lua filters | `pandoc-config`, linked at `~/.pandoc` |
+| Bibliography | Zotero Better BibTeX publishes `~/.pandoc/bib/references.bib` |
+| Neovim and the QuickTeX revision | [Neovim Stow package](stow/nvim/.config/nvim/) and its lazy.nvim lockfile |
+| Profile references and desktop entry | `zettlr-pandoc` recipes `provision-authoring` and `install-desktop-launcher` |
+
+Start with Git, GNU Stow, jq, just, Neovim, Node, Bun, uv and direnv.
+Restore and authorize the private `~/.envrc` separately. The enabled Agent
+API needs `ZETTLR_AGENT_API_TOKEN`. Install the shared Pandoc and TeX
+launchers through `ai-review-ci/scripts/sage-docker --install-launchers`
+with the shared Sage environment available. The desktop session uses
+Hyprland and kitty. The restore runs Zettlr's preflight under direnv before
+installing its desktop entry. It leaves existing filter choices and access
+to Agent API skills under the user's control.
+
+The workstation check uses prepared sibling checkouts and the installed
+QuickTeX Git repository as the offline clone source. Run
+`just test-file tests/workstation/test_restore_authoring.py`.
+
 ## Desktop session
 
 Hyprland loads [hyprland.lua](stow/hypr/.config/hypr/hyprland.lua).

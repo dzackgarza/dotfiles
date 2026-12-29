@@ -3,6 +3,11 @@
 default:
     @just --list
 
+[doc("Restore the Pandoc checkout, Neovim integration and Zettlr-Pandoc desktop profile.")]
+[private]
+restore-authoring:
+    bash bin/restore-authoring
+
 [doc("Check staged source syntax using the installed shared checker.")]
 [private]
 test-commit:
