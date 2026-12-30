@@ -1,1 +1,3 @@
-{}
+{
+  "tests/test_quickshell_battery.py::test_estimate_recovers_and_counts_down_after_a_load_burst": true
+}

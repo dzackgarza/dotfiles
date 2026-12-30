@@ -5,6 +5,7 @@
   "tests/test_dropbox_startup.py::DropboxStartupTest::test_dropbox_waits_for_quickshell_tray_and_starts_via_systemd",
   "tests/test_quickshell_activation.py::test_early_notification_activates_login_shell",
   "tests/test_quickshell_battery.py::test_charging_near_ceiling_and_zero_draw_have_no_eta",
+  "tests/test_quickshell_battery.py::test_estimate_recovers_and_counts_down_after_a_load_burst",
   "tests/test_quickshell_battery.py::test_history_uses_only_past_readings_in_matching_state",
   "tests/test_quickshell_battery.py::test_interrupted_windows_are_never_scored[200-2]",
   "tests/test_quickshell_battery.py::test_interrupted_windows_are_never_scored[60-1]",
