@@ -33,6 +33,16 @@ test-file file case="":
         *) just -f stow/ags/.config/ags/control-panel/Justfile test-file {{quote(trim_start_match(file, "stow/ags/.config/ags/control-panel/"))}} {{quote(case)}} ;;
     esac
 
+[doc("Verify the latest completed import from an open durable Work tab.")]
+check-work-import:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    journalctl --user -u memory-work.service -I --grep '^Work coverage ' -o cat \
+        | sed -n 's/^Work coverage //p' \
+        | jq -e '., (.failed == 0 and .listed == (.fetched + .cached + .empty))'
+    test "$(systemctl --user show -P ActiveState memory-work.service)" = inactive
+    test "$(systemctl --user show -P Result memory-work.service)" = success
+
 [doc("Check formatting of one control-panel TypeScript source file, relative to that package.")]
 check-file file:
     just -f stow/ags/.config/ags/control-panel/Justfile check-file {{quote(file)}}
