@@ -27,6 +27,10 @@ test-prepare:
 test-file file case="":
     just {{if file =~ '[.]py$' { "test-py " + quote(file) } else { "-f stow/ags/.config/ags/control-panel/Justfile test-file " + quote(trim_start_match(file, "stow/ags/.config/ags/control-panel/")) }}} {{quote(case)}}
 
+[doc("Check Work tab selection when Chromium is creating a page.")]
+test-work-tab:
+    node --test tests/work-tab.test.mjs
+
 [doc("Check formatting of one control-panel TypeScript source file, relative to that package.")]
 check-file file:
     just -f stow/ags/.config/ags/control-panel/Justfile check-file {{quote(file)}}

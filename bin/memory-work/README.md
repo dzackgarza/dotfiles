@@ -7,7 +7,9 @@ existing connection for read-only list requests. It never stores cookies or
 opens a new browser. If Chromium or Work is closed, the timer retries later.
 The service still tries to deliver any complete snapshots on disk.
 
-`fetch.mjs` follows the thread, turn and item cursors. It checks for duplicate
+`fetch.mjs` follows the thread, turn and item cursors. Large replies stay
+in the debugger context until the collector has copied them in chunks.
+It releases the reply after copying it. The collector checks for duplicate
 items and missing previously completed items before replacing a snapshot.
 It refreshes active turns from the last completed item and reconciles them
 when they finish. Empty threads have no messages to index. Idle threads

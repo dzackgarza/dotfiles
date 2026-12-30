@@ -1,10 +1,10 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import os from 'node:os';
+import { selectWorkTab } from './work-tab.mjs';
 process.umask(0o077);
 const dir=path.join(os.homedir(),'.local/share/agent-transcripts/codex-work/data');
 fs.mkdirSync(dir,{recursive:true,mode:0o700});
-// No login or cookie handling. Use only an already-open durable Work page.
 const response = await fetch('http://127.0.0.1:9222/json/list', {signal: AbortSignal.timeout(5000)})
   .catch(error => {
     if (error.cause?.code !== 'ECONNREFUSED') throw error;
@@ -12,11 +12,7 @@ const response = await fetch('http://127.0.0.1:9222/json/list', {signal: AbortSi
     process.exit(0);
   });
 const pages = await response.json();
-const tab=pages.find(p=>{
- if(p.type!=='page'||(process.env.WORK_TAB&&p.id!==process.env.WORK_TAB))return false;
- const u=new URL(p.url);
- return u.origin==='https://chatgpt.com'&&/^\/local\/[0-9a-f-]{36}$/.test(u.pathname)&&u.searchParams.get("hostId")==="durable";
-});
+const tab=selectWorkTab(pages,process.env.WORK_TAB);
 if (!tab) {
   console.log("No open durable Work tab, retrying on the next timer");
   process.exit(0);
@@ -35,8 +31,6 @@ const send=(method,params={})=>new Promise((resolve,reject)=>{
 })
 const proto=(await send('Runtime.evaluate',{expression:"WebSocket.prototype"})).result.result.objectId;
 const sockets=(await send('Runtime.queryObjects',{prototypeObjectId:proto})).result.objects.objectId;
-// Media-heavy turns may exceed a single debugger frame. Keep the response
-// in this debugger context and release it as soon as it has been copied.
 async function call(fn,...args){
  const r=await send("Runtime.callFunctionOn",{objectId:sockets,functionDeclaration:"async function(...args){return [JSON.stringify(await ("+fn.toString()+").apply(this,args))]}",arguments:args.map(value=>({value})),awaitPromise:true});
  const objectId=r.result?.result?.objectId;
@@ -78,8 +72,6 @@ async function* pagesOf(method,params){
  }while(cursor!=null)
 }
 
-// Cache completed turns. Read live turns newest first until the previous
-// completed tail is reached. On completion reconcile the whole turn once.
 async function getRows(threadId,turn,prev){
  if(prev?.turn.status==='completed' && turn.status==='completed' && prev.turn.completedAt===turn.completedAt)return prev.rows;
  const old=prev?.rows??[];
