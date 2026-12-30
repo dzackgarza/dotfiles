@@ -1,5 +1,4 @@
 {
   "tests/test_quickshell_battery.py::test_estimate_recovers_and_counts_down_after_a_load_burst": true,
-  "tests/test_limited_agent_ssh.py::LimitedAgentSshTest::test_ssh_accepts_the_system_configuration": true,
   "tests/test_limited_agent_ssh.py::LimitedAgentSshTest::test_ssh_reads_the_included_files_of_the_host": true
 }
