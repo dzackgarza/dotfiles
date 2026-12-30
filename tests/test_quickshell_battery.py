@@ -92,3 +92,32 @@ def test_service_publishes_completed_samples_without_shell(tmp_path, monkeypatch
     monkeypatch.setattr(battery, "battery", lambda: (None, None))
     battery.main()
     assert json.loads(snapshot.read_text()) == {}
+
+
+BURST = json.loads((Path(__file__).parent / "battery_burst_discharge.json").read_text())
+
+
+class NoHistory:
+    def GetHistory(self, kind, seconds, resolution):
+        return []
+
+
+def test_estimate_recovers_and_counts_down_after_a_load_burst(tmp_path, monkeypatch):
+    monkeypatch.setattr(Path, "home", lambda: tmp_path)
+    monkeypatch.setattr(battery.os, "umask", lambda mask: None)
+    snapshot = tmp_path / ".local/state/quickshell/battery-forecast.json"
+    shown, levels = {}, {}
+    for offset, level, watts in BURST["readings"]:
+        info = dict(EnergyFull=BURST["capacity"], EnergyEmpty=0, Energy=level * BURST["capacity"] / 100,
+                    EnergyRate=watts, State=2, Vendor="test", Model="test", Serial="1", NativePath="BAT0")
+        monkeypatch.setattr(battery, "battery", lambda info=info: (NoHistory(), info))
+        monkeypatch.setattr(battery.time, "time", lambda now=2000 + offset: now)
+        battery.main()
+        shown[offset] = json.loads(snapshot.read_text())["minutes"]
+        levels[offset] = level
+    start = min(offset for offset in shown if offset >= BURST["settled"] + 360)
+    end = max(shown)
+    elapsed = (end - start) / 60
+    steady = levels[start] * elapsed / (levels[start] - levels[end])
+    assert shown[start] == pytest.approx(steady, rel=0.15)
+    assert 0.6 * elapsed <= shown[start] - shown[end] <= 1.4 * elapsed
