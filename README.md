@@ -287,6 +287,7 @@ git archive 80a5aad94 src package.json tsconfig.json interface scripts extension
 ln -s "$PWD/node_modules" "$dest/node_modules"
 install -m 644 src/main/headless.ts "$dest/src/main/"
 install -m 644 src/main/browser-chat/{service,sync}.ts "$dest/src/main/browser-chat/"
+git show 52d7022cd:scripts/chat-sync.ts > "$dest/scripts/chat-sync.ts"
 systemctl --user daemon-reload
 systemctl --user restart control-plane-chatgpt-connector.service
 ```
