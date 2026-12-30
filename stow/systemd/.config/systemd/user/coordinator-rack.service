@@ -4,6 +4,7 @@ Description=Mount the coordinator directory from rack
 [Service]
 Type=exec
 ExecStartPre=/usr/bin/mkdir -p %h/.local/share/coordinator-rack
+ExecStartPre=/usr/bin/nm-online --quiet --timeout=45
 ExecStart=/usr/bin/sshfs -f -o "ssh_command=ssh -oClearAllForwardings=yes" -o BatchMode=yes,reconnect,ServerAliveInterval=15,ServerAliveCountMax=3 rack:/home/dzack/gitclones/coordinator %h/.local/share/coordinator-rack
 KillSignal=SIGKILL
 SuccessExitStatus=SIGKILL
