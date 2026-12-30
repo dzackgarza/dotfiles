@@ -112,6 +112,17 @@ voltage, hour of day, and measured drain over 3 and 8 points.
     samples was 14 minutes. A least-squares slope over 5 points fell 26.5
     minutes with a largest step of 6.5.
 
+17. Prototype of the first forecaster of alternative B: the baseline is a low
+    quantile of power over a trailing window, plus the mean burst share of the
+    training sessions, passed through the power map. Held-out error for the
+    0.35 quantile over 20 minutes is 10.5%, 13.5% and 12.5% (K=10, K=20,
+    rest), against 9.8%, 12.7% and 11.5% for measured drain over 3 points. The
+    median over 20 minutes gives 12.5%, 15.4% and 14.1%. On the episode the
+    0.35 quantile showed 102 to 141 minutes during the burst (measured drain:
+    75 to 90), the steady value 6 minutes after the burst, a fall of 30.8
+    minutes in 34.0 elapsed, and a largest step of 1.4 minutes. The baseline
+    gives the required behaviour and no gain in mean accuracy.
+
 ## Survey
 
 The surveys read the linked sources through search and extraction tools. Items
