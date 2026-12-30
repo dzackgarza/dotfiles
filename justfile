@@ -25,11 +25,13 @@ test-prepare:
 
 [doc("Run one repository test. Control-panel paths may also be relative to the package.")]
 test-file file case="":
-    just {{if file =~ '[.]py$' { "test-py " + quote(file) } else { "-f stow/ags/.config/ags/control-panel/Justfile test-file " + quote(trim_start_match(file, "stow/ags/.config/ags/control-panel/")) }}} {{quote(case)}}
-
-[doc("Check Work tab selection when Chromium is creating a page.")]
-test-work-tab:
-    node --test tests/work-tab.test.mjs
+    #!/usr/bin/env bash
+    set -euo pipefail
+    case {{quote(file)}} in
+        tests/*.mjs) ai-test-focus --runner node-script --file {{quote(file)}} {{if case == "" { "" } else { "--case " + quote(case) }}} ;;
+        *.py) just test-py {{quote(file)}} {{quote(case)}} ;;
+        *) just -f stow/ags/.config/ags/control-panel/Justfile test-file {{quote(trim_start_match(file, "stow/ags/.config/ags/control-panel/"))}} {{quote(case)}} ;;
+    esac
 
 [doc("Check formatting of one control-panel TypeScript source file, relative to that package.")]
 check-file file:
