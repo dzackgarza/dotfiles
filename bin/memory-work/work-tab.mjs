@@ -6,3 +6,16 @@ export function selectWorkTab(pages, requested) {
       && u.searchParams.get('hostId') === 'durable';
   });
 }
+
+export async function* workPages(read, method, params) {
+  let cursor;
+  const cursors = new Set();
+  do {
+    const page = await read(method, { ...params, limit: 100, cursor });
+    if (!Array.isArray(page.data) || !Object.hasOwn(page, 'nextCursor')) throw Error('invalid page');
+    yield* page.data;
+    cursor = page.nextCursor;
+    if (cursors.has(cursor)) throw Error('repeated cursor');
+    cursors.add(cursor);
+  } while (cursor != null);
+}

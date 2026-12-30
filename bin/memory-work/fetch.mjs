@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import os from 'node:os';
-import { selectWorkTab } from './work-tab.mjs';
+import { selectWorkTab, workPages } from './work-tab.mjs';
 process.umask(0o077);
 const dir=path.join(os.homedir(),'.local/share/agent-transcripts/codex-work/data');
 fs.mkdirSync(dir,{recursive:true,mode:0o700});
@@ -60,17 +60,7 @@ async function read(method,params) {
  if(result.error)throw Error(method+' '+result.error.code+' ');return result.result
 }
 
-async function* pagesOf(method,params){
- let cursor;const cursors=new Set();
- do {
-  const r=await read(method,{...params,limit:100,cursor});
-  if(!Array.isArray(r.data)||!Object.hasOwn(r,'nextCursor'))throw Error('invalid page');
-  yield* r.data;
-  cursor=r.nextCursor;
-  if(cursors.has(cursor))throw Error("repeated cursor");
-  cursors.add(cursor)
- }while(cursor!=null)
-}
+const pagesOf = (method, params) => workPages(read, method, params);
 
 async function getRows(threadId,turn,prev){
  if(prev?.turn.status==='completed' && turn.status==='completed' && prev.turn.completedAt===turn.completedAt)return prev.rows;
