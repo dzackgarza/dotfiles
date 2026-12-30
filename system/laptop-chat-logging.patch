@@ -1,9 +1,9 @@
 --- a/src/main/headless.ts
 +++ b/src/main/headless.ts
-@@ -119,2 +119,3 @@
-     console.log('Starting configured tunnel...');
+@@ -120,2 +120,3 @@
 +    let connected = false;
      try {
+       tunnelHandle = await startTunnel({
 @@ -129,5 +130,6 @@
              publishEndpoint(report.publicUrl);
 -          } else if (report.detail) {
