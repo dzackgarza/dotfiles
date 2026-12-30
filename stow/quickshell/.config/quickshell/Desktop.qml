@@ -152,7 +152,16 @@ Singleton {
     Process {
         running: true
         command: ["systemd-analyze","cat-config","systemd/logind.conf"]
-        stdout: SplitParser { onRead: line => { if (line.startsWith("HandleLidSwitch=")) root.lidPolicy = line.split("=")[1] } }
+        stdout: StdioCollector {
+            onStreamFinished: {
+                let action = "", operations = ""
+                for (const line of text.split("\n")) {
+                    if (line.startsWith("HandleLidSwitch=")) action = line.split("=")[1].trim()
+                    if (line.startsWith("SleepOperation=")) operations = line.split("=")[1].trim()
+                }
+                root.lidPolicy = action === "sleep" && operations === "hibernate" ? "hibernate" : action
+            }
+        }
     }
     Process {
         id: inhibit

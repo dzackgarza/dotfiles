@@ -1,0 +1,15 @@
+[Unit]
+Description=Disconnect rack SSHFS before sleep and reconnect on resume
+Before=sleep.target
+StopWhenUnneeded=yes
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecCondition=/usr/bin/systemctl --user --machine=dzack@.host is-active --quiet coordinator-rack.service
+ExecStart=/usr/bin/systemctl --user --machine=dzack@.host stop coordinator-rack.service
+ExecStop=/usr/bin/systemctl --user --machine=dzack@.host --no-block start coordinator-rack.service
+TimeoutSec=8s
+
+[Install]
+WantedBy=sleep.target

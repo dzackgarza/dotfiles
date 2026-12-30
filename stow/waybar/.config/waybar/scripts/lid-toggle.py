@@ -100,10 +100,15 @@ def _logind_lid_action() -> str:
         text=True,
     )
     action = ""
+    operations = []
     for line in merged.splitlines():
         stripped = line.strip()
         if stripped.startswith("HandleLidSwitch="):
             action = stripped.split("=", 1)[1]
+        elif stripped.startswith("SleepOperation="):
+            operations = stripped.split("=", 1)[1].split()
+    if action == "sleep" and operations == ["hibernate"]:
+        return "hibernate"
     assert action, "HandleLidSwitch is not explicitly configured in systemd/logind.conf"
     return action
 
