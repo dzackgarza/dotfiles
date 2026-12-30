@@ -123,20 +123,36 @@ voltage, hour of day, and measured drain over 3 and 8 points.
     minutes in 34.0 elapsed, and a largest step of 1.4 minutes. The baseline
     gives the required behaviour and no gain in mean accuracy.
 
-18. Textbook models, R 4.5 in the research container (`forecast`, `mgcv`,
-    `stats`), 615 origins, 47 generated features (mean, deviation, minimum,
-    maximum, lower quartile and slope of log power over 1, 2, 5, 10, 20 and 40
-    minutes, trailing drain over 3, 5, 8 and 12 points, level, session age,
-    hour), leave one session out. Mean absolute log error at K=10, K=20, rest:
-    measured drain over 3 points 9.8%, 12.7%, 11.5%; ARIMA forecast of log
-    power through the power map 10.7%, 14.3%, 12.6%; LOESS on trailing drain
-    and 5-minute power 9.5%, 13.5%, 13.0%; Gamma GLM with log link on 7
-    features 10.8%, 14.8%, 13.2%; the same GLM on all 47 features 18.1%,
-    25.0%, 23.0%; GAM with 7 shrinkage smooths 16.3%, 21.6%, 20.9%. Not
-    completed: mixed model (`nlme::lme` stopped on a singular fixed-effects
-    fit), GAM on all features, random forest, gradient boosting on the 47
-    features, and the forward-in-time split. Scripts: `textbook.R`,
-    `trees.py` in the run directory `analysis`.
+18. Textbook models on 615 origins and 47 generated features (mean,
+    deviation, minimum, maximum, lower quartile and slope of log power over 1,
+    2, 5, 10, 20 and 40 minutes, trailing drain over 3, 5, 8 and 12 points,
+    level, session age, hour). R 4.5 in the research container (`forecast`,
+    `mgcv`, `nlme`, `stats`) and Python on rack (`scikit-learn`,
+    `lightgbm`, `statsmodels`). Mean absolute log error at K=10, K=20, rest.
+
+    | Model | Leave one session out | Forward in time |
+    | --- | --- | --- |
+    | Measured drain over 3 points | 9.8%, 12.7%, 11.5% | 12.0%, 16.1%, 14.2% |
+    | ARIMA forecast of log power through the power map | 10.7%, 14.3%, 12.6% | not run |
+    | LOESS on trailing drain and 5-minute power | 9.9%, 14.2%, 12.5% | 14.2%, 19.4%, 16.9% |
+    | Gamma GLM, log link, 7 features | 10.5%, 13.8%, 12.5% | 14.6%, 21.9%, 18.0% |
+    | Gamma GLM, log link, 47 features | 19.8%, 27.5%, 24.7% | 19.5%, 24.9%, 23.4% |
+    | Elastic net, 47 features, penalty by grouped cross-validation | 10.2%, 13.8%, 12.3% | not complete |
+    | Random forest, 47 features | 14.2%, 15.3%, 15.9% | not complete |
+    | Random forest on the residual of measured drain | 9.5%, 10.8%, 12.3% | not complete |
+    | Mixed model, session random intercept, population prediction | 28.3%, 35.2%, 35.0% | 28.7%, 30.4%, 33.7% |
+
+    The forward split trains on the sessions before the test session, from the
+    fifth session. The mixed model predicts a new session without an estimate
+    of its session effect, so its row measures the between-session spread and
+    is not a test of the model. Not complete: gradient boosting on the 47
+    features, the forward split for the rack models, a mixed model with the
+    session effect estimated from the session so far, and a GAM. A first run
+    of this finding used window features that were all computed over the same
+    window (a column name shadowed the loop variable in `textbook.R`); the
+    table above is from the corrected features. Scripts: `textbook.R` in the
+    run directory `analysis`, `trees2.py` on rack in
+    `~/.cache/battery-runtime-forecast`.
 
 ## Survey
 
