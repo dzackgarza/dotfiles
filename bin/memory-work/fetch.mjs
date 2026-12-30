@@ -5,7 +5,7 @@ import { selectWorkTab } from './work-tab.mjs';
 process.umask(0o077);
 const dir=path.join(os.homedir(),'.local/share/agent-transcripts/codex-work/data');
 fs.mkdirSync(dir,{recursive:true,mode:0o700});
-const response = await fetch('http://127.0.0.1:9222/json/list', {signal: AbortSignal.timeout(5000)})
+const response = await fetch('http://127.0.0.1:9222/json/list', {signal: AbortSignal.timeout(30000)})
   .catch(error => {
     if (error.cause?.code !== 'ECONNREFUSED') throw error;
     console.log("Chromium offline, retrying on the next timer");
@@ -25,7 +25,7 @@ socket.onclose=()=>{if(handlers.size){console.error("Work tab disconnected");pro
 const send=(method,params={})=>new Promise((resolve,reject)=>{
  if(socket.readyState!==1) return reject(Error("Work tab closed"));
  const id=++seq;
- const timer=setTimeout(()=>{handlers.delete(id);reject(Error("browser timeout"))},45000);
+ const timer=setTimeout(()=>{handlers.delete(id);reject(Error(`Chromium timed out on ${method}`))},120000);
  handlers.set(id,result=>{clearTimeout(timer);resolve(result)});
  socket.send(JSON.stringify({method,params,id}))
 })
