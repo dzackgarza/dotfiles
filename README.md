@@ -275,19 +275,27 @@ It uses the laptop profile's OpenAI tunnel ID, `CONTROL_PLANE_API_KEY`
 from `~/.envrc` and the existing Chromium service on port 9223.
 The browser bridge listens on 8765 and the private chat UI on 8780.
 
-To reproduce the installed snapshot on a fresh laptop, use the revision
-that reads the saved workstream claims and the laptop checkout's tunnel
-and scheduled sync code. The checkout supplies the Node dependencies.
+The hourly sync requests 100 entries per page for the live and archived
+lists. Interactive reads still request 20. A 429 ends the run and keeps
+the last complete list. The next hourly run starts a fresh read.
 
-```sh
-cd ~/Dropbox/repos/chat-on-steroids-bahamut
+On a fresh laptop, use the snapshot that reads the saved workstream
+claims. The laptop checkout supplies the tunnel code and Node dependencies.
+Apply the saved scheduled sync changes and the laptop page size patch.
+The offline test exercises the installed reader with an in-memory replica.
+
+```bash
+set -euo pipefail
 dest=~/.local/opt/chat-on-steroids/headless-80a5aad94
+cd ~/Dropbox/repos/chat-on-steroids-bahamut
 mkdir -p -m 700 "$dest"
 git archive 80a5aad94 src package.json tsconfig.json interface scripts extension LICENSE | tar -x -C "$dest"
 ln -s "$PWD/node_modules" "$dest/node_modules"
 install -m 644 src/main/headless.ts "$dest/src/main/"
-install -m 644 src/main/browser-chat/{service,sync}.ts "$dest/src/main/browser-chat/"
+git diff --ignore-space-at-eol 253e7822b 52d7022cd -- src/main/browser-chat/{service,sync}.ts | git -C "$dest" apply -
 git show 52d7022cd:scripts/chat-sync.ts > "$dest/scripts/chat-sync.ts"
+git -C "$dest" apply "$HOME/gitclones/dotfiles/system/laptop-chat-sync.patch"
+(cd ~/gitclones/dotfiles && just test-file tests/laptop-chat-sync.test.mjs)
 systemctl --user daemon-reload
 systemctl --user restart control-plane-chatgpt-connector.service
 ```

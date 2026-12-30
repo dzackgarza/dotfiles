@@ -1,0 +1,30 @@
+--- a/src/main/browser-chat/sync.ts
++++ b/src/main/browser-chat/sync.ts
+@@ -91,6 +91,6 @@
+
+ const sidebarLimit = 20;
+-const sidebarRead = (archived: boolean, offset: number) =>
+-  `/backend-api/conversations?exclude_conversation_origin=tpp&expand=false&hide_snorlax=false&is_archived=${archived}&is_starred=false&limit=${sidebarLimit}&order=updated&offset=${offset}`;
++const sidebarRead = (archived: boolean, offset: number, limit = sidebarLimit) =>
++  `/backend-api/conversations?exclude_conversation_origin=tpp&expand=false&hide_snorlax=false&is_archived=${archived}&is_starred=false&limit=${limit}&order=updated&offset=${offset}`;
+
+ export function startSync(
+@@ -343,8 +343,9 @@
+   async function pages(trigger: string, ids: RequestIds, archived: boolean) {
+     const items: ListItem[] = [];
+-    for (let offset = 0; ; offset += sidebarLimit) {
++    const limit = trigger === "scheduled synchronization" ? 100 : sidebarLimit;
++    for (let offset = 0; ; offset += limit) {
+       if (stopped) return items;
+       const page = listPage.parse(
+-        await read(trigger, sidebarRead(archived, offset), ids),
++        await read(trigger, sidebarRead(archived, offset, limit), ids),
+       );
+       items.push(...page.items.map(listItemFrom));
+@@ -356,5 +357,5 @@
+         entries: page.items.length,
+       });
+-      if (page.items.length < sidebarLimit) return items;
++      if (page.items.length < limit) return items;
+       await sleep(pauses.page);
+     }
