@@ -8,10 +8,11 @@ export function selectWorkTab(pages, requested) {
 }
 
 export async function* workPages(read, method, params) {
+  const limit = method === 'thread/items/list' ? 25 : 100;
   let cursor;
   const cursors = new Set();
   do {
-    const page = await read(method, { ...params, limit: 100, cursor });
+    const page = await read(method, { ...params, limit, cursor });
     if (!Array.isArray(page.data) || !Object.hasOwn(page, 'nextCursor')) throw Error('invalid page');
     yield* page.data;
     cursor = page.nextCursor;
