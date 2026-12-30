@@ -15,6 +15,8 @@ _limited_agent() {
         --ro-bind-try /tmp/.X11-unix /tmp/.X11-unix \
         --ro-bind-try "/tmp/tmux-$UID" "/tmp/tmux-$UID" \
         --ro-bind-try "$bridge" "$bridge" \
+        --ro-bind /etc/ssh/ssh_config.d /tmp/.host-ssh_config.d \
+        --tmpfs /etc/ssh/ssh_config.d \
         --perms 0700 --dir /tmp/agent-scratch \
         --setenv TMPDIR /tmp/agent-scratch --setenv TMP /tmp/agent-scratch \
         --setenv TEMP /tmp/agent-scratch --setenv CLAUDE_CODE_TMPDIR /tmp \
