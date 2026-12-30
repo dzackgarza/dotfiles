@@ -1,0 +1,32 @@
+--- a/src/main/headless.ts
++++ b/src/main/headless.ts
+@@ -119,2 +119,3 @@
+     console.log('Starting configured tunnel...');
++    let connected = false;
+     try {
+@@ -129,5 +130,6 @@
+             publishEndpoint(report.publicUrl);
+-          } else if (report.detail) {
++          } else if (report.detail && !(connected && report.state === 'connected')) {
+             console.log(`[Tunnel] ${report.state}: ${report.detail}`);
+           }
++          connected = report.state === 'connected';
+         }
+--- a/src/main/bridge.ts
++++ b/src/main/bridge.ts
+@@ -4902,2 +4902,3 @@
+       if (staleSwarmTimer) clearInterval(staleSwarmTimer);
++      let tabReapFailure: string | undefined;
+       staleSwarmTimer = setInterval(() => {
+@@ -4910,3 +4911,10 @@
+         tabReap ??= reapBrowserTabs()
+-          .catch((err: Error) => logWarn(`tab reaper failed: ${err.message}`))
++          .then(() => {
++            if (tabReapFailure !== undefined) console.log("Tab reaper recovered");
++            tabReapFailure = undefined;
++          })
++          .catch((err: Error) => {
++            if (err.message !== tabReapFailure) logWarn(`tab reaper failed: ${err.message}`);
++            tabReapFailure = err.message;
++          })
+           .finally(() => {

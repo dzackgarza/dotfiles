@@ -274,6 +274,15 @@ runs the Node daemon under `control-plane-chatgpt-connector.service`.
 It uses the laptop profile's OpenAI tunnel ID, `CONTROL_PLANE_API_KEY`
 from `~/.envrc` and the existing Chromium service on port 9223.
 The browser bridge listens on 8765 and the private chat UI on 8780.
+This installation uses Node and the existing tunnel binary. It needs no
+AppImage, unpacked Electron release or Rust build directory. Keep the
+checkout's `node_modules` available to the headless snapshot.
+
+The journal records when the tunnel connects and when the connection
+changes. While the browser is off, the tab reaper reports the first
+failure and any change in the error. A successful check records recovery.
+After at least 65 seconds of uptime, check the current invocation with
+`just test-file tests/laptop-chat-logging.test.mjs` in dotfiles.
 
 The hourly sync requests 100 entries per page for the live and archived
 lists. Interactive reads still request 20. A 429 ends the run and keeps
@@ -281,7 +290,7 @@ the last complete list. The next hourly run starts a fresh read.
 
 On a fresh laptop, use the snapshot that reads the saved workstream
 claims. The laptop checkout supplies the tunnel code and Node dependencies.
-Apply the saved scheduled sync changes and the laptop page size patch.
+Apply the scheduled sync, page size and logging changes below.
 The offline test exercises the installed reader with an in-memory replica.
 
 ```bash
@@ -295,6 +304,7 @@ install -m 644 src/main/headless.ts "$dest/src/main/"
 git diff --ignore-space-at-eol 253e7822b 52d7022cd -- src/main/browser-chat/{service,sync}.ts | git -C "$dest" apply -
 git show 52d7022cd:scripts/chat-sync.ts > "$dest/scripts/chat-sync.ts"
 git -C "$dest" apply "$HOME/gitclones/dotfiles/system/laptop-chat-sync.patch"
+git -C "$dest" apply "$HOME/gitclones/dotfiles/system/laptop-chat-logging.patch"
 (cd ~/gitclones/dotfiles && just test-file tests/laptop-chat-sync.test.mjs)
 systemctl --user daemon-reload
 systemctl --user restart control-plane-chatgpt-connector.service
