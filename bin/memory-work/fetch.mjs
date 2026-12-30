@@ -53,7 +53,7 @@ async function read(method,params) {
  const [s]=open,id=crypto.randomUUID();
  return new Promise(res=>{
  const finish=x=>{clearTimeout(timer);s.removeEventListener("message",onmessage);res(x)};
- const timer=setTimeout(()=>finish({error:{code:'timeout'}}),20000);
+ const timer=setTimeout(()=>finish({error:{code:'timeout'}}),method==='thread/items/list'?90000:20000);
  function onmessage(e){if(typeof e.data==="string"&&e.data.includes(id)){const data=JSON.parse(e.data);if(data.id===id) finish(data)}}
  s.addEventListener("message",onmessage);s.send(JSON.stringify({method,id,params}))
  })},method,params);

@@ -1,6 +1,6 @@
 [Unit]
 Description=Import durable Codex Work transcripts into shared memory
-After=network-online.target
+After=network-online.target kindle-device.service kindle-goodreads.service
 ConditionPathExists=%h/.nvm/current/bin/node
 ConditionPathExists=%h/.local/share/uv/tools/chatgpt-web-export/bin/python
 
@@ -10,7 +10,6 @@ UMask=0077
 WorkingDirectory=%h/Dropbox/repos/dotfiles/bin/memory-work
 Environment=PATH=%h/.local/bin:/usr/local/bin:/usr/bin:/bin
 ExecStart=%h/.nvm/current/bin/node fetch.mjs
-# Deliver previously captured threads even if Chromium has gone offline.
 ExecStopPost=%h/.local/share/uv/tools/chatgpt-web-export/bin/python ingest.py
 TimeoutStartSec=45min
 TimeoutStopSec=30min
