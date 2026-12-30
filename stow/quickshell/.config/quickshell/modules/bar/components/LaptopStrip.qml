@@ -59,6 +59,16 @@ StyledRect {
                 tip: ram ? Laptop.Theme.bytes(available) + " GiB available of " +
                     Laptop.Theme.bytes(ram[1]) + " GiB RAM" : "RAM unavailable"
             }
+
+            InlineMetric {
+                readonly property var swap: strip.m.swap
+                visible: swap?.total > 0
+                glyph: "swap_vert"
+                band: strip.loadBand(swap?.percent, 25, 50, 75, 95)
+                value: swap ? Math.round(swap.percent) + "%" : "—"
+                tip: swap ? Laptop.Theme.bytes(swap.used) + " of " +
+                    Laptop.Theme.bytes(swap.total) + " GiB swap used" : "Swap unavailable"
+            }
         }
 
         Column {

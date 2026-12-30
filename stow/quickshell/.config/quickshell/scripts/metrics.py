@@ -158,10 +158,12 @@ def main():
             stall_percent = smooth_percent(stall_percent, sample, elapsed)
         last_stall = stall
         mem = psutil.virtual_memory()
+        swap = psutil.swap_memory()
         disk = psutil.disk_usage("/")
         out = dict(device=device, io=filtered, ioStall=stall_percent,
                    cores=core, cpu=round(cpu_percent),
-                   memory=[mem.total - mem.available, mem.total], disk=disk._asdict(), pid=pid)
+                   memory=[mem.total - mem.available, mem.total], swap=swap._asdict(),
+                   disk=disk._asdict(), pid=pid)
         if gpu:
             try:
                 idle = int((gpu.parent / "gt/gt0/rc6_residency_ms").read_text())
