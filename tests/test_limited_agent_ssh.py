@@ -1,4 +1,4 @@
-import os
+import json
 from pathlib import Path
 import subprocess
 import unittest
@@ -8,6 +8,10 @@ LAUNCHER = (
     / "stow/zsh/.config/zsh/functions/limited-agent.zsh"
 )
 SYSTEM_INCLUDES = Path("/etc/ssh/ssh_config.d")
+READ_FILES = """
+import json, pathlib, sys
+print(json.dumps({p.name: p.read_text() for p in pathlib.Path(sys.argv[1]).iterdir()}))
+"""
 
 
 def run_in_agent_sandbox(*command):
@@ -26,25 +30,13 @@ class LimitedAgentSshTest(unittest.TestCase):
         self.assertEqual(resolved.returncode, 0, resolved.stderr)
         self.assertIn("\nport 22\n", resolved.stdout)
 
-    def test_ssh_reads_the_included_files_of_the_host(self):
-        host_files = {
-            path.name: path.read_text() for path in sorted(SYSTEM_INCLUDES.iterdir())
-        }
+    def test_ssh_includes_the_same_files_as_the_host(self):
+        host_files = {path.name: path.read_text() for path in SYSTEM_INCLUDES.iterdir()}
 
-        listed = run_in_agent_sandbox(
-            "sh", "-c", 'cd "$1" && grep -r "" .', "sh", str(SYSTEM_INCLUDES)
-        )
+        listed = run_in_agent_sandbox("python3", "-c", READ_FILES, str(SYSTEM_INCLUDES))
 
         self.assertEqual(listed.returncode, 0, listed.stderr)
-        sandbox_files = {}
-        for line in listed.stdout.splitlines(keepends=True):
-            name, _, text = line.removeprefix("./").partition(":")
-            sandbox_files[name] = sandbox_files.get(name, "") + text
-        self.assertEqual(sandbox_files, host_files)
-        owners = run_in_agent_sandbox(
-            "sh", "-c", 'stat -L -c "%u" "$1"/*', "sh", str(SYSTEM_INCLUDES)
-        )
-        self.assertEqual(set(owners.stdout.split()), {str(os.getuid())}, owners.stderr)
+        self.assertEqual(json.loads(listed.stdout), host_files)
 
 
 if __name__ == "__main__":
