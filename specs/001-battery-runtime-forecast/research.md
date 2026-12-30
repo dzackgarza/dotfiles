@@ -123,6 +123,21 @@ voltage, hour of day, and measured drain over 3 and 8 points.
     minutes in 34.0 elapsed, and a largest step of 1.4 minutes. The baseline
     gives the required behaviour and no gain in mean accuracy.
 
+18. Textbook models, R 4.5 in the research container (`forecast`, `mgcv`,
+    `stats`), 615 origins, 47 generated features (mean, deviation, minimum,
+    maximum, lower quartile and slope of log power over 1, 2, 5, 10, 20 and 40
+    minutes, trailing drain over 3, 5, 8 and 12 points, level, session age,
+    hour), leave one session out. Mean absolute log error at K=10, K=20, rest:
+    measured drain over 3 points 9.8%, 12.7%, 11.5%; ARIMA forecast of log
+    power through the power map 10.7%, 14.3%, 12.6%; LOESS on trailing drain
+    and 5-minute power 9.5%, 13.5%, 13.0%; Gamma GLM with log link on 7
+    features 10.8%, 14.8%, 13.2%; the same GLM on all 47 features 18.1%,
+    25.0%, 23.0%; GAM with 7 shrinkage smooths 16.3%, 21.6%, 20.9%. Not
+    completed: mixed model (`nlme::lme` stopped on a singular fixed-effects
+    fit), GAM on all features, random forest, gradient boosting on the 47
+    features, and the forward-in-time split. Scripts: `textbook.R`,
+    `trees.py` in the run directory `analysis`.
+
 ## Survey
 
 The surveys read the linked sources through search and extraction tools. Items
