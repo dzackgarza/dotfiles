@@ -24,6 +24,11 @@ _limited_agent() {
             # Codex forwards TMPDIR but filters custom environment variables.
             identity=$(stat -c "%d-%i" /tmp/agent-scratch)
             mkdir -m 700 "/tmp/.agent-scratch-$identity"
+            # Root-owned files belong to nobody here, and ssh refuses an included
+            # file that neither root nor the user owns. Give it copies the user owns.
+            for include in /tmp/.host-ssh_config.d/*; do
+                if [ -e "$include" ]; then cp -L "$include" /etc/ssh/ssh_config.d/; fi
+            done
             exec "$@"
         ' limited-agent "$agent" "$@"
 }
