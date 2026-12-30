@@ -23,6 +23,8 @@ fell from about 90% to 75%. The draw was steady at about 17.5 W for the last
 | R6 | The model learns from the complete recorded history and continues to learn. Its accuracy improves as the history grows. |
 | R7 | The model uses every relevant measurement that the machine exposes, not only the gauge readings. |
 | R8 | Out-of-sample evidence sets the capacity of the model. A small hand-picked parameter count is not a design goal. |
+| R9 | The recorder captures every measurement that the machine exposes and that it can read. A person does not choose the feature set. The fit selects the features. Correlated features stay in the input. |
+| R10 | The model scores each forecast against the measured outcome and updates from the residuals continuously. The scored residuals, not a fixed limit on features, control the fit. |
 
 ## Measures
 
