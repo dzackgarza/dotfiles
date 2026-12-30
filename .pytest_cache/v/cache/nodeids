@@ -3,6 +3,8 @@
   "tests/test_disk_growth.py::test_changes_do_not_double_count_children",
   "tests/test_disk_growth.py::test_timer_frequency_and_retention",
   "tests/test_dropbox_startup.py::DropboxStartupTest::test_dropbox_waits_for_quickshell_tray_and_starts_via_systemd",
+  "tests/test_limited_agent_ssh.py::LimitedAgentSshTest::test_ssh_accepts_the_system_configuration",
+  "tests/test_limited_agent_ssh.py::LimitedAgentSshTest::test_ssh_reads_the_included_files_of_the_host",
   "tests/test_quickshell_activation.py::test_early_notification_activates_login_shell",
   "tests/test_quickshell_battery.py::test_charging_near_ceiling_and_zero_draw_have_no_eta",
   "tests/test_quickshell_battery.py::test_estimate_recovers_and_counts_down_after_a_load_burst",
