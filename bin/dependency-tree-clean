@@ -35,7 +35,12 @@ def find_trees(root: Path) -> tuple[list[Path], list[Path]]:
     caches: list[Path] = []
     pending = [root]
     while pending:
-        with os.scandir(pending.pop()) as entries:
+        try:
+            entries = os.scandir(pending.pop())
+        except FileNotFoundError:
+            # A sync client removes directories while the scan runs.
+            continue
+        with entries:
             for entry in entries:
                 if not entry.is_dir(follow_symlinks=False) or entry.name in SKIPPED_NAMES:
                     continue
