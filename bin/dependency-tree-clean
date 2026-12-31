@@ -1,0 +1,228 @@
+#!/usr/bin/env python3
+"""Trash the dependency trees under a synced folder that nothing launches from.
+
+A tree is a node_modules directory or a virtualenv. Its owner is the directory that
+holds it. A tree is kept when a running process, a bind mount, a systemd user unit, a
+launcher under the home directory or an agent hook or plugin entry names a path in its
+owner. Kept trees and Python cache directories are marked ignored for Dropbox. Every
+other tree goes to the trash.
+"""
+
+from __future__ import annotations
+
+import argparse
+import os
+from pathlib import Path
+import re
+import subprocess
+import sys
+
+IGNORED = "user.com.dropbox.ignored"
+CACHE_NAMES = frozenset({"__pycache__", ".pytest_cache", ".mypy_cache", ".ruff_cache", ".tox"})
+SKIPPED_NAMES = frozenset({".git", ".dropbox.cache"})
+LAUNCHER_DIRS = (".local/bin", ".local/share/applications", ".config/autostart")
+UNIT_DIR = ".config/systemd/user"
+AGENT_FILES = (".config/opencode/opencode.json", ".claude/settings.json", ".codex/hooks.json")
+UNIT_PROPERTIES = "ExecStart,ExecStartPre,ExecStartPost,WorkingDirectory,Environment,EnvironmentFiles"
+SEPARATORS = re.compile(r"[:=,]")
+OCTAL_ESCAPE = re.compile(r"\\([0-7]{3})")
+NAME_CHARACTERS = frozenset("abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789._-")
+
+
+def find_trees(root: Path) -> tuple[list[Path], list[Path]]:
+    """Return the dependency trees and the cache directories under root."""
+    trees: list[Path] = []
+    caches: list[Path] = []
+    pending = [root]
+    while pending:
+        with os.scandir(pending.pop()) as entries:
+            for entry in entries:
+                if not entry.is_dir(follow_symlinks=False) or entry.name in SKIPPED_NAMES:
+                    continue
+                path = Path(entry.path)
+                if entry.name == "node_modules" or (path / "pyvenv.cfg").is_file():
+                    trees.append(path)
+                elif entry.name in CACHE_NAMES:
+                    caches.append(path)
+                else:
+                    pending.append(path)
+    return trees, caches
+
+
+def home_aliases(home: Path, root: Path) -> dict[str, str]:
+    """Map each symlink in the home directory that leads into root to its target."""
+    aliases: dict[str, str] = {}
+    with os.scandir(home) as entries:
+        for entry in entries:
+            if entry.is_symlink():
+                target = Path(entry.path).resolve()
+                if target == root or root in target.parents:
+                    aliases[entry.path] = str(target)
+    return aliases
+
+
+class References:
+    """The paths under root that something on this machine can start or is using."""
+
+    def __init__(self, root: Path, home: Path) -> None:
+        self.root = str(root)
+        self.home = home
+        self.aliases = home_aliases(home, root)
+        self.used: set[str] = set()
+        self.texts: list[str] = []
+
+    def normalize(self, text: str) -> str:
+        """Rewrite home-relative spellings and symlinked spellings of root."""
+        text = text.replace("%h/", f"{self.home}/").replace("~/", f"{self.home}/")
+        for alias, target in self.aliases.items():
+            text = re.sub(re.escape(alias) + r"(?![\w.-])", lambda _: target, text)
+        return text
+
+    def add_path(self, value: str) -> None:
+        """Record a path and each directory above it, up to root."""
+        value = self.normalize(value)
+        start = value.find(self.root + "/")
+        if start < 0:
+            return
+        path = value[start:].rstrip("/")
+        while len(path) > len(self.root):
+            if path in self.used:
+                return
+            self.used.add(path)
+            path = path.rsplit("/", 1)[0]
+
+    def add_argument(self, value: str) -> None:
+        """Record an argument or variable, whole and split at list separators."""
+        self.add_path(value)
+        for part in SEPARATORS.split(value):
+            self.add_path(part)
+
+    def add_processes(self) -> None:
+        """Record what each readable process runs, opens, maps and mounts."""
+        for process in Path("/proc").iterdir():
+            if not process.name.isdigit():
+                continue
+            for name in ("cwd", "exe"):
+                try:
+                    self.add_path(os.readlink(process / name))
+                except OSError:
+                    continue
+            for name in ("cmdline", "environ"):
+                try:
+                    values = (process / name).read_bytes().split(b"\0")
+                except OSError:
+                    continue
+                for value in values:
+                    self.add_argument(os.fsdecode(value))
+            try:
+                maps = (process / "maps").read_text(errors="surrogateescape")
+            except OSError:
+                maps = ""
+            for line in maps.splitlines():
+                fields = line.split(None, 5)
+                if len(fields) == 6:
+                    self.add_path(fields[5])
+            try:
+                mounts = (process / "mountinfo").read_text(errors="surrogateescape")
+            except OSError:
+                mounts = ""
+            for line in mounts.splitlines():
+                fields = line.split(" ")
+                self.add_path(OCTAL_ESCAPE.sub(lambda match: chr(int(match.group(1), 8)), fields[3]))
+
+    def add_text(self, text: str) -> None:
+        """Keep free text in which a path can appear among other words."""
+        text = self.normalize(text)
+        if self.root in text:
+            self.texts.append(text)
+
+    def add_units(self) -> None:
+        """Record what the loaded systemd user units and the unit files start."""
+        shown = subprocess.run(
+            ["systemctl", "--user", "show", "*.service", "--all", f"--property={UNIT_PROPERTIES}"],
+            check=True,
+            capture_output=True,
+            text=True,
+        )
+        self.add_text(shown.stdout)
+        for path in sorted((self.home / UNIT_DIR).rglob("*")):
+            if path.is_file():
+                self.add_text(path.read_text(errors="replace"))
+
+    def add_launchers(self) -> None:
+        """Record what launchers and agent hook or plugin entries point at."""
+        for directory in LAUNCHER_DIRS:
+            if not (self.home / directory).is_dir():
+                continue
+            for path in sorted((self.home / directory).iterdir()):
+                self.add_path(str(path.resolve()))
+                if path.is_file() and path.stat().st_size <= 262144:
+                    self.add_text(path.read_text(errors="replace"))
+        for name in AGENT_FILES:
+            if (self.home / name).is_file():
+                self.add_text((self.home / name).read_text(errors="replace"))
+
+    def names(self, owner: Path) -> bool:
+        """Tell whether anything recorded lies in the owner directory."""
+        wanted = str(owner)
+        if wanted == self.root or wanted in self.used:
+            return True
+        for text in self.texts:
+            start = text.find(wanted)
+            while start >= 0:
+                following = text[start + len(wanted) : start + len(wanted) + 1]
+                if following not in NAME_CHARACTERS:
+                    return True
+                start = text.find(wanted, start + 1)
+        return False
+
+
+def is_ignored(path: Path, root: Path) -> bool:
+    """Tell whether the path or a directory above it carries the ignore mark."""
+    while True:
+        if IGNORED in os.listxattr(path):
+            return True
+        if path == root:
+            return False
+        path = path.parent
+
+
+def clean(root: Path, dry_run: bool) -> None:
+    """Mark the kept trees and caches and trash the trees nothing launches from."""
+    home = Path.home()
+    trees, caches = find_trees(root)
+    references = References(root, home)
+    references.add_processes()
+    references.add_units()
+    references.add_launchers()
+    kept = [tree for tree in trees if references.names(tree.parent)]
+    unused = [tree for tree in trees if not references.names(tree.parent)]
+    marked = [path for path in sorted(kept + caches) if not is_ignored(path, root)]
+    for path in marked:
+        if dry_run:
+            print(f"would mark {path}")
+        else:
+            os.setxattr(path, IGNORED, b"1")
+            print(f"marked {path}")
+    for path in sorted(unused):
+        if dry_run:
+            print(f"would trash {path}")
+        else:
+            subprocess.run(["trash", "--", str(path)], check=True)
+            print(f"trashed {path}")
+    print(f"{len(kept)} trees kept, {len(unused)} trees unused, {len(marked)} directories newly marked")
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("root", type=Path, help="synced folder to scan, such as ~/Dropbox")
+    parser.add_argument("--dry-run", action="store_true", help="print each action and change nothing")
+    arguments = parser.parse_args()
+    root = arguments.root.resolve(strict=True)
+    if not root.is_dir():
+        sys.exit(f"{root} is not a directory")
+    clean(root, arguments.dry_run)
+
+
+if __name__ == "__main__":
+    main()
