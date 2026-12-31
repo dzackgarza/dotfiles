@@ -65,9 +65,9 @@ StyledRect {
                 visible: swap?.total > 0
                 glyph: "swap_vert"
                 band: strip.loadBand(swap?.percent, 25, 50, 75, 95)
-                value: swap ? Math.round(swap.percent) + "%" : "—"
-                tip: swap ? Laptop.Theme.bytes(swap.used) + " of " +
-                    Laptop.Theme.bytes(swap.total) + " GiB swap used" : "Swap unavailable"
+                value: swap ? Laptop.Theme.bytes(swap.free) + "G" : "—"
+                tip: swap ? Laptop.Theme.bytes(swap.free) + " GiB free of " +
+                    Laptop.Theme.bytes(swap.total) + " GiB swap" : "Swap unavailable"
             }
         }
 
