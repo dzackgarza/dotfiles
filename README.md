@@ -126,6 +126,8 @@ file associations after a portal restart.
 - **Storage** on the rail shows free GiB and the percentage of usable
   space occupied on `/`. Hover for used, total and reserved space. Click
   the drive to open Performance or right-click for Storage.
+- **Memory** on the rail shows free RAM, then free swap, then used swap,
+  in GiB. Hover over either free reading for both free amounts and totals.
 - **CPU and disk activity** show CPU usage, disk busy percentage and
   read (R) and write (W) rates. K, M and G mean KiB/s, MiB/s and GiB/s.
   Hover over the speedometer for exact rates and IOPS. Left-click it

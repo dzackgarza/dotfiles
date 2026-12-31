@@ -8,6 +8,12 @@ import "root:/" as Laptop
 StyledRect {
     id: strip
     readonly property var m: Laptop.Desktop.metrics
+    readonly property string memoryFree: {
+        const part = (name, free, total) => name + ": " + Laptop.Theme.bytes(free) + " of " + Laptop.Theme.bytes(total) + " GiB"
+        const ram = m.memory, swap = m.swap
+        return "Memory free\n" + (ram ? part("RAM", ram[1] - ram[0], ram[1]) : "RAM unavailable") +
+            (swap?.total > 0 ? "\n" + part("Swap", swap.free, swap.total) : "")
+    }
     radius: Appearance.rounding.full
     color: Colours.palette.m3surfaceContainer
     implicitWidth: Config.bar.sizes.innerHeight + Appearance.padding.small*2
@@ -56,8 +62,16 @@ StyledRect {
                 glyph: "memory_alt"
                 band: strip.freeBand(available, 1, 2, 4, 8)
                 value: ram ? Laptop.Theme.bytes(available) + "G" : "—"
-                tip: ram ? Laptop.Theme.bytes(available) + " GiB available of " +
-                    Laptop.Theme.bytes(ram[1]) + " GiB RAM" : "RAM unavailable"
+                tip: strip.memoryFree
+            }
+
+            InlineMetric {
+                readonly property var swap: strip.m.swap
+                visible: swap?.total > 0
+                glyph: "swap_vert"
+                band: strip.loadBand(swap?.percent, 25, 50, 75, 95)
+                value: swap ? Laptop.Theme.bytes(swap.free) + "G" : "—"
+                tip: strip.memoryFree
             }
 
             InlineMetric {
@@ -67,16 +81,6 @@ StyledRect {
                 band: strip.loadBand(swap?.percent, 25, 50, 75, 95)
                 value: swap ? Laptop.Theme.bytes(swap.used) + "G" : "—"
                 tip: swap ? Laptop.Theme.bytes(swap.used) + " GiB used of " +
-                    Laptop.Theme.bytes(swap.total) + " GiB swap" : "Swap unavailable"
-            }
-
-            InlineMetric {
-                readonly property var swap: strip.m.swap
-                visible: swap?.total > 0
-                glyph: "swap_vert"
-                band: strip.loadBand(swap?.percent, 25, 50, 75, 95)
-                value: swap ? Laptop.Theme.bytes(swap.free) + "G" : "—"
-                tip: swap ? Laptop.Theme.bytes(swap.free) + " GiB free of " +
                     Laptop.Theme.bytes(swap.total) + " GiB swap" : "Swap unavailable"
             }
         }
