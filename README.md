@@ -189,7 +189,7 @@ The laptop uses Material Symbols Rounded, IBM Plex Sans and JetBrainsMono Nerd
 Font. Local Arch packages for Cava, libqalculate and python-aubio live under
 `~/.local/share/quickshell-port/usr`. Use the system Python version that
 matches python-aubio. Phone media uses qt6-websockets. The collectors use psutil, websockets, dbus-python,
-the usage-limits checkout, GitHub CLI, Pandoc and R with forecast.
+uvx for usage-limits, GitHub CLI, Pandoc and R with forecast.
 The launcher uses the pinned Caelestia CLI palette library and awww.
 Its `>calc`, `>scheme` and `>wallpaper` commands use the local tools.
 

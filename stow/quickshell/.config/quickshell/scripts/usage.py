@@ -8,7 +8,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from urllib.parse import urljoin, urlsplit
 
-USAGE_LIMITS = Path.home() / "gitclones/usage-limits/.venv/bin/usage-limits"
+USAGE_LIMITS = ("uvx", "--from", "git+https://github.com/dzackgarza/usage-limits", "usage-limits")
 USAGE_BOARD = Path.home() / ".local/share/widget-board/data/nw-releases/usage/package.json"
 CLAUDE_FEEDS = ("claude", "claude-console", "claude-duet")
 
@@ -87,7 +87,7 @@ def board_usage():
 def usage_updates(slug: str):
     if slug != "claude":
         out = subprocess.run(
-            [USAGE_LIMITS, "--json", "-p", slug],
+            [*USAGE_LIMITS, "--json", "-p", slug],
             capture_output=True, text=True, timeout=90, check=True,
         )
         yield json.loads(out.stdout)
@@ -154,7 +154,7 @@ def emit(data):
 if __name__ == "__main__":
     slug = sys.argv[1]
     if slug == "others":
-        collection = subprocess.run([USAGE_LIMITS, "--json"], capture_output=True,
+        collection = subprocess.run([*USAGE_LIMITS, "--json"], capture_output=True,
                                     timeout=90, check=True, text=True)
         emit(json.loads(collection.stdout))
     else:
