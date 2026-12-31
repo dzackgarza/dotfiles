@@ -1,6 +1,4 @@
 {
   "tests/test_quickshell_battery.py::test_estimate_recovers_and_counts_down_after_a_load_burst": true,
-  "tests/test_limited_agent_ssh.py::LimitedAgentSshTest::test_ssh_reads_the_included_files_of_the_host": true,
-  "tests/test_dependency_tree_clean.py::DependencyTreeCleanTest::test_dry_run_names_only_the_unused_trees_and_changes_nothing": true,
-  "tests/test_dependency_tree_clean.py::DependencyTreeCleanTest::test_unused_trees_go_to_the_trash_and_the_rest_are_marked_ignored": true
+  "tests/test_limited_agent_ssh.py::LimitedAgentSshTest::test_ssh_reads_the_included_files_of_the_host": true
 }
