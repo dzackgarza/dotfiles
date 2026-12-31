@@ -1,4 +1,6 @@
 [
+  "tests/test_dependency_tree_clean.py::DependencyTreeCleanTest::test_dry_run_names_only_the_unused_trees_and_changes_nothing",
+  "tests/test_dependency_tree_clean.py::DependencyTreeCleanTest::test_unused_trees_go_to_the_trash_and_the_rest_are_marked_ignored",
   "tests/test_disk_growth.py::test_allocated_blocks_and_links",
   "tests/test_disk_growth.py::test_changes_do_not_double_count_children",
   "tests/test_disk_growth.py::test_timer_frequency_and_retention",
