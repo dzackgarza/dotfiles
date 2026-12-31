@@ -32,9 +32,16 @@ class DependencyTreeCleanTest(unittest.TestCase):
         self.launched = tree(self.root / "launched-app/node_modules")
         self.timed = tree(self.root / "timed-app/node_modules")
         self.idle = tree(self.root / "idle-app/node_modules")
+        (self.idle.parent / "package.json").write_text("{}\n")
         self.idle_venv = self.root / "idle-py/.venv"
         (self.idle_venv / "lib").mkdir(parents=True)
         (self.idle_venv / "pyvenv.cfg").write_text("home = /usr/bin\n")
+        (self.idle_venv.parent / "pyproject.toml").write_text("[project]\nname = 'idle'\n")
+        self.unbuildable = tree(self.root / "no-manifest/node_modules")
+        self.fixture = tree(self.root / "repo/fixtures/project/node_modules")
+        (self.fixture.parent / "package.json").write_text("{}\n")
+        for command in (["init", "--quiet"], ["add", "--force", "fixtures"]):
+            subprocess.run(["git", "-C", str(self.root / "repo"), *command], check=True)
         self.source = self.root / "idle-app/src/main.js"
         self.source.parent.mkdir()
         self.source.write_text("require('pkg')\n")
@@ -85,7 +92,9 @@ class DependencyTreeCleanTest(unittest.TestCase):
         self.assertTrue((self.trash / "node_modules/pkg/index.js").is_file())
         self.assertTrue((self.trash / ".venv/pyvenv.cfg").is_file())
         self.assertEqual(self.source.read_text(), "require('pkg')\n")
-        for kept in (self.live, self.spaced, self.launched, self.timed, self.cache):
+        for kept in (
+            self.live, self.spaced, self.launched, self.timed, self.unbuildable, self.fixture, self.cache
+        ):
             self.assertTrue(kept.is_dir(), kept)
             self.assertEqual(os.getxattr(kept, IGNORED), b"1", kept)
 
