@@ -63,6 +63,16 @@ StyledRect {
             InlineMetric {
                 readonly property var swap: strip.m.swap
                 visible: swap?.total > 0
+                glyph: "swap_vertical_circle"
+                band: strip.loadBand(swap?.percent, 25, 50, 75, 95)
+                value: swap ? Laptop.Theme.bytes(swap.used) + "G" : "—"
+                tip: swap ? Laptop.Theme.bytes(swap.used) + " GiB used of " +
+                    Laptop.Theme.bytes(swap.total) + " GiB swap" : "Swap unavailable"
+            }
+
+            InlineMetric {
+                readonly property var swap: strip.m.swap
+                visible: swap?.total > 0
                 glyph: "swap_vert"
                 band: strip.loadBand(swap?.percent, 25, 50, 75, 95)
                 value: swap ? Laptop.Theme.bytes(swap.free) + "G" : "—"
