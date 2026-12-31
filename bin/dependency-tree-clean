@@ -4,8 +4,9 @@
 A tree is a node_modules directory or a virtualenv. Its owner is the directory that
 holds it. A tree is kept when a running process, a bind mount, a systemd user unit, a
 launcher under the home directory or an agent hook or plugin entry names a path in its
-owner. Kept trees and Python cache directories are marked ignored for Dropbox. Every
-other tree goes to the trash.
+owner. A tree is also kept when Git tracks a file in it, or when its owner holds no
+manifest to rebuild it from. Kept trees and Python cache directories are marked ignored
+for Dropbox. Every other tree goes to the trash.
 """
 
 from __future__ import annotations
@@ -23,6 +24,7 @@ SKIPPED_NAMES = frozenset({".git", ".dropbox.cache"})
 LAUNCHER_DIRS = (".local/bin", ".local/share/applications", ".config/autostart")
 UNIT_DIR = ".config/systemd/user"
 AGENT_FILES = (".config/opencode/opencode.json", ".claude/settings.json", ".codex/hooks.json")
+VENV_MANIFESTS = ("pyproject.toml", "uv.lock", "setup.py", "setup.cfg", "Pipfile")
 UNIT_PROPERTIES = "ExecStart,ExecStartPre,ExecStartPost,WorkingDirectory,Environment,EnvironmentFiles"
 SEPARATORS = re.compile(r"[:=,]")
 OCTAL_ESCAPE = re.compile(r"\\([0-7]{3})")
@@ -182,6 +184,23 @@ class References:
         return False
 
 
+def is_rebuildable(tree: Path) -> bool:
+    """Tell whether the owner holds a manifest from which the tree can be rebuilt."""
+    owner = tree.parent
+    if tree.name == "node_modules":
+        return (owner / "package.json").is_file()
+    return any((owner / name).is_file() for name in VENV_MANIFESTS) or any(owner.glob("requirements*.txt"))
+
+
+def holds_tracked_files(tree: Path) -> bool:
+    """Tell whether Git tracks a file in the tree."""
+    git = ["git", "-C", str(tree.parent)]
+    if subprocess.run([*git, "rev-parse", "--is-inside-work-tree"], capture_output=True).returncode != 0:
+        return False
+    listed = subprocess.run([*git, "ls-files", "--", tree.name], check=True, capture_output=True)
+    return bool(listed.stdout)
+
+
 def is_ignored(path: Path, root: Path) -> bool:
     """Tell whether the path or a directory above it carries the ignore mark."""
     while True:
@@ -200,8 +219,12 @@ def clean(root: Path, dry_run: bool) -> None:
     references.add_processes()
     references.add_units()
     references.add_launchers()
-    kept = [tree for tree in trees if references.names(tree.parent)]
-    unused = [tree for tree in trees if not references.names(tree.parent)]
+    unused = [
+        tree
+        for tree in trees
+        if not references.names(tree.parent) and is_rebuildable(tree) and not holds_tracked_files(tree)
+    ]
+    kept = [tree for tree in trees if tree not in unused]
     marked = [path for path in sorted(kept + caches) if not is_ignored(path, root)]
     for path in marked:
         if dry_run:
