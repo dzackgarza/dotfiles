@@ -435,7 +435,9 @@ it or run `qs ipc call desktop quiet` to toggle Do Not Disturb.
 - dropbox.service — [exec.conf](stow/systemd/.config/systemd/user/dropbox.service.d/exec.conf) starts `~/.dropbox-dist/dropboxd` under `graphical-session.target` after `quickshell.service` registers the tray watcher. [dropbox.desktop](stow/systemd/.local/share/applications/dropbox.desktop) starts this unit, [app-dropbox@autostart.service](stow/systemd/.config/systemd/user/app-dropbox@autostart.service) masks XDG autostart, and `dropbox-cli` queries the daemon.
 - gitwatch@.service, jupyter-sagemath.service, network-monitor.service
 - cache-cleanup.timer — weekly `bin/cache-cleanup`: npm, pnpm, yay, and uv caches,
-  `cargo clean` on six Rust repos, empties the trash.
+  `cargo clean` on six Rust repos, `bin/dependency-tree-clean` on `~/Dropbox`, empties the trash.
+  `dependency-tree-clean` trashes each `node_modules` directory and virtualenv that nothing
+  launches from and marks the kept ones, and Python cache directories, ignored for Dropbox.
 - paccache.timer (system) — weekly; `paccache.service.d/keep-one.conf` makes it `paccache -rk1`.
 
 ## Scripts (dotfiles/bin/)

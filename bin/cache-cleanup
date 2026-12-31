@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Weekly disk cleanup: package-manager caches, Rust build caches, and the trash.
+# Weekly disk cleanup: package-manager caches, Rust build caches, unused dependency
+# trees under Dropbox, and the trash.
 # Runs each step even if an earlier one fails, then exits 1 if any failed.
 set -uo pipefail
 
@@ -24,6 +25,7 @@ for m in \
 	/home/dzack/gitclones/agent-memory/Cargo.toml; do
 	run cargo clean --manifest-path "$m"
 done
+run /home/dzack/gitclones/dotfiles/bin/dependency-tree-clean /home/dzack/Dropbox
 run trash-empty -f
 
 if ((${#failed[@]})); then

@@ -1,5 +1,5 @@
 [Unit]
-Description=Weekly disk cleanup: package caches, Rust build caches, trash
+Description=Weekly disk cleanup: package caches, Rust build caches, dependency trees, trash
 
 [Service]
 Type=oneshot
