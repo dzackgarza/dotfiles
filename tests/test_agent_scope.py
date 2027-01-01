@@ -11,6 +11,11 @@ set -eu
 group=$(cut -d: -f3 /proc/self/cgroup)
 unit=${group##*/}
 systemctl --user is-active --quiet "$unit"
+test "$DISABLE_RTKIT" = 1
+if chrt --fifo 1 true 2>/dev/null; then exit 33; fi
+python3 -c 'import resource as r
+for key in (r.RLIMIT_RTPRIO, r.RLIMIT_NICE):
+    assert r.getrlimit(key) == (0, 0)'
 # Chromium asks the desktop manager to move its own PID into a new scope.
 if busctl --user call org.freedesktop.systemd1 /org/freedesktop/systemd1 \
     org.freedesktop.systemd1.Manager StartTransientUnit 'ssa(sv)a(sa(sv))' \

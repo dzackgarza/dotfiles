@@ -2,6 +2,7 @@
 
 import os
 from pathlib import Path
+import resource
 import socket
 import subprocess
 import sys
@@ -26,6 +27,9 @@ def desktop_rules():
 
 
 def launch(directory, monitor, ready):
+    # Real-time threads bypass the scope's fair-scheduler CPU quota.
+    resource.setrlimit(resource.RLIMIT_RTPRIO, (0, 0))
+    resource.setrlimit(resource.RLIMIT_NICE, (0, 0))
     runtime = Path(os.environ["XDG_RUNTIME_DIR"])
     bus = runtime / "bus"
     endpoint = directory / "bus"
@@ -58,6 +62,7 @@ exec /usr/bin/systemctl "$@"
             # variables and some clients discover the bus from the runtime dir.
             return subprocess.call([
                 "bwrap", "--dev-bind", "/", "/",
+                "--setenv", "DISABLE_RTKIT", "1",
                 "--ro-bind", endpoint, bus,
                 "--ro-bind", "/dev/null", runtime / "systemd/private",
                 "--ro-bind-try", "/dev/null", runtime / "systemd/io.systemd.Manager",
