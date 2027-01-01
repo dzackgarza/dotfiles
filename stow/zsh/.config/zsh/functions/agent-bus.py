@@ -34,7 +34,7 @@ def launch(directory, monitor, ready):
     # is set. Route user queries through the proxy without changing the
     # desktop environment of the agent or its other children.
     client = directory / "systemctl"
-    client.write_text(f"""#!/bin/sh
+    client.write_text("""#!/bin/sh
 for arg do
     if [ "$arg" = --user ]; then
         export DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/$(id -u)/bus
