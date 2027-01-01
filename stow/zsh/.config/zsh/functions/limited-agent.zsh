@@ -1,15 +1,18 @@
 # A scope inherits the terminal, pipes and project environment. Bubblewrap
-# replaces just the scratch mounts and exposes existing desktop sockets.
+# keeps desktop access while filtering requests to move work out of the scope.
+typeset -g _limited_agent_dir=${${(%):-%x}:A:h}
 _limited_agent() {
     emulate -L zsh
     local agent=$1
     shift
     local bridge="/tmp/claude-mcp-browser-bridge-$USER"
-    XDG_RUNTIME_DIR=${XDG_RUNTIME_DIR:-/run/user/$UID} \
+    local -x XDG_RUNTIME_DIR=${XDG_RUNTIME_DIR:-/run/user/$UID}
+    local unit="limited-agent-$(</proc/sys/kernel/random/uuid).scope"
+    {
         systemd-run --user --scope --quiet --collect --expand-environment=no \
-        --description="$agent" \
+        --description="$agent" --unit="$unit" \
         -p MemoryMax=4G -p MemorySwapMax=0 -p CPUQuota=200% -p TasksMax=512 \
-        -- bwrap --dev-bind / / --chdir "$PWD" \
+        -- /usr/bin/python3 "$_limited_agent_dir/agent-bus.py" --chdir "$PWD" \
         --perms 01777 --size $((256 * 1024 * 1024)) --tmpfs /tmp \
         --perms 01777 --size $((64 * 1024 * 1024)) --tmpfs /var/tmp \
         --ro-bind-try /tmp/.X11-unix /tmp/.X11-unix \
@@ -31,6 +34,10 @@ _limited_agent() {
             done
             exec "$@"
         ' limited-agent "$agent" "$@"
+    } always {
+        # A scope ordinarily outlives its leader while any descendant remains.
+        systemctl --user stop "$unit" 2>/dev/null || true
+    }
 }
 
 codex() {
