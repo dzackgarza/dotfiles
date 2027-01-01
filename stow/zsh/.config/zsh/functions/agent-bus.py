@@ -55,8 +55,6 @@ def launch(directory, monitor, ready):
 
 if __name__ == "__main__":
     with tempfile.TemporaryDirectory(dir=os.environ["XDG_RUNTIME_DIR"]) as directory:
-        with socket.socketpair()[0] if False else socket.socket() as unused:
-            pass
         monitor, ready = socket.socketpair()
         with monitor, ready:
             code = launch(Path(directory), monitor, ready)
