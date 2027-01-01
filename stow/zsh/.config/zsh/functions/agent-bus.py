@@ -19,8 +19,8 @@ def desktop_rules():
         name = line.split()[0]
         if not name.startswith(":") and name not in (manager, "org.freedesktop.DBus"):
             yield "--talk=" + name
-    for interface in ("Properties", "Introspectable", "Peer"):
-        yield f"--call={manager}=org.freedesktop.DBus.{interface}.*"
+    for interface in ("Properties.Get", "Properties.GetAll", "Introspectable.Introspect", "Peer.Ping"):
+        yield f"--call={manager}=org.freedesktop.DBus.{interface}"
     for method in ("GetUnit", "GetUnitByPID", "ListUnits", "ListUnitsByPatterns", "ListJobs"):
         yield f"--call={manager}={manager}.Manager.{method}"
 
@@ -30,6 +30,21 @@ def launch(directory, monitor, ready):
     bus = runtime / "bus"
     endpoint = directory / "bus"
     address = f"unix:path={bus}"
+    # systemctl prefers the unfiltered private socket when XDG_RUNTIME_DIR
+    # is set. Route user queries through the proxy without changing the
+    # desktop environment of the agent or its other children.
+    client = directory / "systemctl"
+    client.write_text(f"""#!/bin/sh
+for arg do
+    if [ "$arg" = --user ]; then
+        export DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/$(id -u)/bus
+        unset XDG_RUNTIME_DIR
+        break
+    fi
+done
+exec /usr/bin/systemctl "$@"
+""")
+    client.chmod(0o700)
     with subprocess.Popen(
         ["xdg-dbus-proxy", f"--fd={ready.fileno()}", address, endpoint,
          "--filter", *desktop_rules()],
@@ -45,6 +60,8 @@ def launch(directory, monitor, ready):
                 "bwrap", "--dev-bind", "/", "/",
                 "--ro-bind", endpoint, bus,
                 "--ro-bind", "/dev/null", runtime / "systemd/private",
+                "--ro-bind-try", "/dev/null", runtime / "systemd/io.systemd.Manager",
+                "--setenv", "PATH", f"{directory}:{os.environ['PATH']}",
                 "--setenv", "DBUS_SESSION_BUS_ADDRESS", address,
                 *sys.argv[1:],
             ])
